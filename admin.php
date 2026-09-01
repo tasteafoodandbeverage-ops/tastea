@@ -1,8 +1,8 @@
 <?php
 // Simple configuration and Supabase REST credentials placeholder
 // Replace with your actual Supabase URL and Service/Anon Key
-$supabase_url = "YOUR_SUPABASE_URL";
-$supabase_key = "YOUR_SUPABASE_ANON_KEY";
+$supabase_url = "http://nqracjckmojkttgoemsl.supabase.co";
+$supabase_key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xcmFjamNrbW9qa3R0Z29lbXNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgyNTgxODEsImV4cCI6MjEwMzgzNDE4MX0.DHxSkoTrHflsEP18J4i3j84uvNnmKWxjAeglopK3U10";
 
 function callSupabase($endpoint, $method = 'GET', $data = []) {
     global $supabase_url, $supabase_key;
