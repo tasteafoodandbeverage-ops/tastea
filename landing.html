@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tastea Food & Beverage - Subscription & SnackPass</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #fffbeb;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body class="text-slate-900 flex flex-col min-h-screen">
+    <!-- HEADER / HERO -->
+    <header
+      class="bg-gradient-to-br from-amber-950 via-amber-900 to-orange-950 text-white sticky top-0 z-50 shadow-xl border-b border-amber-600/30"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center"
+      >
+        <div class="flex items-center space-x-3">
+          <img
+            src="logo.png"
+            alt="Tastea Logo"
+            class="w-10 h-10 object-cover rounded-xl bg-white p-0.5 shadow-md"
+          />
+          <div>
+            <h1 class="font-black text-base text-amber-400 tracking-tight">
+              Tastea Food & Beverage
+            </h1>
+            <p
+              class="text-[10px] text-amber-200 font-bold uppercase tracking-wider"
+            >
+              Flask Tea Subscription & SnackPass
+            </p>
+          </div>
+        </div>
+        <nav
+          class="hidden md:flex items-center space-x-6 text-xs font-bold text-amber-100"
+        >
+          <a href="#quality" class="hover:text-amber-400 transition"
+            >Quality Standards</a
+          >
+          <a href="#subscriptions" class="hover:text-amber-400 transition"
+            >Tea + Snacks ₹12</a
+          >
+          <a href="#menu-showcase" class="hover:text-amber-400 transition"
+            >Daily Pulses</a
+          >
+          <a href="#snackpass" class="hover:text-amber-400 transition"
+            >SnackPass App</a
+          >
+          <a
+            href="#enquiry"
+            class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 rounded-xl transition shadow-md"
+            >Enquire Now 🚀</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <!-- HERO SECTION WITH TEA + SNACKS OFFER & QUALITY PROMISES -->
+    <section
+      class="bg-gradient-to-br from-amber-900 via-amber-950 to-slate-950 text-white py-16 px-4 relative overflow-hidden"
+    >
+      <div
+        class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center"
+      >
+        <div class="space-y-6 text-center md:text-left">
+          <span
+            class="bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black uppercase px-3 py-1.5 rounded-full inline-block"
+            >✨ Premium Leaf Tea & 100% Cow Milk</span
+          >
+          <h2
+            class="text-3xl sm:text-5xl font-black tracking-tight leading-tight"
+          >
+            Fresh Flask Tea & Traditional South Indian Snacks
+          </h2>
+          <p class="text-sm sm:text-base text-amber-100 font-medium">
+            Delivered directly to your office desk in UV-sterilized flasks with
+            daily rotating traditional snacks. Experience uncompromising purity,
+            rigorous milk testing, and healthy boiled/steamed snacks!
+          </p>
+          <div
+            class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start pt-2"
+          >
+            <a
+              href="#enquiry"
+              class="bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black px-6 py-3.5 rounded-2xl text-xs shadow-lg transition transform hover:scale-105 text-center"
+              >Get Started / Enquire 🚀</a
+            >
+            <a
+              href="index.html"
+              target="_blank"
+              class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black px-6 py-3.5 rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-download text-sm"></i> Click to Download
+              SnackPass App 📱
+            </a>
+          </div>
+          <div
+            class="pt-4 text-xs text-amber-200/80 font-bold flex flex-wrap gap-4 justify-center md:justify-start"
+          >
+            <span>🛡️ FSSAI Licensed</span>
+            <span>🔬 Milk Purity Tested</span>
+            <span>💡 UV-C Sterilized Flasks</span>
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <div
+            class="bg-amber-900/40 p-5 rounded-3xl border-2 border-amber-500/30 shadow-2xl backdrop-blur-md max-w-sm w-full space-y-4 text-center"
+          >
+            <div
+              class="bg-white/10 p-4 rounded-2xl border border-white/10 space-y-1 relative"
+            >
+              <span
+                class="absolute -top-3 right-4 bg-rose-600 text-white font-black text-[10px] uppercase px-3 py-1 rounded-full shadow-md animate-pulse"
+                >🎁 Complementary Snack</span
+              >
+              <span
+                class="text-amber-300 text-xs font-extrabold uppercase tracking-widest block pt-1"
+                >Daily Combo Offer</span
+              >
+              <h3 class="text-xl font-black text-white">TEA + SNACKS</h3>
+              <div
+                class="inline-block bg-amber-400 text-slate-950 font-black text-3xl px-6 py-1.5 rounded-full shadow-lg mt-2"
+              >
+                ₹12 ONLY
+              </div>
+              <p class="text-xs text-amber-200 font-bold pt-1">
+                தினம் ஒரு சுவை!
+              </p>
+            </div>
+            <div class="space-y-2 text-xs text-amber-100 font-medium text-left">
+              <div
+                class="flex justify-between items-center bg-black/20 p-2.5 rounded-xl"
+              >
+                <span>📍 Location:</span><b>Tirunelveli - Junction</b>
+              </div>
+              <div
+                class="flex justify-between items-center bg-black/20 p-2.5 rounded-xl"
+              >
+                <span>📞 Helpline:</span><b>9629511751 / 9786991879</b>
+              </div>
+              <div
+                class="flex justify-between items-center bg-black/20 p-2.5 rounded-xl"
+              >
+                <span>🚚 Delivery:</span
+                ><b class="text-emerald-400">Free Office Delivery</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUALITY ASSURANCE HIGHLIGHTS (MILK TESTING, UV STERILIZATION, BOILED SNACKS) -->
+    <section id="quality" class="max-w-6xl mx-auto px-4 py-16 space-y-10">
+      <div class="text-center space-y-2">
+        <span
+          class="bg-amber-100 text-amber-900 text-xs font-black uppercase px-3 py-1 rounded-full"
+          >🔬 Uncompromised Standards</span
+        >
+        <h2
+          class="text-2xl sm:text-3xl font-black text-slate-900 uppercase tracking-wider"
+        >
+          Why Tastea Stands Apart in Hygiene & Quality
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 font-medium">
+          We ensure every sip and bite meets strict health and purity benchmarks
+          before reaching your desk.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div
+          class="bg-white p-6 rounded-3xl shadow-lg border-2 border-amber-200 space-y-4 text-center flex flex-col justify-between"
+        >
+          <div class="space-y-3">
+            <img
+              src="milk purity.png"
+              alt="Milk Purity Testing"
+              class="w-full h-40 object-cover rounded-2xl border shadow-inner"
+            />
+            <h3 class="font-black text-base text-slate-900">
+              Rigorous Milk Purity Check
+            </h3>
+            <p class="text-xs text-slate-600">
+              100% pure cow milk tested daily at our dedicated milk testing
+              station using lactometers and chemical safety kits to guarantee
+              zero adulteration.
+            </p>
+          </div>
+          <span
+            class="bg-amber-50 text-amber-900 text-[10px] font-bold p-2 rounded-xl block"
+            >🥛 Fresh & Untainted Dairy</span
+          >
+        </div>
+
+        <div
+          class="bg-white p-6 rounded-3xl shadow-lg border-2 border-amber-200 space-y-4 text-center flex flex-col justify-between"
+        >
+          <div class="space-y-3">
+            <img
+              src="uv.png"
+              alt="UV-C Sterilization"
+              class="w-full h-40 object-cover rounded-2xl border shadow-inner"
+            />
+            <h3 class="font-black text-base text-slate-900">
+              UV-C Sterilized Flasks
+            </h3>
+            <p class="text-xs text-slate-600">
+              All stainless steel flasks and delivery containers undergo
+              intensive UV-C germicidal sterilization between every single cycle
+              for absolute safety.
+            </p>
+          </div>
+          <span
+            class="bg-amber-50 text-amber-900 text-[10px] font-bold p-2 rounded-xl block"
+            >💡 99.9% Germ-Free Sterilization</span
+          >
+        </div>
+
+        <div
+          class="bg-white p-6 rounded-3xl shadow-lg border-2 border-amber-200 space-y-4 text-center flex flex-col justify-between"
+        >
+          <div class="space-y-3">
+            <img
+              src="boiledfood.png"
+              alt="Hygienic Boiled & Steamed Snacks"
+              class="w-full h-40 object-cover rounded-2xl border shadow-inner"
+            />
+            <h3 class="font-black text-base text-slate-900">
+              Hygienic Boiled & Steamed Snacks
+            </h3>
+            <p class="text-xs text-slate-600">
+              Traditional snacks like Kozhukattai, Paniyaram, and nutrient-rich
+              pulses are prepared freshly through steaming and boiling in clean
+              commercial kitchens.
+            </p>
+          </div>
+          <span
+            class="bg-amber-50 text-amber-900 text-[10px] font-bold p-2 rounded-xl block"
+            >🥟 Healthy Steamed Preparation</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- DAILY ROTATIONAL PULSES SHOWCASE (WITH EXACT IMAGES) -->
+    <section
+      id="menu-showcase"
+      class="bg-amber-100/50 py-16 px-4 space-y-10 border-y border-amber-200"
+    >
+      <div class="max-w-6xl mx-auto space-y-10">
+        <div class="text-center space-y-2">
+          <h2
+            class="text-2xl sm:text-3xl font-black text-slate-900 uppercase tracking-wider"
+          >
+            🌿 தினம் ஒரு சுவை! Daily Rotational Pulses & Snacks
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            Enjoy our complementary healthy pulses rotation paired with hot tea
+            every day at an unbeatable ₹12!
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 text-center"
+        >
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 left-2 bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-xs"
+              >₹12 Combo</span
+            >
+            <img
+              src="8.png"
+              alt="தட்டைப்பயிறு"
+              class="w-full h-24 object-cover rounded-xl border bg-slate-50"
+            />
+            <h4 class="font-bold text-xs text-slate-900">தட்டைப்பயிறு</h4>
+            <span class="text-[10px] text-amber-700 font-semibold"
+              >Thatta Payir</span
+            >
+          </div>
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 left-2 bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-xs"
+              >₹12 Combo</span
+            >
+            <img
+              src="9.png"
+              alt="வெள்ளை கொண்டைக்கடலை"
+              class="w-full h-24 object-cover rounded-xl border bg-slate-50"
+            />
+            <h4 class="font-bold text-xs text-slate-900">
+              வெள்ளை கொண்டைக்கடலை
+            </h4>
+            <span class="text-[10px] text-amber-700 font-semibold"
+              >Vellai Kondaikkadalai</span
+            >
+          </div>
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 left-2 bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-xs"
+              >₹12 Combo</span
+            >
+            <img
+              src="10.png"
+              alt="மிளகுச்சோளம்"
+              class="w-full h-24 object-cover rounded-xl border bg-slate-50"
+            />
+            <h4 class="font-bold text-xs text-slate-900">மிளகுச்சோளம்</h4>
+            <span class="text-[10px] text-amber-700 font-semibold"
+              >Milagu Cholam</span
+            >
+          </div>
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 left-2 bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-xs"
+              >₹12 Combo</span
+            >
+            <img
+              src="11.png"
+              alt="பூம்பருப்பு"
+              class="w-full h-24 object-cover rounded-xl border bg-slate-50"
+            />
+            <h4 class="font-bold text-xs text-slate-900">பூம்பருப்பு</h4>
+            <span class="text-[10px] text-amber-700 font-semibold"
+              >Poomparuppu</span
+            >
+          </div>
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 left-2 bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-xs"
+              >₹12 Combo</span
+            >
+            <img
+              src="12.png"
+              alt="கருப்பு கொண்டைக்கடலை"
+              class="w-full h-24 object-cover rounded-xl border bg-slate-50"
+            />
+            <h4 class="font-bold text-xs text-slate-900">
+              கருப்பு கொண்டைக்கடலை
+            </h4>
+            <span class="text-[10px] text-amber-700 font-semibold"
+              >Karuppu Kondaikkadalai</span
+            >
+          </div>
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 left-2 bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-xs"
+              >₹12 Combo</span
+            >
+            <img
+              src="13.png"
+              alt="பச்சைப்பயிறு"
+              class="w-full h-24 object-cover rounded-xl border bg-slate-50"
+            />
+            <h4 class="font-bold text-xs text-slate-900">பச்சைப்பயிறு</h4>
+            <span class="text-[10px] text-amber-700 font-semibold"
+              >Pachai Payir</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SNACKPASS APP SECTION -->
+    <section id="snackpass" class="bg-slate-900 text-white py-16 px-4">
+      <div class="max-w-6xl mx-auto space-y-12">
+        <div class="text-center space-y-2">
+          <span
+            class="bg-amber-500/20 text-amber-400 text-xs font-black uppercase px-3 py-1 rounded-full"
+            >📱 Proprietary Tech Solution</span
+          >
+          <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
+            Meet Tastea SnackPass Web App
+          </h2>
+          <p
+            class="text-xs sm:text-sm text-slate-300 font-medium max-w-2xl mx-auto"
+          >
+            Designed exclusively for corporate offices to enable one-tap,
+            QR-based snack ordering with employee credit management and zero
+            paperwork.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div
+            class="bg-slate-800 p-6 rounded-3xl border border-slate-700 space-y-3"
+          >
+            <div
+              class="w-10 h-10 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center font-black text-lg"
+            >
+              1
+            </div>
+            <h3 class="font-black text-amber-300 text-base">
+              Scan Building QR
+            </h3>
+            <p class="text-xs text-slate-300">
+              Each office desk or floor features an official QR standee.
+              Scanning it instantly locks in your exact building and floor
+              location.
+            </p>
+          </div>
+          <div
+            class="bg-slate-800 p-6 rounded-3xl border border-slate-700 space-y-3"
+          >
+            <div
+              class="w-10 h-10 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center font-black text-lg"
+            >
+              2
+            </div>
+            <h3 class="font-black text-amber-300 text-base">
+              One-Tap Auth & Order
+            </h3>
+            <p class="text-xs text-slate-300">
+              Verify your mobile number with OTP once. Never login again! Browse
+              today's live veg/non-veg menu and order instantly.
+            </p>
+          </div>
+          <div
+            class="bg-slate-800 p-6 rounded-3xl border border-slate-700 space-y-3"
+          >
+            <div
+              class="w-10 h-10 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center font-black text-lg"
+            >
+              3
+            </div>
+            <h3 class="font-black text-amber-300 text-base">
+              UPI or Pay Later Credit
+            </h3>
+            <p class="text-xs text-slate-300">
+              Pay securely via Google Pay or PhonePe, or utilize
+              corporate/individual credit limits ("Pay Later") settled at
+              month-end.
+            </p>
+          </div>
+        </div>
+
+        <!-- APP DOWNLOAD & MOCKUP CONTAINER -->
+        <div
+          class="bg-gradient-to-br from-amber-950 to-slate-950 p-8 rounded-3xl border border-amber-500/30 flex flex-col md:flex-row items-center justify-between gap-8"
+        >
+          <div class="space-y-4 max-w-lg text-center md:text-left">
+            <span
+              class="bg-amber-400 text-slate-950 font-black text-[10px] uppercase px-2.5 py-0.5 rounded-md"
+              >Instant Access</span
+            >
+            <h3 class="text-xl sm:text-2xl font-black text-white">
+              Download & Install SnackPass Web App
+            </h3>
+            <p class="text-xs text-slate-300">
+              Experience lighting-fast corporate ordering. Click below to launch
+              and install the web app instantly on your mobile device or
+              desktop.
+            </p>
+            <div class="pt-2">
+              <a
+                href="index.html"
+                target="_blank"
+                class="bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black px-8 py-4 rounded-2xl text-xs shadow-lg inline-flex items-center gap-2 transition transform hover:scale-105"
+              >
+                <i class="fa-solid fa-cloud-arrow-down text-base"></i> Click to
+                Download SnackPass App 🚀
+              </a>
+            </div>
+          </div>
+          <div
+            class="bg-white p-4 rounded-3xl shadow-2xl w-full max-w-xs text-slate-900 space-y-3 border-4 border-amber-400"
+          >
+            <div
+              class="flex justify-between items-center text-[10px] font-bold text-slate-500 border-b pb-2"
+            >
+              <span>🏢 United Nero Solution</span>
+              <span class="text-emerald-600 font-black">● LIVE</span>
+            </div>
+            <div
+              class="bg-amber-50 p-3 rounded-2xl border border-amber-200 flex items-center gap-3"
+            >
+              <div
+                class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-700 text-lg"
+              >
+                🥟
+              </div>
+              <div class="space-y-0.5">
+                <span
+                  class="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full"
+                  >🟢 VEG</span
+                >
+                <h4 class="font-black text-xs text-slate-900">
+                  Veg Cone - 2 Pcs
+                </h4>
+                <p class="text-xs font-black text-emerald-700">₹30</p>
+              </div>
+            </div>
+            <div
+              class="bg-slate-900 text-amber-300 p-2.5 rounded-xl text-center text-xs font-black"
+            >
+              Grand Total: ₹130 (Incl. Delivery) 🚀
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENQUIRY FORM SECTION -->
+    <section id="enquiry" class="max-w-4xl mx-auto px-4 py-16 space-y-8">
+      <div class="text-center space-y-2">
+        <h2
+          class="text-2xl sm:text-3xl font-black text-slate-900 uppercase tracking-wider"
+        >
+          📋 Corporate & Subscription Enquiry Form
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 font-medium">
+          Interested in daily tea subscriptions or setting up SnackPass for your
+          office? Fill out the form below!
+        </p>
+      </div>
+
+      <div
+        class="bg-white p-8 rounded-3xl shadow-xl border-2 border-amber-200 space-y-4"
+      >
+        <form onsubmit="submitEnquiry(event)" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[10px] text-slate-500 font-bold mb-1"
+                >Your Name / Company Name *</label
+              >
+              <input
+                type="text"
+                id="enq-name"
+                required
+                placeholder="Suresh Kannan"
+                class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-500 font-bold mb-1"
+                >Mobile Number *</label
+              >
+              <input
+                type="tel"
+                id="enq-phone"
+                required
+                placeholder="9840012345"
+                class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[10px] text-slate-500 font-bold mb-1"
+                >Office / Building Location *</label
+              >
+              <input
+                type="text"
+                id="enq-location"
+                required
+                placeholder="Tirunelveli Junction / Office Park"
+                class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-500 font-bold mb-1"
+                >Requirement Type *</label
+              >
+              <select
+                id="enq-type"
+                class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              >
+                <option value="Daily Tea Subscription">
+                  Daily Tea & Coffee Subscription
+                </option>
+                <option value="SnackPass Office Integration">
+                  SnackPass Office Integration
+                </option>
+                <option value="Party / Bulk Order">
+                  Office Party / Bulk Flask Order
+                </option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-500 font-bold mb-1"
+              >Additional Details / Employee Count</label
+            >
+            <textarea
+              id="enq-message"
+              rows="3"
+              placeholder="Approx 50 employees daily..."
+              class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+            ></textarea>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-md uppercase tracking-wider"
+          >
+            Submit Enquiry / Connect via WhatsApp 🚀
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer
+      class="bg-slate-950 text-white py-10 px-4 border-t border-amber-500/20 mt-auto"
+    >
+      <div
+        class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left text-xs"
+      >
+        <div class="space-y-1">
+          <p class="font-black text-amber-400">Tastea Food & Beverage</p>
+          <p class="text-slate-400">
+            34, Kamarajar Street, Tirunelveli - Junction.
+          </p>
+          <p class="text-slate-400">
+            FSSAI Lic: 22426584000044 | UDYAM-TN-18-0104740
+          </p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-amber-300">
+            Helpline: 9629511751 / 9786991879
+          </p>
+          <p class="text-slate-500">© 2026 Tastea. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      function submitEnquiry(e) {
+        e.preventDefault();
+        const name = document.getElementById("enq-name").value.trim();
+        const phone = document.getElementById("enq-phone").value.trim();
+        const location = document.getElementById("enq-location").value.trim();
+        const type = document.getElementById("enq-type").value;
+        const msg = document.getElementById("enq-message").value.trim();
+
+        const text = `Hi Tastea, I would like to submit an enquiry:%0A*Name:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Location:* ${encodeURIComponent(location)}%0A*Requirement:* ${encodeURIComponent(type)}%0A*Details:* ${encodeURIComponent(msg)}`;
+        window.open(`https://wa.me/919629511751?text=${text}`, "_blank");
+      }
+    </script>
+  </body>
+</html>
