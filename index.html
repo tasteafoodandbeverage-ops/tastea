@@ -14,6 +14,10 @@
     <link rel="icon" type="image/jpeg" href="logo.png" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script
+      src="https://unpkg.com/html5-qrcode"
+      type="text/javascript"
+    ></script>
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
       rel="stylesheet"
@@ -56,7 +60,7 @@
         <div class="flex items-center space-x-2.5">
           <img
             src="logo.png"
-            alt="Tastea "
+            alt="Tastea Logo"
             class="w-9 h-9 object-cover rounded-xl bg-white p-0.5 shadow-sm flex-shrink-0"
           />
           <div>
@@ -98,113 +102,15 @@
       </div>
     </header>
 
-    <main class="max-w-4xl mx-auto w-full p-3.5 space-y-4 flex-1 pb-28">
-      <!-- ENJOY POSTPAID SNACKS ORDER -->
+    <main
+      class="max-w-4xl mx-auto w-full p-3.5 space-y-4 flex-1 pb-28"
+      id="main-container"
+    >
+      <!-- CONTENT WILL DYNAMICALLY SWITCH BETWEEN LANDING/SCANNER OR LIVE MENU -->
       <div
-        id="main-credit-banner"
-        class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden"
+        class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200"
       >
-        <div class="flex justify-between items-center text-xs">
-          <span class="font-black uppercase tracking-wider text-amber-950"
-            >💳 Credit Ledger Summary</span
-          >
-          <span
-            class="bg-white/90 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[10px]"
-            id="main-user-limit-badge"
-            >Limit: ₹0</span
-          >
-        </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div
-            class="bg-white/20 p-2 rounded-xl border border-white/20 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-[9px] uppercase font-bold text-amber-950 block"
-                >Outstanding Dues</span
-              >
-              <span
-                class="font-black text-sm text-rose-950"
-                id="main-user-due-display"
-                >₹0</span
-              >
-            </div>
-            <button
-              onclick="payDuesNow()"
-              id="pay-due-btn"
-              class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden"
-            >
-              Pay ⚡
-            </button>
-          </div>
-          <div class="bg-white/20 p-2 rounded-xl border border-white/20">
-            <span class="text-[9px] uppercase font-bold text-amber-950 block"
-              >Available Limit</span
-            >
-            <span
-              class="font-black text-sm text-slate-950"
-              id="main-user-avail-display"
-              >₹0</span
-            >
-          </div>
-        </div>
-      </div>
-
-      <!-- FLASHING ORDER CLOSED AT CUTOFF WARNING -->
-      <div
-        class="bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black flashing-badge"
-      >
-        <span class="flex items-center gap-2">⏰ TODAY'S ORDER CLOSED AT:</span>
-        <span
-          id="banner-cutoff-time"
-          class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs"
-          >--:--</span
-        >
-      </div>
-
-      <div class="pt-1 flex justify-between items-center">
-        <h3 class="font-black text-slate-900 text-sm uppercase tracking-wider">
-          🍲 Today's Live Menu & Special Items
-        </h3>
-      </div>
-
-      <!-- PERFECTLY ALIGNED PRODUCT GRID -->
-      <div id="menu-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div
-          class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200"
-        >
-          Authenticating session...
-        </div>
-      </div>
-
-      <!-- STUNNING PARTY BULK ORDER BANNER -->
-      <div
-        class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden mt-6"
-      >
-        <div
-          class="absolute -right-6 -bottom-6 text-white/10 text-8xl font-black pointer-events-none"
-        >
-          🎉
-        </div>
-        <div class="space-y-1 text-center sm:text-left z-10">
-          <span
-            class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md"
-            >Special Price for Event & Parties</span
-          >
-          <h4 class="font-black text-sm sm:text-base leading-tight">
-            Planning an Office Party or Birthday/Anniversary Order?
-          </h4>
-          <p class="text-[11px] text-amber-100">
-            Get customized snack boxes, fresh filter coffee & tea flasks
-            delivered for events.
-          </p>
-        </div>
-        <a
-          href="https://wa.me/919629511751?text=Hi%20Tastea,%20I%20would%20like%20to%20enquire%20about%20party%20bulk%20orders!"
-          target="_blank"
-          class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap z-10 cursor-pointer flex items-center gap-1.5 transition transform hover:scale-105"
-        >
-          <i class="fa-brands fa-whatsapp text-sm"></i> Enquire Bulk 💬
-        </a>
+        Loading session...
       </div>
     </main>
 
@@ -230,7 +136,7 @@
           onclick="openCartModal()"
           class="bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black px-5 py-3 rounded-xl text-xs transition shadow-lg cursor-pointer transform hover:scale-105"
         >
-          loadAdminDashboardDataOrder 🚀
+          Order 🚀
         </button>
       </div>
     </div>
@@ -532,6 +438,7 @@
       let currentUserDue = 0;
       const VEG_MAX_QUOTA = 50;
       const NONVEG_MAX_QUOTA = 50;
+      let html5QrCode = null;
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
@@ -556,7 +463,6 @@
       }
 
       async function initCustomerPortal() {
-        // Enforce fresh QR scanning every time by clearing stored location session if new QR parameter is provided
         if (qrHash) {
           localStorage.setItem("tastea_last_qr_hash", qrHash);
         }
@@ -565,19 +471,7 @@
           qrHash || localStorage.getItem("tastea_last_qr_hash");
 
         if (!activeQrHash) {
-          document.body.innerHTML = `
-            <div class="min-h-screen bg-gradient-to-br from-amber-500 via-orange-500 to-amber-700 flex flex-col items-center justify-between p-6 text-white font-sans w-full text-center">
-              <div class="my-auto space-y-6 max-w-lg">
-                <div class="w-28 h-28 bg-white rounded-3xl p-3 shadow-2xl mx-auto flex items-center justify-center">
-                  <img src="logo.png" alt="Tastea Logo" class="w-full h-full object-cover rounded-2xl" />
-                </div>
-                <h1 class="text-3xl font-black tracking-tight">Tastea Food & Beverage</h1>
-                <p class="text-sm text-amber-100 font-medium">Please scan your official office QR standee located at your desk or cafeteria to open today's live menu and order snacks.</p>
-                <button onclick="localStorage.removeItem('tastea_last_qr_hash'); location.href='landing.html';" class="bg-slate-900 text-amber-300 font-black px-6 py-3.5 rounded-2xl text-xs uppercase shadow-lg cursor-pointer">
-                  🔄 View Landing Page & Rescan QR
-                </button>
-              </div>
-            </div>`;
+          renderLandingAndScannerView();
           return;
         }
 
@@ -588,20 +482,22 @@
           .maybeSingle();
 
         if (error || !locData) {
-          document.getElementById("header-bldg-name").innerText =
-            "Location Not Found";
-          document.getElementById("header-bldg-location").innerText =
-            "Please rescan valid QR";
+          localStorage.removeItem("tastea_last_qr_hash");
+          renderLandingAndScannerView();
           return;
         }
 
         currentLocation = locData;
         currentBuildingDeliveryCharge = Number(locData.delivery_charge || 0);
+        window.currentBuildingDiscountType = locData.discount_type || "flat";
+        window.currentBuildingDiscountValue = Number(
+          locData.discount_value || 0,
+        );
 
         document.getElementById("header-bldg-name").innerText =
-          locData.building_name;
+          locData.building_name.toUpperCase();
         document.getElementById("header-bldg-location").innerText =
-          `${locData.block_no || ""} - ${locData.floor_no}`;
+          `${locData.floor_no || "Office"} • Delivery: ₹${locData.delivery_charge || 0}`;
 
         let cutoffTimeFormatted = "12:00 PM";
         if (locData.booking_cutoff_time) {
@@ -611,9 +507,8 @@
           hrs = hrs % 12 || 12;
           cutoffTimeFormatted = `${hrs}:${m} ${ampm}`;
         }
-        document.getElementById("banner-cutoff-time").innerText =
-          cutoffTimeFormatted;
 
+        renderLiveOrderView(cutoffTimeFormatted);
         checkUserSession();
         await checkLiveCategoryStock();
 
@@ -626,6 +521,179 @@
             await finalizeOrderAfterPayment("pay_now");
           }
         }
+      }
+
+      function renderLandingAndScannerView() {
+        document.getElementById("header-bldg-name").innerText =
+          "TASTEA SNACKPASS";
+        document.getElementById("header-bldg-location").innerText =
+          "Corporate Snack & Flask Delivery";
+
+        document.getElementById("main-container").innerHTML = `
+          <div class="space-y-6">
+            <!-- HERO MARKETING BANNER -->
+            <div class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-700 p-6 rounded-3xl text-white shadow-lg space-y-4 text-center">
+              <div class="w-20 h-20 bg-white rounded-3xl p-2.5 shadow-xl mx-auto flex items-center justify-center">
+                <img src="logo.png" alt="Tastea Logo" class="w-full h-full object-cover rounded-2xl" />
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Tastea Food & Beverage</h1>
+              <p class="text-xs sm:text-sm text-amber-100 font-medium max-w-lg mx-auto">Fresh filter coffee, tea flasks, and delicious office snacks delivered right to your desk. Scan your office QR standee or enter your code below to begin.</p>
+            </div>
+
+            <!-- CAMERA SCANNER CONTAINER -->
+            <div class="bg-white p-5 rounded-3xl shadow-md text-slate-900 space-y-3 border border-amber-200">
+              <h3 class="font-black text-xs uppercase tracking-wider text-slate-800">📷 Scan Office Standee QR</h3>
+              <div id="reader" class="w-full rounded-2xl overflow-hidden bg-slate-100 border min-h-[200px]"></div>
+              <button onclick="startScanner()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase shadow-md cursor-pointer flex items-center justify-center gap-2">
+                <i class="fa-solid fa-camera"></i> Start Camera Scanner 🚀
+              </button>
+            </div>
+
+            <!-- SECURE ACCESS CODE INPUT -->
+            <div class="bg-white p-5 rounded-3xl shadow-md border border-amber-200 space-y-3">
+              <h3 class="font-black text-xs uppercase tracking-wider text-slate-800">🏢 Have a Standee Code?</h3>
+              <div class="flex gap-2">
+                <input type="text" id="secure-slug-input" placeholder="e.g. alpha-tech-park" class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-xs text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+                <button onclick="submitSecureSlug()" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-5 py-3 rounded-2xl text-xs whitespace-nowrap shadow-md cursor-pointer">Go 🚀</button>
+              </div>
+            </div>
+
+            <!-- PARTY BULK ORDER BANNER -->
+            <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="space-y-1 text-center sm:text-left">
+                <span class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Party & Events</span>
+                <h4 class="font-black text-sm leading-tight">Planning an Office Celebration?</h4>
+                <p class="text-[11px] text-amber-100">Get custom snack boxes and hot tea flasks delivered.</p>
+              </div>
+              <a href="https://wa.me/919629511751?text=Hi%20Tastea,%20I%20would%20like%20to%20enquire%20about%20party%20orders!" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp text-sm"></i> Enquire Bulk 💬
+              </a>
+            </div>
+          </div>`;
+      }
+
+      function renderLiveOrderView(cutoffTimeFormatted) {
+        document.getElementById("main-container").innerHTML = `
+          <!-- CREDIT LEDGER SUMMARY -->
+          <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-black uppercase tracking-wider text-amber-950">💳 Credit Ledger Summary</span>
+              <span class="bg-white/90 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[10px]" id="main-user-limit-badge">Limit: ₹0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white/20 p-2 rounded-xl border border-white/20 flex items-center justify-between">
+                <div>
+                  <span class="text-[9px] uppercase font-bold text-amber-950 block">Outstanding Dues</span>
+                  <span class="font-black text-sm text-rose-950" id="main-user-due-display">₹0</span>
+                </div>
+                <button onclick="payDuesNow()" id="pay-due-btn" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
+              </div>
+              <div class="bg-white/20 p-2 rounded-xl border border-white/20">
+                <span class="text-[9px] uppercase font-bold text-amber-950 block">Available Limit</span>
+                <span class="font-black text-sm text-slate-950" id="main-user-avail-display">₹0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FLASHING ORDER CLOSED AT CUTOFF WARNING -->
+          <div class="bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black flashing-badge">
+            <span class="flex items-center gap-2">⏰ TODAY'S ORDER CLOSED AT:</span>
+            <span id="banner-cutoff-time" class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">${cutoffTimeFormatted}</span>
+          </div>
+
+          <div class="pt-1 flex justify-between items-center">
+            <h3 class="font-black text-slate-900 text-sm uppercase tracking-wider">🍲 Today's Live Menu & Special Items</h3>
+            <button onclick="localStorage.removeItem('tastea_last_qr_hash'); location.href='index.html';" class="text-[10px] font-bold bg-slate-200 hover:bg-slate-300 px-2.5 py-1 rounded-lg text-slate-700 cursor-pointer">🔄 Rescan QR</button>
+          </div>
+
+          <!-- PRODUCT GRID -->
+          <div id="menu-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading menu...</div>
+          </div>
+
+          <!-- PARTY BULK ORDER BANNER -->
+          <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden mt-6">
+            <div class="space-y-1 text-center sm:text-left z-10">
+              <span class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Special Price for Event & Parties</span>
+              <h4 class="font-black text-sm sm:text-base leading-tight">Planning an Office Party or Birthday/Anniversary Order?</h4>
+              <p class="text-[11px] text-amber-100">Get customized snack boxes, fresh filter coffee & tea flasks delivered for events.</p>
+            </div>
+            <a href="https://wa.me/919629511751?text=Hi%20Tastea,%20I%20would%20like%20to%20enquire%20about%20party%20bulk%20orders!" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap z-10 cursor-pointer flex items-center gap-1.5 transition transform hover:scale-105">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Enquire Bulk 💬
+            </a>
+          </div>`;
+      }
+
+      function startScanner() {
+        if (html5QrCode) return;
+        html5QrCode = new Html5Qrcode("reader");
+        html5QrCode
+          .start(
+            { facingMode: "environment" },
+            { fps: 15, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+              try {
+                let urlObj = new URL(decodedText);
+                let hash = urlObj.searchParams.get("qr");
+                if (hash) {
+                  localStorage.setItem("tastea_last_qr_hash", hash);
+                  html5QrCode.stop().then(() => {
+                    window.location.href =
+                      window.location.origin +
+                      window.location.pathname +
+                      "?qr=" +
+                      hash;
+                  });
+                } else {
+                  alert("Scanned QR is not a valid Tastea standee.");
+                }
+              } catch (e) {
+                if (decodedText.length > 2) {
+                  localStorage.setItem("tastea_last_qr_hash", decodedText);
+                  html5QrCode.stop().then(() => {
+                    window.location.href =
+                      window.location.origin +
+                      window.location.pathname +
+                      "?qr=" +
+                      decodedText;
+                  });
+                }
+              }
+            },
+            (errorMessage) => {},
+          )
+          .catch((err) => {
+            alert(
+              "Unable to access camera. Please enter your standee code below.",
+            );
+          });
+      }
+
+      async function submitSecureSlug() {
+        let slug = document
+          .getElementById("secure-slug-input")
+          .value.trim()
+          .toLowerCase();
+        if (!slug) {
+          alert("Please enter a valid standee code.");
+          return;
+        }
+
+        const { data: loc } = await supabaseClient
+          .from("locations")
+          .select("*")
+          .eq("qr_code_hash", slug)
+          .maybeSingle();
+        if (!loc) {
+          alert(
+            "❌ Invalid standee code. Please check with your office administrator.",
+          );
+          return;
+        }
+
+        localStorage.setItem("tastea_last_qr_hash", slug);
+        window.location.href =
+          window.location.origin + window.location.pathname + "?qr=" + slug;
       }
 
       async function checkLiveCategoryStock() {
@@ -799,6 +867,16 @@
         }
       }
 
+      function calculateDiscountAmount(subtotal) {
+        let discVal = window.currentBuildingDiscountValue || 0;
+        if (discVal <= 0) return 0;
+        if (window.currentBuildingDiscountType === "percentage") {
+          return Math.round((subtotal * discVal) / 100);
+        } else {
+          return Math.min(subtotal, discVal);
+        }
+      }
+
       function launchUpiAppAndConfirm(appType) {
         let subtotal = 0;
         Object.values(cart).forEach((i) => {
@@ -806,9 +884,12 @@
         });
         if (subtotal <= 0) return;
 
+        let discountAmt = calculateDiscountAmount(subtotal);
+        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
         let totalPrice =
-          subtotal +
+          discountedSubtotal +
           (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
+
         let payeeVpa = "9629511751@ybl";
         let payeeName = "Tastea";
         let transactionNote = "Tastea Office SnackPass";
@@ -840,8 +921,10 @@
           itemsArr.push({ id: i.id, name: i.name, price: i.price, qty: i.qty });
         });
 
+        let discountAmt = calculateDiscountAmount(subtotal);
+        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
         let totalPrice =
-          subtotal +
+          discountedSubtotal +
           (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
 
         let { data: existingEmp } = await supabaseClient
@@ -902,8 +985,10 @@
           itemsArr.push({ id: i.id, name: i.name, price: i.price, qty: i.qty });
         });
 
+        let discountAmt = calculateDiscountAmount(subtotal);
+        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
         let totalPrice =
-          subtotal +
+          discountedSubtotal +
           (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
 
         let { data: existingEmp } = await supabaseClient
@@ -1050,11 +1135,13 @@
           subtotal += i.price * i.qty;
         });
 
-        // Display ONLY item subtotal on the main floating bar, keeping delivery charges inside order summary modal only
-        document.getElementById("floating-total").innerText = `₹${subtotal}`;
-
+        let discountAmt = calculateDiscountAmount(subtotal);
+        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
         let grandTotal =
-          subtotal + (totalItems > 0 ? currentBuildingDeliveryCharge : 0);
+          discountedSubtotal +
+          (totalItems > 0 ? currentBuildingDeliveryCharge : 0);
+
+        document.getElementById("floating-total").innerText = `₹${grandTotal}`;
         document.getElementById("modal-grand-total").innerText =
           `₹${grandTotal}`;
 
@@ -1072,6 +1159,15 @@
           subtotal += i.price * i.qty;
           html += `<div class="py-2 flex justify-between items-center text-xs"><div><h5 class="font-extrabold text-slate-900">${i.name}</h5><p class="text-slate-500 text-[10px]">₹${i.price} x ${i.qty}</p></div><span class="font-black text-slate-900">₹${i.price * i.qty}</span></div>`;
         });
+
+        let discountAmt = calculateDiscountAmount(subtotal);
+        if (discountAmt > 0) {
+          let discLabel =
+            window.currentBuildingDiscountType === "percentage"
+              ? `${window.currentBuildingDiscountValue}% Off`
+              : `₹${window.currentBuildingDiscountValue} Off`;
+          html += `<div class="py-2 flex justify-between items-center text-xs text-emerald-700 font-bold border-t border-dashed"><span>Building Discount (${discLabel})</span><span>-₹${discountAmt}</span></div>`;
+        }
 
         if (currentBuildingDeliveryCharge > 0) {
           html += `<div class="py-2 flex justify-between items-center text-xs text-indigo-700 font-bold border-t border-dashed"><span>Delivery Charge</span><span>₹${currentBuildingDeliveryCharge}</span></div>`;
