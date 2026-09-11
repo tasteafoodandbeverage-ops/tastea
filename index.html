@@ -159,7 +159,7 @@
       </div>
     </div>
 
-    <!-- DAILY PANTRY QR SCAN POPUP MODAL -->
+    <!-- DAILY PANTRY / FLOOR QR SCAN MODAL -->
     <div
       id="checkout-qr-modal"
       class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
@@ -171,7 +171,7 @@
           <h3
             class="font-black text-slate-900 text-sm uppercase tracking-wider text-amber-700"
           >
-            📍 Scan Campus / Room QR
+            📍 Scan Campus / Room Standee QR
           </h3>
           <button
             onclick="closeCheckoutQrModal()"
@@ -186,7 +186,7 @@
         </p>
         <div
           id="checkout-reader"
-          class="w-full rounded-2xl overflow-hidden bg-slate-100 border min-h-[200px]"
+          class="w-full rounded-2xl overflow-hidden bg-slate-100 border min-h-[220px]"
         ></div>
         <button
           onclick="startCheckoutScanner()"
@@ -610,10 +610,9 @@
               if (bldgNameEl)
                 bldgNameEl.innerText = locData.building_name.toUpperCase();
               if (bldgLocEl) {
-                let roomTxt = window.scannedRoomNo
-                  ? ` • 🚪 ${window.scannedRoomNo}`
-                  : "";
-                bldgLocEl.innerText = `${locData.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${locData.delivery_charge || 0}`;
+                const displayFloor =
+                  window.scannedRoomNo || locData.floor_no || "Floor 1";
+                bldgLocEl.innerText = `${displayFloor} • Delivery: ₹${locData.delivery_charge || 0}`;
               }
             }
           } catch (err) {}
@@ -621,6 +620,19 @@
 
         renderLiveOrderView(initialCutoff);
         checkUserSession();
+
+        // Restore active cart items if returning from WhatsApp
+        const savedCart = localStorage.getItem("tastea_saved_cart");
+        if (savedCart) {
+          try {
+            const parsed = JSON.parse(savedCart);
+            if (parsed && Object.keys(parsed).length > 0) {
+              cart = parsed;
+              updateCartUI();
+            }
+          } catch (e) {}
+        }
+
         await checkLiveCategoryStock();
         loadCustomerMenu();
 
@@ -788,12 +800,27 @@
 
       function handleCheckoutClick() {
         if (Object.keys(cart).length === 0) return;
+
+        // Persist cart to prevent losing items during WhatsApp redirection
+        localStorage.setItem("tastea_saved_cart", JSON.stringify(cart));
+
+        // Step 1: If campus / floor has not been scanned yet, open clean QR scanner
+        if (!currentLocation || !currentLocation.id) {
+          document
+            .getElementById("checkout-qr-modal")
+            .classList.remove("hidden");
+          startCheckoutScanner();
+          return;
+        }
+
+        // Step 2: If scanned, check WhatsApp identification
         const phone = localStorage.getItem("tastea_user_phone");
         if (!phone) {
           document.getElementById("auth-modal").classList.remove("hidden");
           return;
         }
 
+        // Step 3: Validate minimum order & proceed straight to payment summary
         let subtotal = Object.values(cart).reduce(
           (acc, i) => acc + i.price * i.qty,
           0,
@@ -807,13 +834,7 @@
           return;
         }
 
-        if (!currentLocation || !currentLocation.id) {
-          document
-            .getElementById("checkout-qr-modal")
-            .classList.remove("hidden");
-        } else {
-          openCartModal();
-        }
+        openCartModal();
       }
 
       function closeCheckoutQrModal() {
@@ -830,7 +851,7 @@
         html5CheckoutQr
           .start(
             { facingMode: "environment" },
-            { fps: 15, qrbox: { width: 200, height: 200 } },
+            { fps: 15, qrbox: { width: 220, height: 220 } },
             async (decodedText) => {
               try {
                 let parsedHash = decodedText;
@@ -875,11 +896,10 @@
                   document.getElementById("header-bldg-name").innerText =
                     loc.building_name.toUpperCase();
 
-                  let roomTxt = window.scannedRoomNo
-                    ? ` • 🚪 ${window.scannedRoomNo}`
-                    : "";
+                  const displayFloor =
+                    window.scannedRoomNo || loc.floor_no || "Floor 1";
                   document.getElementById("header-bldg-location").innerText =
-                    `${loc.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${loc.delivery_charge || 0}`;
+                    `${displayFloor} • Delivery: ₹${loc.delivery_charge || 0}`;
 
                   const bannerTime =
                     document.getElementById("banner-cutoff-time");
@@ -887,7 +907,9 @@
                     bannerTime.innerText = loc.booking_cutoff_time;
                   }
                 }
-              } catch (e) {}
+              } catch (e) {
+                console.warn("QR Scan Parse Error:", e);
+              }
 
               html5CheckoutQr
                 .stop()
@@ -896,20 +918,29 @@
                   document
                     .getElementById("checkout-qr-modal")
                     .classList.add("hidden");
-                  openCartModal();
+
+                  const phone = localStorage.getItem("tastea_user_phone");
+                  if (!phone) {
+                    document
+                      .getElementById("auth-modal")
+                      .classList.remove("hidden");
+                  } else {
+                    openCartModal();
+                  }
                 })
                 .catch(() => {
                   html5CheckoutQr = null;
                   document
                     .getElementById("checkout-qr-modal")
                     .classList.add("hidden");
-                  openCartModal();
                 });
             },
             () => {},
           )
           .catch(() => {
-            alert("Camera access denied or unavailable.");
+            alert(
+              "Camera access denied or unavailable. Please grant camera permission.",
+            );
           });
       }
 
@@ -1022,7 +1053,7 @@
         );
       }
 
-      function handleWhatsAppLogin() {
+      async function handleWhatsAppLogin() {
         const customerName = document.getElementById("reg-name").value.trim();
         const customerPhone = document.getElementById("reg-phone").value.trim();
 
@@ -1035,20 +1066,48 @@
           return alert("தயவுசெய்து சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்!");
         }
 
-        let buildingName = currentLocation
-          ? currentLocation.building_name
-          : "General Office";
-        let roomNo =
-          window.scannedRoomNo ||
-          (currentLocation ? currentLocation.floor_no : "Room N/A");
         const businessWhatsAppNumber = "919629511751";
-
-        const message = encodeURIComponent(
-          `Hi, I want to verify my Tastea account.\nName: ${customerName}\nMobile: ${customerPhone}\nBuilding: ${buildingName}\nRoom: ${roomNo}`,
-        );
+        const buildingName = currentLocation
+          ? currentLocation.building_name
+          : "Workplace Campus";
+        const roomNo =
+          window.scannedRoomNo ||
+          (currentLocation ? currentLocation.floor_no : "Floor 1");
 
         localStorage.setItem("tastea_user_phone", customerPhone);
         localStorage.setItem("tastea_user_name", customerName);
+
+        // Immediate write to Supabase CRM
+        if (supabaseClient) {
+          try {
+            const { data: existing } = await supabaseClient
+              .from("employees")
+              .select("id")
+              .eq("phone", customerPhone)
+              .maybeSingle();
+
+            if (!existing) {
+              await supabaseClient.from("employees").insert([
+                {
+                  name: customerName,
+                  phone: customerPhone,
+                  current_building_id: currentLocation
+                    ? currentLocation.id
+                    : null,
+                  credit_limit: 500.0,
+                  due_amount: 0.0,
+                },
+              ]);
+            }
+          } catch (err) {
+            console.warn("CRM auto-insert warning:", err);
+          }
+        }
+
+        const returnUrl = `https://www.tasteasnacks.in/?qr=${encodeURIComponent(localStorage.getItem("tastea_last_qr_hash") || "")}&room=${encodeURIComponent(roomNo)}`;
+        const message = encodeURIComponent(
+          `Hi Tastea! Verifying my ordering profile.\n👤 Name: ${customerName}\n📱 Mobile: ${customerPhone}\n🏢 Location: ${buildingName} (${roomNo})\n\nReturn to complete order:\n${returnUrl}`,
+        );
 
         window.open(
           `https://wa.me/${businessWhatsAppNumber}?text=${message}`,
@@ -1056,10 +1115,25 @@
         );
 
         document.getElementById("auth-modal").classList.add("hidden");
-        document.getElementById("user-badge").classList.remove("hidden");
-        document.getElementById("logged-user-name").innerText = customerName;
+        const badge = document.getElementById("user-badge");
+        const userEl = document.getElementById("logged-user-name");
+        if (badge) badge.classList.remove("hidden");
+        if (userEl) userEl.innerText = customerName;
 
-        refreshUserCreditStatus(customerPhone);
+        await refreshUserCreditStatus(customerPhone);
+
+        // Restore saved cart
+        const savedCart = localStorage.getItem("tastea_saved_cart");
+        if (savedCart) {
+          try {
+            cart = JSON.parse(savedCart);
+            updateCartUI();
+          } catch (e) {}
+        }
+
+        if (Object.keys(cart).length > 0) {
+          openCartModal();
+        }
       }
 
       function togglePaymentInstructions() {
@@ -1240,6 +1314,7 @@
 
           showSuccessModal(cartTotal, "Pay Later (Credit)", roomVal);
           cart = {};
+          localStorage.removeItem("tastea_saved_cart");
           updateCartUI();
           closeCartModal();
           await refreshUserCreditStatus(phone);
@@ -1296,6 +1371,7 @@
 
               showSuccessModal(cartTotal, "Online Paid (Razorpay)", roomVal);
               cart = {};
+              localStorage.removeItem("tastea_saved_cart");
               updateCartUI();
               closeCartModal();
               await refreshUserCreditStatus(phone);
