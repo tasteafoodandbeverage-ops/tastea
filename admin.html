@@ -15,7 +15,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -978,10 +977,7 @@
         <div class="pt-2">
           <button
             type="button"
-            onclick="
-              saveMenuItem();
-              closeMenuModal();
-            "
+            onclick="saveMenuItem()"
             class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-lg uppercase tracking-wider transition"
           >
             ✨ Save to Master Catalog
@@ -1170,10 +1166,7 @@
         <div class="pt-2">
           <button
             type="button"
-            onclick="
-              saveBuildingRules();
-              closeBuildingModal();
-            "
+            onclick="saveBuildingRules()"
             class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-lg uppercase tracking-wider transition"
           >
             💾 Save Building / Campus Rule
@@ -1521,7 +1514,11 @@
                   </div>
                   <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
                     <span>${m.is_todays_special ? "Active Today" : "Catalog"}</span>
-                    <div class="flex items-center gap-2">${statusBtn}<button onclick="deleteMenu('${m.id}')" class="text-rose-500 font-bold text-xs cursor-pointer">Del</button></div>
+                    <div class="flex items-center gap-1.5">
+                      ${statusBtn}
+                      <button onclick="populateEditMenu('${m.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2 py-1 rounded text-xs cursor-pointer">Edit</button>
+                      <button onclick="deleteMenu('${m.id}')" class="text-rose-500 font-bold text-xs cursor-pointer">Del</button>
+                    </div>
                   </div>
                 </div>`;
             })
@@ -1539,7 +1536,32 @@
         loadMenuInventory();
       };
 
+      window.populateEditMenu = function (id) {
+        const item = allMenuItems.find((m) => String(m.id) === String(id));
+        if (!item) return;
+
+        document.getElementById("edit-menu-id").value = item.id;
+        let cleanName = item.name
+          .replace(/\s*\(Veg\)/gi, "")
+          .replace(/\s*\(Non-Veg\)/gi, "")
+          .trim();
+
+        document.getElementById("m-name").value = cleanName;
+        document.getElementById("m-price").value = item.price;
+        document.getElementById("m-category").value = item.type || "snacks";
+        document.getElementById("m-diet").value =
+          (item.name || "").includes("Non-Veg") ||
+          (item.type || "").includes("non")
+            ? "non_veg"
+            : "veg";
+        document.getElementById("m-image").value = item.image_url || "";
+        document.getElementById("menu-form-title").innerText =
+          "🍲 Edit Menu Item";
+        document.getElementById("menu-modal").classList.remove("hidden");
+      };
+
       window.saveMenuItem = async function () {
+        const editId = document.getElementById("edit-menu-id")?.value;
         const name = document.getElementById("m-name")?.value.trim();
         const price = Number(document.getElementById("m-price")?.value || 0);
         const category = document.getElementById("m-category")?.value;
@@ -1559,29 +1581,41 @@
           return;
         }
 
-        const { error } = await supabaseClient.from("menu_items").insert([
-          {
-            name: formattedName,
-            price: price,
-            type: category,
-            image_url: image_url || "/logo.png",
-            is_todays_special: false,
-          },
-        ]);
+        const payload = {
+          name: formattedName,
+          price: price,
+          type: category,
+          image_url: image_url || "/logo.png",
+        };
+
+        let error = null;
+        if (editId) {
+          const res = await supabaseClient
+            .from("menu_items")
+            .update(payload)
+            .eq("id", editId);
+          error = res.error;
+        } else {
+          payload.is_todays_special = false;
+          const res = await supabaseClient.from("menu_items").insert([payload]);
+          error = res.error;
+        }
 
         if (error) {
-          console.error("Supabase Menu Insert Error:", error);
-          alert("❌ Failed to add item: " + error.message);
+          console.error("Supabase Menu Save Error:", error);
+          alert("❌ Failed to save item: " + error.message);
           return;
         }
 
         alert("✅ Menu item saved to master catalog!");
+        document.getElementById("edit-menu-id").value = "";
         document.getElementById("m-name").value = "";
         document.getElementById("m-price").value = "";
         document.getElementById("m-image").value = "";
         closeMenuModal();
         await loadMenuInventory();
       };
+
       window.deleteMenu = async function (id) {
         if (!confirm("Delete item?")) return;
         if (supabaseClient) {
@@ -1595,6 +1629,8 @@
         document.getElementById("m-name").value = "";
         document.getElementById("m-price").value = "";
         document.getElementById("m-image").value = "";
+        document.getElementById("menu-form-title").innerText =
+          "🍲 Add Master Item";
         document.getElementById("menu-modal").classList.remove("hidden");
       };
       window.closeMenuModal = () =>
@@ -1821,6 +1857,7 @@
         `);
         printWindow.document.close();
       };
+
       window.downloadCampusQr = function (locId, bldg, floor, targetUrl) {
         let tempDiv = document.getElementById("temp-qrcode-canvas");
         if (!tempDiv) {
@@ -1856,28 +1893,33 @@
           canvas.height = 1750;
           const ctx = canvas.getContext("2d");
 
-          // Helper for cross-browser rounded rectangle
           function drawRoundedRect(x, y, w, h, r, fill, stroke) {
             ctx.beginPath();
             if (ctx.roundRect) {
               ctx.roundRect(x, y, w, h, r);
             } else {
-              ctx.rect(x, y, w, h);
+              ctx.moveTo(x + r, y);
+              ctx.lineTo(x + w - r, y);
+              ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+              ctx.lineTo(x + w, y + h - r);
+              ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+              ctx.lineTo(x + r, y + h);
+              ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+              ctx.lineTo(x, y + r);
+              ctx.quadraticCurveTo(x, y, x + r, y);
+              ctx.closePath();
             }
             if (fill) ctx.fill();
             if (stroke) ctx.stroke();
           }
 
-          // 1. Background Canvas
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, 1000, 1750);
 
-          // 2. Outer Amber Frame
           ctx.strokeStyle = "#fed7aa";
           ctx.lineWidth = 14;
           drawRoundedRect(50, 50, 900, 1650, 48, false, true);
 
-          // 3. Top Logo
           const logoImg = new Image();
           logoImg.crossOrigin = "anonymous";
           logoImg.onload = function () {
@@ -1890,7 +1932,6 @@
           logoImg.src = "/logo.png";
 
           function renderStandeeDetails() {
-            // 4. Pill Banner: • TASTEA ROOM SERVICE •
             ctx.fillStyle = "#fed7aa";
             drawRoundedRect(160, 310, 680, 72, 36, true, false);
 
@@ -1899,7 +1940,6 @@
             ctx.textAlign = "center";
             ctx.fillText("•  TASTEA ROOM SERVICE  •", 500, 356);
 
-            // 5. Building & Floor Text
             ctx.fillStyle = "#1e293b";
             ctx.font = "900 46px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(bldg, 500, 470);
@@ -1908,7 +1948,6 @@
             ctx.font = "700 32px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(floor || "General Delivery", 500, 530);
 
-            // 6. QR Code Frame
             ctx.fillStyle = "#ffffff";
             ctx.strokeStyle = "#fed7aa";
             ctx.lineWidth = 6;
@@ -1918,17 +1957,14 @@
             qrCodeImage.onload = function () {
               ctx.drawImage(qrCodeImage, 210, 640, 580, 580);
 
-              // 7. Sub-title
               ctx.fillStyle = "#475569";
               ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
               ctx.fillText("SCAN WITH PHONE CAMERA TO ORDER", 500, 1330);
 
-              // 8. Dual Timings Badges
               ctx.strokeStyle = "#cbd5e1";
               ctx.lineWidth = 3;
               ctx.fillStyle = "#f8fafc";
 
-              // Left Badge
               drawRoundedRect(150, 1380, 320, 110, 24, true, true);
               ctx.fillStyle = "#64748b";
               ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
@@ -1937,10 +1973,6 @@
               ctx.font = "900 26px 'Plus Jakarta Sans', sans-serif";
               ctx.fillText(`⏰ ${cutoff}`, 310, 1464);
 
-              // Right Badge
-              ctx.strokeStyle = "#cbd5e1";
-              ctx.lineWidth = 3;
-              ctx.fillStyle = "#f8fafc";
               drawRoundedRect(530, 1380, 320, 110, 24, true, true);
               ctx.fillStyle = "#64748b";
               ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
@@ -1949,7 +1981,6 @@
               ctx.font = "900 24px 'Plus Jakarta Sans', sans-serif";
               ctx.fillText(`🎉 ${slot}`, 690, 1464);
 
-              // 9. Footer Text
               ctx.fillStyle = "#475569";
               ctx.font = "700 21px 'Plus Jakarta Sans', sans-serif";
               ctx.fillText(
@@ -1966,7 +1997,6 @@
                 1598,
               );
 
-              // Trigger Image Download
               const link = document.createElement("a");
               link.download = `Tastea_Standee_${bldg.replace(/\s+/g, "_")}.png`;
               link.href = canvas.toDataURL("image/png");
@@ -1976,6 +2006,7 @@
           }
         }, 300);
       };
+
       window.populateEditBuilding = function (id) {
         const loc = allRegisteredLocations.find(
           (l) => String(l.id) === String(id),
@@ -2003,6 +2034,8 @@
           loc.discount_type || "flat";
         document.getElementById("bldg-discount-value").value =
           loc.discount_value || 0;
+        document.getElementById("building-form-title").innerText =
+          "🏨 Edit Building / Campus Rule";
         document.getElementById("building-modal").classList.remove("hidden");
       };
 
@@ -2030,12 +2063,18 @@
         );
 
         if (!building_name || !floor_no)
-          return alert("Enter Building Name and Room/Scope Number!");
+          return alert("⚠️ Enter Building Name and Room/Scope Number!");
+
+        const existingLoc = editId
+          ? allRegisteredLocations.find((l) => String(l.id) === String(editId))
+          : null;
 
         const qr_code_hash =
+          existingLoc?.qr_code_hash ||
           building_name.toLowerCase().replace(/[^a-z0-9]/g, "-") +
-          "-" +
-          floor_no.toLowerCase().replace(/[^a-z0-9]/g, "-");
+            "-" +
+            floor_no.toLowerCase().replace(/[^a-z0-9]/g, "-");
+
         const discount_type =
           document.getElementById("bldg-discount-type").value || "flat";
         const discount_value = Number(
@@ -2079,6 +2118,7 @@
             return;
           }
         }
+        closeBuildingModal();
         await loadBuildingsForAdmin();
         alert("✅ Campus/Room saved!");
       };
@@ -2099,6 +2139,8 @@
         document.getElementById("bldg-min-order").value = "";
         document.getElementById("bldg-discount-type").value = "flat";
         document.getElementById("bldg-discount-value").value = "";
+        document.getElementById("building-form-title").innerText =
+          "🏨 Campus / Building Setup";
         document.getElementById("building-modal").classList.remove("hidden");
       };
       window.closeBuildingModal = () =>
@@ -3080,6 +3122,20 @@
         await loadMenuInventory();
         await loadAdminDashboardData();
         fetchInvoicesList();
+
+        if (supabaseClient) {
+          supabaseClient
+            .channel("admin-realtime-orders")
+            .on(
+              "postgres_changes",
+              { event: "INSERT", schema: "public", table: "orders" },
+              () => {
+                loadAdminDashboardData();
+                playAdminAlertSound();
+              },
+            )
+            .subscribe();
+        }
       }
       window.onload = initAdmin;
     </script>
