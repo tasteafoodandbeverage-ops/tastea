@@ -56,6 +56,11 @@
       let deferredPrompt = null;
       const urlParams = new URLSearchParams(window.location.search);
       const qrHash = urlParams.get("qr");
+      const urlRoom = urlParams.get("room") || urlParams.get("table");
+      if (urlRoom) {
+        window.scannedRoomNo = decodeURIComponent(urlRoom);
+      }
+
       let activeCategory = "snacks";
       let activeSubFilter = "all";
     </script>
@@ -166,7 +171,7 @@
           <h3
             class="font-black text-slate-900 text-sm uppercase tracking-wider text-amber-700"
           >
-            📍 Scan Room / Pantry QR
+            📍 Scan Campus / Room QR
           </h3>
           <button
             onclick="closeCheckoutQrModal()"
@@ -176,8 +181,8 @@
           </button>
         </div>
         <p class="text-xs text-slate-600 font-medium">
-          Please scan your office room or pantry QR standee to confirm delivery
-          location and complete your order.
+          Please scan your campus, room, or table QR standee to confirm delivery
+          location.
         </p>
         <div
           id="checkout-reader"
@@ -266,14 +271,14 @@
             Order Placed Successfully!
           </h3>
           <p class="text-xs text-slate-500 font-medium">
-            Your snacks & hot brews are queued for desk delivery.
+            Your snacks & hot brews are queued for desk/room delivery.
           </p>
         </div>
         <div
           class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 text-left text-xs space-y-1"
         >
           <div class="flex justify-between">
-            <span class="text-slate-500">Building:</span
+            <span class="text-slate-500">Destination:</span
             ><b id="succ-bldg" class="text-slate-900">--</b>
           </div>
           <div class="flex justify-between">
@@ -348,6 +353,31 @@
           id="cart-items-list"
           class="divide-y divide-slate-100 max-h-[160px] overflow-y-auto"
         ></div>
+
+        <!-- ROOM / TABLE NUMBER IDENTIFIER -->
+        <div
+          class="bg-amber-50/80 p-3.5 rounded-2xl border border-amber-300 text-left space-y-1.5 shadow-xs"
+        >
+          <div class="flex items-center justify-between">
+            <label
+              class="block text-[11px] font-black text-amber-950 uppercase tracking-wider"
+            >
+              Room / Table / Desk No. <span class="text-rose-600">*</span>
+            </label>
+            <span
+              id="room-lock-tag"
+              class="text-[9px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md"
+            >
+              Delivery Target
+            </span>
+          </div>
+          <input
+            type="text"
+            id="customer-room-no"
+            placeholder="e.g. Room 104, Table 5, Desk 12"
+            class="w-full bg-white border border-amber-300 p-2.5 rounded-xl font-bold text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none shadow-inner"
+          />
+        </div>
 
         <div class="space-y-3 pt-1">
           <h4 class="font-black text-slate-900 text-xs uppercase">
@@ -439,7 +469,6 @@
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
         : null;
 
-      // Razorpay Configuration (Switch to rzp_live_... when production active)
       const RAZORPAY_KEY = "rzp_test_51NABCxyzTestKey";
 
       let currentLocation = null;
@@ -555,6 +584,12 @@
         if (qrHash) {
           localStorage.setItem("tastea_last_qr_hash", qrHash);
         }
+        if (urlRoom) {
+          localStorage.setItem("tastea_last_room", urlRoom);
+          window.scannedRoomNo = decodeURIComponent(urlRoom);
+        } else if (localStorage.getItem("tastea_last_room")) {
+          window.scannedRoomNo = localStorage.getItem("tastea_last_room");
+        }
 
         let activeQrHash =
           qrHash || localStorage.getItem("tastea_last_qr_hash");
@@ -573,6 +608,9 @@
               currentBuildingDeliveryCharge = Number(
                 locData.delivery_charge || 0,
               );
+              window.currentBuildingMinOrder = Number(
+                locData.min_order_value || 0,
+              );
               window.currentBuildingDiscountType =
                 locData.discount_type || "flat";
               window.currentBuildingDiscountValue = Number(
@@ -585,7 +623,10 @@
               if (bldgNameEl)
                 bldgNameEl.innerText = locData.building_name.toUpperCase();
               if (bldgLocEl) {
-                bldgLocEl.innerText = `${locData.floor_no || "Office"} • Delivery: ₹${locData.delivery_charge || 0}`;
+                let roomTxt = window.scannedRoomNo
+                  ? ` • 🚪 ${window.scannedRoomNo}`
+                  : "";
+                bldgLocEl.innerText = `${locData.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${locData.delivery_charge || 0}`;
               }
             }
           } catch (err) {}
@@ -656,9 +697,65 @@
         } catch (e) {}
       }
 
-      function renderLiveOrderView(cutoffTimeFormatted) {
+      function isKitchenOpenNow(openStr = "09:00", closeStr = "22:00") {
+        const now = new Date();
+        const curMinutes = now.getHours() * 60 + now.getMinutes();
+
+        const [oH, oM] = openStr.split(":").map(Number);
+        const [cH, cM] = closeStr.split(":").map(Number);
+
+        const openMinutes = oH * 60 + oM;
+        const closeMinutes = cH * 60 + cM;
+
+        return curMinutes >= openMinutes && curMinutes <= closeMinutes;
+      }
+
+      function isBeforeCutoff(cutoffStr = "16:00") {
+        const now = new Date();
+        const curMinutes = now.getHours() * 60 + now.getMinutes();
+        const [cH, cM] = cutoffStr.split(":").map(Number);
+        return curMinutes <= cH * 60 + cM;
+      }
+
+      function renderLiveOrderView() {
         const container = document.getElementById("main-container");
         if (!container) return;
+
+        const isInstant = !!currentLocation?.allows_instant_orders;
+        let statusBannerHtml = "";
+
+        if (isInstant) {
+          const openTime = currentLocation?.kitchen_open_time || "09:00";
+          const closeTime = currentLocation?.kitchen_close_time || "22:00";
+          const isOpen = isKitchenOpenNow(openTime, closeTime);
+
+          statusBannerHtml = `
+            <div class="bg-gradient-to-r ${isOpen ? "from-emerald-600 to-teal-600" : "from-rose-600 to-orange-600"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
+              <span class="flex items-center gap-1.5">
+                <span>⚡</span> ${isOpen ? "LIVE KITCHEN OPEN (Instant Delivery)" : "KITCHEN CURRENTLY CLOSED"}
+              </span>
+              <span class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">
+                ${openTime} - ${closeTime}
+              </span>
+            </div>
+          `;
+        } else {
+          const cutoff = currentLocation?.booking_cutoff_time || "16:00";
+          const slot = currentLocation?.delivery_time || "16:00 - 17:30";
+          const isOpen = isBeforeCutoff(cutoff);
+
+          statusBannerHtml = `
+            <div class="bg-gradient-to-r ${isOpen ? "from-amber-600 via-orange-600 to-rose-600 flashing-badge" : "from-slate-700 to-slate-900"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
+              <span class="flex items-center gap-1.5">
+                <span>⏰</span> ${isOpen ? `ORDER BEFORE ${cutoff} (Slot: ${slot})` : `BATCH CLOSED AT ${cutoff}`}
+              </span>
+              <span class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">
+                ${isOpen ? "Accepting Orders" : "Closed"}
+              </span>
+            </div>
+          `;
+        }
+
         container.innerHTML = `
           <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
             <div class="flex justify-between items-center text-xs">
@@ -680,10 +777,7 @@
             </div>
           </div>
 
-          <div class="bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black flashing-badge">
-            <span class="flex items-center gap-2">⏰ TASTEA ORDER CLOSED AT:</span>
-            <span id="banner-cutoff-time" class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">${cutoffTimeFormatted}</span>
-          </div>
+          ${statusBannerHtml}
 
           <div class="bg-amber-100/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-200 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
             <button onclick="switchCategory('snacks')" id="tab-btn-snacks" class="bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
@@ -702,24 +796,26 @@
           <div id="menu-container" class="space-y-4">
             <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading categorized menu...</div>
           </div>
-
-          <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden mt-6">
-            <div class="space-y-1 text-center sm:text-left z-10">
-              <span class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Corporate Gathering & Events</span>
-              <h4 class="font-black text-sm sm:text-base leading-tight">Planning an Office Gathering or Team Meeting?</h4>
-              <p class="text-[11px] text-amber-100">Get customized snack boxes, fresh filter coffee & tea flasks delivered for events.</p>
-            </div>
-            <a href="https://wa.me/919629511751?text=Hi%20Tastea,%20I%20would%20like%20to%20enquire%20about%20party%20orders!" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap z-10 cursor-pointer flex items-center gap-1.5 transition transform hover:scale-105">
-              <i class="fa-brands fa-whatsapp text-sm"></i> Enquire Bulk 💬
-            </a>
-          </div>`;
+        `;
       }
-
       function handleCheckoutClick() {
         if (Object.keys(cart).length === 0) return;
         const phone = localStorage.getItem("tastea_user_phone");
         if (!phone) {
           document.getElementById("auth-modal").classList.remove("hidden");
+          return;
+        }
+
+        let subtotal = Object.values(cart).reduce(
+          (acc, i) => acc + i.price * i.qty,
+          0,
+        );
+        let minOrder = Number(window.currentBuildingMinOrder || 0);
+
+        if (minOrder > 0 && subtotal < minOrder) {
+          alert(
+            `⚠️ Minimum order value for ${currentLocation?.building_name || "this location"} is ₹${minOrder}. Please add more items.`,
+          );
           return;
         }
 
@@ -750,10 +846,24 @@
             async (decodedText) => {
               try {
                 let parsedHash = decodedText;
+                let parsedRoom = null;
+
                 if (decodedText.includes("http")) {
                   let urlObj = new URL(decodedText);
                   parsedHash = urlObj.searchParams.get("qr") || decodedText;
+                  parsedRoom =
+                    urlObj.searchParams.get("room") ||
+                    urlObj.searchParams.get("table");
                 }
+
+                if (parsedRoom) {
+                  window.scannedRoomNo = decodeURIComponent(parsedRoom);
+                  localStorage.setItem(
+                    "tastea_last_room",
+                    window.scannedRoomNo,
+                  );
+                }
+
                 localStorage.setItem("tastea_last_qr_hash", parsedHash);
                 const { data: loc } = await supabaseClient
                   .from("locations")
@@ -766,6 +876,9 @@
                   currentBuildingDeliveryCharge = Number(
                     loc.delivery_charge || 0,
                   );
+                  window.currentBuildingMinOrder = Number(
+                    loc.min_order_value || 0,
+                  );
                   window.currentBuildingDiscountType =
                     loc.discount_type || "flat";
                   window.currentBuildingDiscountValue = Number(
@@ -773,8 +886,12 @@
                   );
                   document.getElementById("header-bldg-name").innerText =
                     loc.building_name.toUpperCase();
+
+                  let roomTxt = window.scannedRoomNo
+                    ? ` • 🚪 ${window.scannedRoomNo}`
+                    : "";
                   document.getElementById("header-bldg-location").innerText =
-                    `${loc.floor_no || "Office"} • Delivery: ₹${loc.delivery_charge || 0}`;
+                    `${loc.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${loc.delivery_charge || 0}`;
 
                   const bannerTime =
                     document.getElementById("banner-cutoff-time");
@@ -933,9 +1050,9 @@
         let buildingName = currentLocation
           ? currentLocation.building_name
           : "General Office";
-        let roomNo = currentLocation
-          ? currentLocation.floor_no || "Room N/A"
-          : "N/A";
+        let roomNo =
+          window.scannedRoomNo ||
+          (currentLocation ? currentLocation.floor_no : "Room N/A");
         const businessWhatsAppNumber = "919629511751";
 
         const message = encodeURIComponent(
@@ -1012,6 +1129,37 @@
           return;
         }
 
+        const roomVal = document
+          .getElementById("customer-room-no")
+          ?.value.trim();
+        if (!roomVal) {
+          alert("⚠️ Please enter your Room / Suite / Table number!");
+          document.getElementById("customer-room-no")?.focus();
+          return;
+        }
+
+        // --- PASTE STEP 2 HERE ---
+        const isInstantBuilding = !!currentLocation?.allows_instant_orders;
+        if (isInstantBuilding) {
+          const openT = currentLocation?.kitchen_open_time || "09:00";
+          const closeT = currentLocation?.kitchen_close_time || "22:00";
+          if (!isKitchenOpenNow(openT, closeT)) {
+            alert(
+              `⛔ Instant orders are currently closed. Kitchen hours are ${openT} to ${closeT}.`,
+            );
+            return;
+          }
+        } else {
+          const cutoff = currentLocation?.booking_cutoff_time || "16:00";
+          if (!isBeforeCutoff(cutoff)) {
+            alert(
+              `⛔ The ordering cutoff (${cutoff}) for this delivery batch has passed.`,
+            );
+            return;
+          }
+        }
+        // -------------------------
+
         isSubmittingOrder = true;
 
         let subtotal = 0,
@@ -1020,6 +1168,16 @@
           subtotal += i.price * i.qty;
           itemsArr.push({ id: i.id, name: i.name, price: i.price, qty: i.qty });
         });
+
+        let minOrder = Number(window.currentBuildingMinOrder || 0);
+        if (minOrder > 0 && subtotal < minOrder) {
+          alert(
+            `⚠️ Minimum order value for ${currentLocation.building_name} is ₹${minOrder}.`,
+          );
+          return;
+        }
+
+        isSubmittingOrder = true;
 
         let discountAmt = calculateDiscountAmount(subtotal);
         let discountedSubtotal = Math.max(0, subtotal - discountAmt);
@@ -1042,6 +1200,23 @@
         ).value;
 
         if (paymentMode === "pay_later") {
+          let { error: ordErr } = await supabaseClient.from("orders").insert([
+            {
+              employee_id: employeeId,
+              building_id: currentLocation.id,
+              room_no: roomVal,
+              order_type: currentLocation?.allows_instant_orders
+                ? "instant"
+                : "scheduled",
+              items_json: itemsArr,
+              total_amount: cartTotal,
+              payment_mode: "pay_later",
+              payment_ref: "LEDGER_CREDIT",
+              payment_status: "unpaid",
+              status: "pending",
+              is_delivered: false,
+            },
+          ]);
           if (currentLimit <= 0 || currentDue + cartTotal > currentLimit) {
             alert(
               "⚠️ Credit limit exceeded. Please choose UPI / Online Payment.",
@@ -1076,6 +1251,7 @@
             {
               employee_id: employeeId,
               building_id: currentLocation.id,
+              room_no: roomVal,
               items_json: itemsArr,
               total_amount: cartTotal,
               payment_mode: "pay_later",
@@ -1092,7 +1268,7 @@
             return;
           }
 
-          showSuccessModal(cartTotal, "Pay Later (Credit)");
+          showSuccessModal(cartTotal, "Pay Later (Credit)", roomVal);
           cart = {};
           updateCartUI();
           closeCartModal();
@@ -1128,6 +1304,10 @@
                   {
                     employee_id: employeeId,
                     building_id: currentLocation.id,
+                    room_no: roomVal,
+                    order_type: currentLocation?.allows_instant_orders
+                      ? "instant"
+                      : "scheduled",
                     items_json: itemsArr,
                     total_amount: cartTotal,
                     payment_mode: "pay_now",
@@ -1137,14 +1317,13 @@
                     is_delivered: false,
                   },
                 ]);
-
               if (ordErr) {
                 alert("Error recording order: " + ordErr.message);
                 isSubmittingOrder = false;
                 return;
               }
 
-              showSuccessModal(cartTotal, "Online Paid (Razorpay)");
+              showSuccessModal(cartTotal, "Online Paid (Razorpay)", roomVal);
               cart = {};
               updateCartUI();
               closeCartModal();
@@ -1159,7 +1338,6 @@
       async function loadCustomerMenu() {
         if (!supabaseClient) return;
 
-        // 1. Fetch entire catalog from Supabase
         const { data } = await supabaseClient
           .from("menu_items")
           .select("*")
@@ -1169,7 +1347,6 @@
         let discVal = window.currentBuildingDiscountValue || 0;
         let discType = window.currentBuildingDiscountType || "flat";
 
-        // Helper filter function for Category and Veg/Non-Veg
         function matchesCurrentFilters(m) {
           let itemNameLower = (m.name || "").toLowerCase();
           let itemType = (m.type || "").toLowerCase();
@@ -1311,7 +1488,6 @@
           catalogHtml = `<div class="col-span-full p-4 text-center text-slate-400 text-xs">All catalog items in this category are active today!</div>`;
         }
 
-        // --- 3. INJECT BOTH SECTIONS INTO CONTAINER ---
         const menuContainer = document.getElementById("menu-container");
         if (menuContainer) {
           menuContainer.innerHTML = `
@@ -1342,6 +1518,7 @@
           `;
         }
       }
+
       function updateCart(itemId, change) {
         const item = menuItems.find((i) => i.id === itemId);
         if (!item) return;
@@ -1427,6 +1604,22 @@
         document.getElementById("cart-items-list").innerHTML = html;
         document.getElementById("modal-grand-total").innerText =
           `₹${cartTotal}`;
+
+        const roomInput = document.getElementById("customer-room-no");
+        const roomLockTag = document.getElementById("room-lock-tag");
+        if (roomInput) {
+          if (window.scannedRoomNo) {
+            roomInput.value = window.scannedRoomNo;
+            roomInput.readOnly = true;
+            roomInput.classList.add("bg-slate-100", "text-slate-600");
+            if (roomLockTag) roomLockTag.innerText = "Locked from QR";
+          } else {
+            roomInput.readOnly = false;
+            roomInput.classList.remove("bg-slate-100", "text-slate-600");
+            if (roomLockTag) roomLockTag.innerText = "Required for Delivery";
+          }
+        }
+
         document.getElementById("cart-modal").classList.remove("hidden");
         updateCartUI();
         togglePaymentInstructions();
@@ -1436,10 +1629,11 @@
         document.getElementById("cart-modal").classList.add("hidden");
       }
 
-      function showSuccessModal(total, mode) {
-        document.getElementById("succ-bldg").innerText = currentLocation
-          ? currentLocation.building_name
-          : "Office Desk";
+      function showSuccessModal(total, mode, roomVal) {
+        let bldgText = currentLocation
+          ? `${currentLocation.building_name} [${roomVal || "Room"}]`
+          : `Office [${roomVal || "Room"}]`;
+        document.getElementById("succ-bldg").innerText = bldgText;
         document.getElementById("succ-mode").innerText = mode;
         document.getElementById("succ-total").innerText = "₹" + total;
         document
@@ -1478,7 +1672,7 @@
           orders.forEach((ord) => {
             let dateStr = new Date(ord.created_at).toLocaleString();
             let bldg = ord.locations
-              ? `${ord.locations.building_name} (${ord.locations.floor_no})`
+              ? `${ord.locations.building_name} [${ord.room_no || ord.locations.floor_no}]`
               : "Office Desk";
             let itemsStr = (ord.items_json || [])
               .map((i) => `${i.name} (x${i.qty})`)
