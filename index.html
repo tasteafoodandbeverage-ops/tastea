@@ -533,49 +533,49 @@
                }
              }
 
-            function initiateRazorpayPayment(
-               amountInRupees,
-               customerDetails,
-               onPaymentSuccess,
-             ) {
-               if (typeof Razorpay === "undefined") {
-                 alert("Payment gateway is initializing. Please try again in 2 seconds.");
-                 return;
-               }
+           function initiateRazorpayPayment(
+        amountInRupees,
+        customerDetails,
+        onPaymentSuccess,
+      ) {
+        if (typeof Razorpay === "undefined") {
+          alert("Payment gateway is initializing. Please try again in 2 seconds.");
+          return;
+        }
 
-               const options = {
-      key: "rzp_live_Tajh1q82Y7hRNG",
-                 amount: Math.round(amountInRupees * 100),
-                 currency: "INR",
-                 name: "Tastea Food & Beverage",
-                 description: "Office Snacks & Brews Delivery",
-                 image: "/logo.png",
-                 prefill: {
-                   name: customerDetails.name || "",
-                   contact: customerDetails.phone || "",
-                 },
-                 theme: {
-                   color: "#f59e0b",
-                 },
-                 handler: async function (response) {
-                   if (onPaymentSuccess) {
-                     await onPaymentSuccess(response.razorpay_payment_id);
-                   }
-                 },
-                 modal: {
-                   ondismiss: function () {
-                     isSubmittingOrder = false;
-                   },
-                 },
-               };
+        const options = {
+          key: "rzp_live_Tajh1q82Y7hRNG",
+          amount: Math.round(amountInRupees * 100),
+          currency: "INR",
+          name: "Tastea Food & Beverage",
+          description: "Office Snacks & Brews Delivery",
+          image: "/logo.png",
+          prefill: {
+            name: customerDetails.name || "",
+            contact: customerDetails.phone || "",
+          },
+          theme: {
+            color: "#f59e0b",
+          },
+          handler: async function (response) {
+            if (onPaymentSuccess) {
+              await onPaymentSuccess(response.razorpay_payment_id);
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              isSubmittingOrder = false;
+            },
+          },
+        };
 
-               const rzp = new Razorpay(options);
-               rzp.on("payment.failed", function (resp) {
-                 alert("❌ Payment Failed: " + resp.error.description);
-                 isSubmittingOrder = false;
-               });
-               rzp.open();
-             }
+        const rzp = new Razorpay(options);
+        rzp.on("payment.failed", function (resp) {
+          alert("❌ Payment Failed: " + resp.error.description);
+          isSubmittingOrder = false;
+        });
+        rzp.open();
+      }
                if (qrHash) {
                  localStorage.setItem("tastea_last_qr_hash", qrHash);
                }
