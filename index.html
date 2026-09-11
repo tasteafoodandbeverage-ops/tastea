@@ -1109,7 +1109,6 @@
         await checkLiveCategoryStock();
         loadCustomerMenu();
 
-        // Silent interval only checks cutoff hours; leaves menu steady
         setInterval(() => {
           updateCutoffBanner();
         }, 20000);
@@ -1767,7 +1766,6 @@
           loadCustomerMenu();
           isSubmittingOrder = false;
         } else {
-          // LIVE RAZORPAY CHECKOUT
           initiateRazorpayPayment(
             cartTotal,
             { name: userName, phone: phone },
@@ -1832,11 +1830,24 @@
       async function loadCustomerMenu() {
         if (!supabaseClient) return;
 
-        const { data } = await supabaseClient
+        const { data: allData } = await supabaseClient
           .from("menu_items")
           .select("*")
           .order("name", { ascending: true });
-        menuItems = data || [];
+        menuItems = allData || [];
+
+        let mappedIds = new Set();
+        if (currentLocation && currentLocation.id) {
+          const { data: restrictedMenu } = await supabaseClient
+            .from("building_menus")
+            .select("menu_item_id")
+            .eq("building_id", currentLocation.id)
+            .eq("is_available", true);
+
+          if (restrictedMenu && restrictedMenu.length > 0) {
+            restrictedMenu.forEach((r) => mappedIds.add(r.menu_item_id));
+          }
+        }
 
         let discVal = window.currentBuildingDiscountValue || 0;
         let discType = window.currentBuildingDiscountType || "flat";
@@ -1870,12 +1881,21 @@
           );
         }
 
-        const activeSpecials = menuItems.filter(
-          (m) => m.is_todays_special && matchesCurrentCategory(m),
-        );
-        const catalogItems = menuItems.filter(
-          (m) => !m.is_todays_special && matchesCurrentCategory(m),
-        );
+        let activeSpecials = [];
+        let catalogItems = [];
+        let isBuildingMapped = mappedIds.size > 0;
+
+        menuItems.forEach((m) => {
+          if (!matchesCurrentCategory(m)) return;
+
+          if (isBuildingMapped) {
+            if (mappedIds.has(m.id)) activeSpecials.push(m);
+            else catalogItems.push(m);
+          } else {
+            if (m.is_todays_special) activeSpecials.push(m);
+            else catalogItems.push(m);
+          }
+        });
 
         const isInstant = !!currentLocation?.allows_instant_orders;
         const isStoreOpen = isInstant
@@ -1949,7 +1969,7 @@
               </div>`;
           });
         } else {
-          specialsHtml = `<div class="col-span-full p-6 bg-white rounded-2xl text-center text-slate-400 text-xs border border-amber-100">No special items active for this category right now.</div>`;
+          specialsHtml = `<div class="col-span-full p-6 bg-white rounded-2xl text-center text-slate-400 text-xs border border-amber-100">No active items currently available for this selection.</div>`;
         }
 
         let catalogHtml = "";
@@ -1977,7 +1997,7 @@
                   <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">₹${item.price}</p>
                 </div>
                 <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                  Rotating Daily
+                  Explore Catalog
                 </span>
               </div>`;
           });
@@ -1987,12 +2007,16 @@
 
         const menuContainer = document.getElementById("menu-container");
         if (menuContainer) {
+          let topSectionTitle = isBuildingMapped
+            ? "<span>🛎️</span> Live Room Service Menu"
+            : "<span>🔥</span> Today's Specials (Ready for Dispatch)";
+
           menuContainer.innerHTML = `
-            <!-- 1. TODAY'S SPECIALS -->
+            <!-- 1. ACTIVE ORDERABLE ITEMS -->
             <div class="space-y-2">
               <div class="flex items-center justify-between px-1">
                 <h3 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                  <span>🔥</span> Today's Specials (Ready for Dispatch)
+                  ${topSectionTitle}
                 </h3>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2000,7 +2024,7 @@
               </div>
             </div>
 
-            <!-- 2. HIGH IMPACT PARTY ENQUIRY SPOT (BETWEEN SPECIALS & CATALOG) -->
+            <!-- 2. HIGH IMPACT PARTY ENQUIRY SPOT -->
             <div 
               onclick="triggerHaptic('light'); openBulkEnquiryModal();"
               class="native-tap bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl p-4 text-slate-950 flex items-center justify-between shadow-lg cursor-pointer border border-amber-400"
@@ -2024,14 +2048,14 @@
               </span>
             </div>
 
-            <!-- 3. TASTEA KITCHEN MENU CATALOG -->
+            <!-- 3. TASTEA KITCHEN MENU CATALOG (SHOWCASE) -->
             <div class="space-y-2 pt-2 border-t border-amber-200/60">
               <div class="flex items-center justify-between px-1">
                 <div>
                   <h3 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                     <span>📖</span> Tastea Kitchen Menu Catalog
                   </h3>
-                  <p class="text-[10px] text-slate-500 font-medium">Available on upcoming rotations or advance team orders</p>
+                  <p class="text-[10px] text-slate-500 font-medium">Explore our wider culinary showcase for upcoming rotations or bulk orders</p>
                 </div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
@@ -2212,7 +2236,6 @@
         document.getElementById("history-modal").classList.add("hidden");
       }
 
-      // ================= PARTY CATERING LOGIC =================
       function selectPartyType(btn, typeName) {
         document.querySelectorAll(".party-type-btn").forEach((b) => {
           b.className =
@@ -2231,7 +2254,6 @@
         if (savedName)
           document.getElementById("party-contact-name").value = savedName;
 
-        // Block same-day selection: Minimum selectable date is TOMORROW
         const dateInput = document.getElementById("party-event-date");
         if (dateInput) {
           const tomorrow = new Date();
@@ -2272,7 +2294,6 @@
           return;
         }
 
-        // List item names with dietary badge only — NO PRICES
         container.innerHTML = menuItems
           .map((m) => {
             let cleanName = m.name
