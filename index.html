@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <link rel="manifest" href="manifest.json" />
-    <link rel="apple-touch-icon" href="logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="theme-color" content="#0f172a" />
     <meta charset="UTF-8" />
     <title>Tastea - Corporate Snack & Flask Delivery</title>
@@ -10,10 +10,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <link rel="apple-touch-icon" href="logo.png" />
-    <link rel="icon" type="image/jpeg" href="logo.png" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script
       src="https://unpkg.com/html5-qrcode"
       type="text/javascript"
@@ -366,7 +366,7 @@
                 onchange="togglePaymentInstructions()"
                 class="text-amber-600 focus:ring-amber-500"
               />
-              <span>Direct UPI (9629511751@ybl)</span>
+              <span>UPI / Online (Razorpay)</span>
             </label>
             <label
               id="pay-later-label"
@@ -385,33 +385,15 @@
 
           <div
             id="pay-now-box"
-            class="bg-amber-50 border border-amber-300 p-4 rounded-2xl space-y-3 text-xs text-center"
+            class="bg-amber-50 border border-amber-300 p-4 rounded-2xl space-y-2 text-xs text-left"
           >
-            <p class="font-extrabold text-amber-900">Scan & Pay via UPI:</p>
-            <div class="flex justify-center my-2">
-              <img
-                id="upi-qr-img"
-                src=""
-                alt="UPI QR Code"
-                class="w-32 h-32 object-cover rounded-xl border border-amber-300 shadow-sm bg-white p-1"
-              />
-            </div>
-            <p class="font-mono font-black text-sm text-slate-900">
-              UPI ID: 9629511751@ybl
+            <p class="font-extrabold text-amber-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-emerald-600"></i> Instant
+              Razorpay Gateway
             </p>
-            <div class="pt-1 text-left">
-              <label class="block text-[10px] font-bold text-slate-700 mb-1"
-                >Enter UPI Reference / UTR Number *</label
-              >
-              <input
-                type="text"
-                id="upi-utr-input"
-                placeholder="e.g. 423512678901"
-                class="w-full bg-white border border-amber-300 p-2.5 rounded-xl font-mono font-bold text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
-              />
-            </div>
-            <p class="text-[10px] text-slate-600 italic">
-              Transfer exact amount and enter the 12-digit UTR reference number.
+            <p class="text-[11px] text-amber-900 font-medium">
+              Clicking Confirm opens the Razorpay portal supporting Google Pay,
+              PhonePe, Paytm, cards, and netbanking.
             </p>
           </div>
 
@@ -421,8 +403,8 @@
           >
             <p class="font-bold text-slate-800">⚠️ Campus Ledger / Pay Later</p>
             <p class="text-[11px] text-slate-600">
-              Orders placed via Pay Later are debited from your individual
-              credit limit and settled at month-end.
+              Orders placed via Pay Later are debited from your approved monthly
+              credit limit.
             </p>
           </div>
         </div>
@@ -453,10 +435,12 @@
     <script>
       const SUPABASE_URL = "https://nqracjckmojkttgoemsl.supabase.co";
       const SUPABASE_KEY = "sb_publishable_66dRKnwJ75Z-U3wKOHgM2g_MfrpRcEE";
-      const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-      );
+      const supabaseClient = window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+
+      // Razorpay Configuration (Switch to rzp_live_... when production active)
+      const RAZORPAY_KEY = "rzp_test_51NABCxyzTestKey";
 
       let currentLocation = null;
       let menuItems = [];
@@ -490,15 +474,17 @@
         e.preventDefault();
         deferredPrompt = e;
         if (!window.matchMedia("(display-mode: standalone)").matches) {
-          document.getElementById("install-app-btn").classList.remove("hidden");
-          document
-            .getElementById("install-app-btn")
-            .classList.add("inline-flex");
+          const btn = document.getElementById("install-app-btn");
+          if (btn) {
+            btn.classList.remove("hidden");
+            btn.classList.add("inline-flex");
+          }
         }
       });
 
       window.addEventListener("appinstalled", () => {
-        document.getElementById("install-app-btn").classList.add("hidden");
+        const btn = document.getElementById("install-app-btn");
+        if (btn) btn.classList.add("hidden");
         deferredPrompt = null;
       });
 
@@ -507,30 +493,74 @@
           deferredPrompt.prompt();
           let { outcome } = await deferredPrompt.userChoice;
           if (outcome === "accepted") {
-            document.getElementById("install-app-btn").classList.add("hidden");
+            const btn = document.getElementById("install-app-btn");
+            if (btn) btn.classList.add("hidden");
           }
           deferredPrompt = null;
         } else {
           alert(
-            'To install, open your browser menu (three dots) and select "Add to Home Screen" or "Install App".',
+            'To install, open your browser menu (three dots) and select "Add to Home Screen".',
           );
         }
       }
 
-      async function initCustomerPortal() {
-        if (window.matchMedia("(display-mode: standalone)").matches) {
-          document.getElementById("install-app-btn").classList.add("hidden");
+      function initiateRazorpayPayment(
+        amountInRupees,
+        customerDetails,
+        onPaymentSuccess,
+      ) {
+        if (typeof Razorpay === "undefined") {
+          alert(
+            "Payment gateway is initializing. Please try again in 2 seconds.",
+          );
+          return;
         }
 
-        // If visiting via direct URL tasteasnacks.in without QR, clear old stuck locations to show neutral store
+        const options = {
+          key: RAZORPAY_KEY,
+          amount: Math.round(amountInRupees * 100),
+          currency: "INR",
+          name: "Tastea Food & Beverage",
+          description: "Office Snacks & Brews Delivery",
+          image: "/logo.png",
+          prefill: {
+            name: customerDetails.name || "",
+            contact: customerDetails.phone || "",
+          },
+          theme: {
+            color: "#f59e0b",
+          },
+          handler: async function (response) {
+            if (onPaymentSuccess) {
+              await onPaymentSuccess(response.razorpay_payment_id);
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              isSubmittingOrder = false;
+            },
+          },
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+      }
+
+      async function initCustomerPortal() {
+        if (window.matchMedia("(display-mode: standalone)").matches) {
+          const btn = document.getElementById("install-app-btn");
+          if (btn) btn.classList.add("hidden");
+        }
+
         if (qrHash) {
           localStorage.setItem("tastea_last_qr_hash", qrHash);
         }
 
         let activeQrHash =
           qrHash || localStorage.getItem("tastea_last_qr_hash");
+        let initialCutoff = "16:00";
 
-        if (activeQrHash) {
+        if (activeQrHash && supabaseClient) {
           try {
             const { data: locData, error } = await supabaseClient
               .from("locations")
@@ -548,15 +578,20 @@
               window.currentBuildingDiscountValue = Number(
                 locData.discount_value || 0,
               );
-              document.getElementById("header-bldg-name").innerText =
-                locData.building_name.toUpperCase();
-              document.getElementById("header-bldg-location").innerText =
-                `${locData.floor_no || "Office"} • Delivery: ₹${locData.delivery_charge || 0}`;
+              initialCutoff = locData.booking_cutoff_time || "16:00";
+
+              const bldgNameEl = document.getElementById("header-bldg-name");
+              const bldgLocEl = document.getElementById("header-bldg-location");
+              if (bldgNameEl)
+                bldgNameEl.innerText = locData.building_name.toUpperCase();
+              if (bldgLocEl) {
+                bldgLocEl.innerText = `${locData.floor_no || "Office"} • Delivery: ₹${locData.delivery_charge || 0}`;
+              }
             }
           } catch (err) {}
         }
 
-        renderLiveOrderView("12:00 PM");
+        renderLiveOrderView(initialCutoff);
         checkUserSession();
         await checkLiveCategoryStock();
         loadCustomerMenu();
@@ -566,18 +601,20 @@
           loadCustomerMenu();
         }, 5000);
 
-        supabaseClient
-          .channel("customer-realtime-sync")
-          .on(
-            "postgres_changes",
-            { event: "INSERT", schema: "public", table: "orders" },
-            () => {
-              checkLiveCategoryStock();
-              loadCustomerMenu();
-              playCustomerNotificationSound();
-            },
-          )
-          .subscribe();
+        if (supabaseClient) {
+          supabaseClient
+            .channel("customer-realtime-sync")
+            .on(
+              "postgres_changes",
+              { event: "INSERT", schema: "public", table: "orders" },
+              () => {
+                checkLiveCategoryStock();
+                loadCustomerMenu();
+                playCustomerNotificationSound();
+              },
+            )
+            .subscribe();
+        }
       }
 
       function switchCategory(cat) {
@@ -585,13 +622,10 @@
         ["snacks", "beverages", "food"].forEach((c) => {
           let btn = document.getElementById("tab-btn-" + c);
           if (btn) {
-            if (c === cat) {
-              btn.className =
-                "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1";
-            } else {
-              btn.className =
-                "bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1";
-            }
+            btn.className =
+              c === cat
+                ? "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1"
+                : "bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1";
           }
         });
         loadCustomerMenu();
@@ -602,13 +636,10 @@
         ["all", "veg", "non_veg"].forEach((f) => {
           let btn = document.getElementById("sub-btn-" + f);
           if (btn) {
-            if (f === filter) {
-              btn.className =
-                "bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer";
-            } else {
-              btn.className =
-                "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer";
-            }
+            btn.className =
+              f === filter
+                ? "bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer"
+                : "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer";
           }
         });
         loadCustomerMenu();
@@ -626,60 +657,62 @@
       }
 
       function renderLiveOrderView(cutoffTimeFormatted) {
-        document.getElementById("main-container").innerHTML = `
-                <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
-                  <div class="flex justify-between items-center text-xs">
-                    <span class="font-black uppercase tracking-wider text-amber-950">💳 Credit Ledger Summary</span>
-                    <span class="bg-white/90 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[10px]" id="main-user-limit-badge">Limit: ₹0</span>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="bg-white/20 p-2 rounded-xl border border-white/20 flex items-center justify-between">
-                      <div>
-                        <span class="text-[9px] uppercase font-bold text-amber-950 block">Outstanding Dues</span>
-                        <span class="font-black text-sm text-rose-950" id="main-user-due-display">₹0</span>
-                      </div>
-                      <button onclick="payDuesNow()" id="pay-due-btn" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
-                    </div>
-                    <div class="bg-white/20 p-2 rounded-xl border border-white/20">
-                      <span class="text-[9px] uppercase font-bold text-amber-950 block">Available Limit</span>
-                      <span class="font-black text-sm text-slate-950" id="main-user-avail-display">₹0</span>
-                    </div>
-                  </div>
+        const container = document.getElementById("main-container");
+        if (!container) return;
+        container.innerHTML = `
+          <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-black uppercase tracking-wider text-amber-950">💳 Credit Ledger Summary</span>
+              <span class="bg-white/90 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[10px]" id="main-user-limit-badge">Limit: ₹0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white/20 p-2 rounded-xl border border-white/20 flex items-center justify-between">
+                <div>
+                  <span class="text-[9px] uppercase font-bold text-amber-950 block">Outstanding Dues</span>
+                  <span class="font-black text-sm text-rose-950" id="main-user-due-display">₹0</span>
                 </div>
+                <button onclick="payDuesNow()" id="pay-due-btn" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
+              </div>
+              <div class="bg-white/20 p-2 rounded-xl border border-white/20">
+                <span class="text-[9px] uppercase font-bold text-amber-950 block">Available Limit</span>
+                <span class="font-black text-sm text-slate-950" id="main-user-avail-display">₹0</span>
+              </div>
+            </div>
+          </div>
 
-                <div class="bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black flashing-badge">
-                  <span class="flex items-center gap-2">⏰ TASTEA FOOD & BEVERAGE-TODAY'S ORDER CLOSED AT:</span>
-                  <span id="banner-cutoff-time" class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">${cutoffTimeFormatted}</span>
-                </div>
+          <div class="bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black flashing-badge">
+            <span class="flex items-center gap-2">⏰ TASTEA ORDER CLOSED AT:</span>
+            <span id="banner-cutoff-time" class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">${cutoffTimeFormatted}</span>
+          </div>
 
-                <div class="bg-amber-100/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-200 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
-                  <button onclick="switchCategory('snacks')" id="tab-btn-snacks" class="bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
-                  <button onclick="switchCategory('beverages')" id="tab-btn-beverages" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">☕ Beverages</button>
-                  <button onclick="switchCategory('food')" id="tab-btn-food" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">🍛 Food & Meals</button>
-                </div>
+          <div class="bg-amber-100/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-200 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
+            <button onclick="switchCategory('snacks')" id="tab-btn-snacks" class="bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
+            <button onclick="switchCategory('beverages')" id="tab-btn-beverages" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">☕ Beverages</button>
+            <button onclick="switchCategory('food')" id="tab-btn-food" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">🍛 Food & Meals</button>
+          </div>
 
-                <div class="flex items-center justify-between px-1">
-                  <div class="flex items-center gap-1.5">
-                    <button onclick="setSubFilter('all')" id="sub-btn-all" class="bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer">All</button>
-                    <button onclick="setSubFilter('veg')" id="sub-btn-veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🟢 Veg</button>
-                    <button onclick="setSubFilter('non_veg')" id="sub-btn-non_veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🔴 Non-Veg</button>
-                  </div>
-                </div>
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-1.5">
+              <button onclick="setSubFilter('all')" id="sub-btn-all" class="bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer">All</button>
+              <button onclick="setSubFilter('veg')" id="sub-btn-veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🟢 Veg</button>
+              <button onclick="setSubFilter('non_veg')" id="sub-btn-non_veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🔴 Non-Veg</button>
+            </div>
+          </div>
 
-                <div id="menu-container" class="space-y-4">
-                  <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading categorized menu...</div>
-                </div>
+          <div id="menu-container" class="space-y-4">
+            <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading categorized menu...</div>
+          </div>
 
-                <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden mt-6">
-                  <div class="space-y-1 text-center sm:text-left z-10">
-                    <span class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Special Price for Event & Parties</span>
-                    <h4 class="font-black text-sm sm:text-base leading-tight">Planning an Office Party or Birthday/Anniversary Order?</h4>
-                    <p class="text-[11px] text-amber-100">Get customized snack boxes, fresh filter coffee & tea flasks delivered for events.</p>
-                  </div>
-                  <a href="https://wa.me/919629511751?text=Hi%20Tastea,%20I%20would%20like%20to%20enquire%20about%20party%20orders!" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap z-10 cursor-pointer flex items-center gap-1.5 transition transform hover:scale-105">
-                    <i class="fa-brands fa-whatsapp text-sm"></i> Enquire Bulk 💬
-                  </a>
-                </div>`;
+          <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden mt-6">
+            <div class="space-y-1 text-center sm:text-left z-10">
+              <span class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Corporate Gathering & Events</span>
+              <h4 class="font-black text-sm sm:text-base leading-tight">Planning an Office Gathering or Team Meeting?</h4>
+              <p class="text-[11px] text-amber-100">Get customized snack boxes, fresh filter coffee & tea flasks delivered for events.</p>
+            </div>
+            <a href="https://wa.me/919629511751?text=Hi%20Tastea,%20I%20would%20like%20to%20enquire%20about%20party%20orders!" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap z-10 cursor-pointer flex items-center gap-1.5 transition transform hover:scale-105">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Enquire Bulk 💬
+            </a>
+          </div>`;
       }
 
       function handleCheckoutClick() {
@@ -690,7 +723,6 @@
           return;
         }
 
-        // Always require QR scan or room confirmation if location isn't locked yet
         if (!currentLocation || !currentLocation.id) {
           document
             .getElementById("checkout-qr-modal")
@@ -717,56 +749,40 @@
             { fps: 15, qrbox: { width: 200, height: 200 } },
             async (decodedText) => {
               try {
-                let urlObj = new URL(decodedText);
-                let hash = urlObj.searchParams.get("qr");
-                if (hash) {
-                  localStorage.setItem("tastea_last_qr_hash", hash);
-                  const { data: loc } = await supabaseClient
-                    .from("locations")
-                    .select("*")
-                    .eq("qr_code_hash", hash)
-                    .maybeSingle();
-                  if (loc) {
-                    currentLocation = loc;
-                    currentBuildingDeliveryCharge = Number(
-                      loc.delivery_charge || 0,
-                    );
-                    window.currentBuildingDiscountType =
-                      loc.discount_type || "flat";
-                    window.currentBuildingDiscountValue = Number(
-                      loc.discount_value || 0,
-                    );
-                    document.getElementById("header-bldg-name").innerText =
-                      loc.building_name.toUpperCase();
-                    document.getElementById("header-bldg-location").innerText =
-                      `${loc.floor_no || "Office"} • Delivery: ₹${loc.delivery_charge || 0}`;
+                let parsedHash = decodedText;
+                if (decodedText.includes("http")) {
+                  let urlObj = new URL(decodedText);
+                  parsedHash = urlObj.searchParams.get("qr") || decodedText;
+                }
+                localStorage.setItem("tastea_last_qr_hash", parsedHash);
+                const { data: loc } = await supabaseClient
+                  .from("locations")
+                  .select("*")
+                  .eq("qr_code_hash", parsedHash)
+                  .maybeSingle();
+
+                if (loc) {
+                  currentLocation = loc;
+                  currentBuildingDeliveryCharge = Number(
+                    loc.delivery_charge || 0,
+                  );
+                  window.currentBuildingDiscountType =
+                    loc.discount_type || "flat";
+                  window.currentBuildingDiscountValue = Number(
+                    loc.discount_value || 0,
+                  );
+                  document.getElementById("header-bldg-name").innerText =
+                    loc.building_name.toUpperCase();
+                  document.getElementById("header-bldg-location").innerText =
+                    `${loc.floor_no || "Office"} • Delivery: ₹${loc.delivery_charge || 0}`;
+
+                  const bannerTime =
+                    document.getElementById("banner-cutoff-time");
+                  if (bannerTime && loc.booking_cutoff_time) {
+                    bannerTime.innerText = loc.booking_cutoff_time;
                   }
                 }
-              } catch (e) {
-                if (decodedText.length > 2) {
-                  localStorage.setItem("tastea_last_qr_hash", decodedText);
-                  const { data: loc } = await supabaseClient
-                    .from("locations")
-                    .select("*")
-                    .eq("qr_code_hash", decodedText)
-                    .maybeSingle();
-                  if (loc) {
-                    currentLocation = loc;
-                    currentBuildingDeliveryCharge = Number(
-                      loc.delivery_charge || 0,
-                    );
-                    window.currentBuildingDiscountType =
-                      loc.discount_type || "flat";
-                    window.currentBuildingDiscountValue = Number(
-                      loc.discount_value || 0,
-                    );
-                    document.getElementById("header-bldg-name").innerText =
-                      loc.building_name.toUpperCase();
-                    document.getElementById("header-bldg-location").innerText =
-                      `${loc.floor_no || "Office"} • Delivery: ₹${loc.delivery_charge || 0}`;
-                  }
-                }
-              }
+              } catch (e) {}
 
               html5CheckoutQr
                 .stop()
@@ -785,14 +801,15 @@
                   openCartModal();
                 });
             },
-            (errorMessage) => {},
+            () => {},
           )
-          .catch((err) => {
+          .catch(() => {
             alert("Camera access denied or unavailable.");
           });
       }
 
       async function checkLiveCategoryStock() {
+        if (!supabaseClient) return;
         const { data: orders } = await supabaseClient
           .from("orders")
           .select("items_json");
@@ -828,18 +845,22 @@
         const savedName = localStorage.getItem("tastea_user_name");
 
         if (savedPhone && savedName) {
-          document.getElementById("user-badge").classList.remove("hidden");
-          document.getElementById("logged-user-name").innerText = savedName;
+          const badge = document.getElementById("user-badge");
+          const userEl = document.getElementById("logged-user-name");
+          if (badge) badge.classList.remove("hidden");
+          if (userEl) userEl.innerText = savedName;
           await refreshUserCreditStatus(savedPhone);
         }
       }
 
       async function refreshUserCreditStatus(phone) {
+        if (!supabaseClient) return;
         let { data: emp } = await supabaseClient
           .from("employees")
           .select("*")
           .eq("phone", phone)
           .maybeSingle();
+
         if (emp) {
           let limit = Number(emp.credit_limit || 0);
           let due = Number(emp.due_amount || 0);
@@ -864,58 +885,76 @@
 
       function payDuesNow() {
         if (currentUserDue <= 0) return;
-        let payeeVpa = "9629511751@ybl";
-        let payeeName = "Tastea";
-        let transactionNote = "Tastea Due Clearance Payment";
-        let uri = `phonepe://pay?pa=${payeeVpa}&pn=${encodeURIComponent(payeeName)}&am=${currentUserDue}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
-        window.location.href = uri;
+        const phone = localStorage.getItem("tastea_user_phone");
+        const name = localStorage.getItem("tastea_user_name") || "Guest";
+
+        initiateRazorpayPayment(
+          currentUserDue,
+          { name, phone },
+          async (paymentId) => {
+            await supabaseClient
+              .from("employees")
+              .update({ due_amount: 0 })
+              .eq("phone", phone);
+
+            const { data: emp } = await supabaseClient
+              .from("employees")
+              .select("id")
+              .eq("phone", phone)
+              .maybeSingle();
+
+            if (emp) {
+              await supabaseClient
+                .from("orders")
+                .update({ payment_status: "paid", payment_ref: paymentId })
+                .eq("employee_id", emp.id)
+                .eq("payment_status", "unpaid");
+            }
+
+            alert("🎉 Payment successful! Outstanding dues reset to ₹0.");
+            await refreshUserCreditStatus(phone);
+          },
+        );
       }
 
       function handleWhatsAppLogin() {
         const customerName = document.getElementById("reg-name").value.trim();
         const customerPhone = document.getElementById("reg-phone").value.trim();
 
-        if (!customerName) {
-          alert("தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.");
-          return;
-        }
-
+        if (!customerName) return alert("தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.");
         if (
           !customerPhone ||
           customerPhone.length !== 10 ||
           isNaN(customerPhone)
         ) {
-          alert("தயவுசெய்து சரியான 10 இலக்க மொபைல் எண்ணை மட்டும் உள்ளிடவும்!");
-          return;
+          return alert("தயவுசெய்து சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்!");
         }
 
         let buildingName = currentLocation
           ? currentLocation.building_name
           : "General Office";
         let roomNo = currentLocation
-          ? currentLocation.room_no || currentLocation.floor_no || "Room N/A"
+          ? currentLocation.floor_no || "Room N/A"
           : "N/A";
-
-        const businessWhatsAppNumber = "918754991879";
+        const businessWhatsAppNumber = "919629511751";
 
         const message = encodeURIComponent(
           `Hi, I want to verify my Tastea account.\nName: ${customerName}\nMobile: ${customerPhone}\nBuilding: ${buildingName}\nRoom: ${roomNo}`,
         );
 
-        const whatsappUrl = `https://wa.me/${businessWhatsAppNumber}?text=${message}`;
-
         localStorage.setItem("tastea_user_phone", customerPhone);
         localStorage.setItem("tastea_user_name", customerName);
 
-        window.open(whatsappUrl, "_blank");
+        window.open(
+          `https://wa.me/${businessWhatsAppNumber}?text=${message}`,
+          "_blank",
+        );
 
         document.getElementById("auth-modal").classList.add("hidden");
         document.getElementById("user-badge").classList.remove("hidden");
         document.getElementById("logged-user-name").innerText = customerName;
 
-        if (typeof refreshUserCreditStatus === "function") {
-          refreshUserCreditStatus(customerPhone);
-        }
+        refreshUserCreditStatus(customerPhone);
       }
 
       function togglePaymentInstructions() {
@@ -957,30 +996,15 @@
       async function submitOrder() {
         if (isSubmittingOrder) return;
         const phone = localStorage.getItem("tastea_user_phone");
+        const userName = localStorage.getItem("tastea_user_name") || "Employee";
         if (!phone) {
-          document.getElementById("auth-modal").classList.add("hidden");
+          document.getElementById("auth-modal").classList.remove("hidden");
           return;
-        }
-
-        const paymentMode = document.querySelector(
-          'input[name="payment-mode"]:checked',
-        ).value;
-
-        if (paymentMode === "pay_now") {
-          const utrNumber = document
-            .getElementById("upi-utr-input")
-            .value.trim();
-          if (!utrNumber || utrNumber.length < 6) {
-            alert(
-              "தயவுசெய்து சரியான 12 இலக்க UPI Reference / UTR எண்ணை உள்ளிடவும்.",
-            );
-            return;
-          }
         }
 
         if (!currentLocation || !currentLocation.id) {
           alert(
-            "⚠️ Please scan your room or pantry QR standee before final confirmation.",
+            "⚠️ Please scan your room or pantry QR standee before placing order.",
           );
           document
             .getElementById("checkout-qr-modal")
@@ -1010,201 +1034,314 @@
           .maybeSingle();
 
         let employeeId = existingEmp ? existingEmp.id : null;
-        if (!existingEmp) {
-          let userName = localStorage.getItem("tastea_user_name") || "Employee";
-          let { data: newEmp } = await supabaseClient
-            .from("employees")
-            .insert([
-              {
-                name: userName,
-                phone: phone,
-                current_building_id: currentLocation.id,
-                credit_limit: 500.0,
-                due_amount: 0.0,
-              },
-            ])
-            .select()
-            .single();
-          if (newEmp) employeeId = newEmp.id;
-        }
+        let currentLimit = Number(existingEmp?.credit_limit || 500);
+        let currentDue = Number(existingEmp?.due_amount || 0);
 
-        let dbPaymentMode = "pay_now";
+        const paymentMode = document.querySelector(
+          'input[name="payment-mode"]:checked',
+        ).value;
+
         if (paymentMode === "pay_later") {
-          let limit = Number(existingEmp?.credit_limit || 500);
-          let currentDue = Number(existingEmp?.due_amount || 0);
-
-          if (limit <= 0 || currentDue + cartTotal > limit) {
+          if (currentLimit <= 0 || currentDue + cartTotal > currentLimit) {
             alert(
-              "⚠️ Credit limit exceeded or insufficient. Please use Direct UPI Transfer.",
+              "⚠️ Credit limit exceeded. Please choose UPI / Online Payment.",
             );
             isSubmittingOrder = false;
             return;
           }
 
-          await supabaseClient
-            .from("employees")
-            .update({ due_amount: currentDue + cartTotal })
-            .eq("id", existingEmp.id);
-          dbPaymentMode = "pay_later";
-        }
+          if (!existingEmp) {
+            let { data: newEmp } = await supabaseClient
+              .from("employees")
+              .insert([
+                {
+                  name: userName,
+                  phone: phone,
+                  current_building_id: currentLocation.id,
+                  credit_limit: 500.0,
+                  due_amount: cartTotal,
+                },
+              ])
+              .select()
+              .single();
+            if (newEmp) employeeId = newEmp.id;
+          } else {
+            await supabaseClient
+              .from("employees")
+              .update({ due_amount: currentDue + cartTotal })
+              .eq("id", existingEmp.id);
+          }
 
-        let { error: ordErr } = await supabaseClient.from("orders").insert([
-          {
-            employee_id: employeeId,
-            building_id: currentLocation.id,
-            items_json: itemsArr,
-            total_amount: cartTotal,
-            payment_mode: dbPaymentMode,
-            payment_ref:
-              paymentMode === "pay_now"
-                ? document.getElementById("upi-utr-input").value.trim()
-                : "N/A",
-            status: paymentMode === "pay_now" ? "payment_pending" : "pending",
-            is_delivered: false,
-          },
-        ]);
-        if (ordErr) {
-          alert("Error placing order: " + ordErr.message);
+          let { error: ordErr } = await supabaseClient.from("orders").insert([
+            {
+              employee_id: employeeId,
+              building_id: currentLocation.id,
+              items_json: itemsArr,
+              total_amount: cartTotal,
+              payment_mode: "pay_later",
+              payment_ref: "LEDGER_CREDIT",
+              payment_status: "unpaid",
+              status: "pending",
+              is_delivered: false,
+            },
+          ]);
+
+          if (ordErr) {
+            alert("Error placing order: " + ordErr.message);
+            isSubmittingOrder = false;
+            return;
+          }
+
+          showSuccessModal(cartTotal, "Pay Later (Credit)");
+          cart = {};
+          updateCartUI();
+          closeCartModal();
+          await refreshUserCreditStatus(phone);
+          loadCustomerMenu();
           isSubmittingOrder = false;
-          return;
-        }
+        } else {
+          // RAZORPAY ONLINE CHECKOUT
+          initiateRazorpayPayment(
+            cartTotal,
+            { name: userName, phone: phone },
+            async (paymentId) => {
+              if (!existingEmp) {
+                let { data: newEmp } = await supabaseClient
+                  .from("employees")
+                  .insert([
+                    {
+                      name: userName,
+                      phone: phone,
+                      current_building_id: currentLocation.id,
+                      credit_limit: 500.0,
+                      due_amount: 0.0,
+                    },
+                  ])
+                  .select()
+                  .single();
+                if (newEmp) employeeId = newEmp.id;
+              }
 
-        showSuccessModal(
-          cartTotal,
-          paymentMode === "pay_now" ? "Direct UPI" : "Pay Later",
-        );
-        cart = {};
-        updateCartUI();
-        closeCartModal();
-        await refreshUserCreditStatus(phone);
-        loadCustomerMenu();
-        isSubmittingOrder = false;
+              let { error: ordErr } = await supabaseClient
+                .from("orders")
+                .insert([
+                  {
+                    employee_id: employeeId,
+                    building_id: currentLocation.id,
+                    items_json: itemsArr,
+                    total_amount: cartTotal,
+                    payment_mode: "pay_now",
+                    payment_ref: paymentId,
+                    payment_status: "paid",
+                    status: "pending",
+                    is_delivered: false,
+                  },
+                ]);
+
+              if (ordErr) {
+                alert("Error recording order: " + ordErr.message);
+                isSubmittingOrder = false;
+                return;
+              }
+
+              showSuccessModal(cartTotal, "Online Paid (Razorpay)");
+              cart = {};
+              updateCartUI();
+              closeCartModal();
+              await refreshUserCreditStatus(phone);
+              loadCustomerMenu();
+              isSubmittingOrder = false;
+            },
+          );
+        }
       }
+
       async function loadCustomerMenu() {
+        if (!supabaseClient) return;
+
+        // 1. Fetch entire catalog from Supabase
         const { data } = await supabaseClient
           .from("menu_items")
           .select("*")
-          .eq("is_todays_special", true);
+          .order("name", { ascending: true });
         menuItems = data || [];
 
-        let currentListHtml = "";
         let discVal = window.currentBuildingDiscountValue || 0;
         let discType = window.currentBuildingDiscountType || "flat";
 
-        if (menuItems.length > 0) {
-          let filteredItems = menuItems.filter((m) => {
-            let itemNameLower = m.name.toLowerCase();
-            let itemType = (m.type || "").toLowerCase();
+        // Helper filter function for Category and Veg/Non-Veg
+        function matchesCurrentFilters(m) {
+          let itemNameLower = (m.name || "").toLowerCase();
+          let itemType = (m.type || "").toLowerCase();
 
-            let isBev =
-              itemNameLower.includes("tea") ||
-              itemNameLower.includes("coffee") ||
-              itemNameLower.includes("flask") ||
-              itemNameLower.includes("beverage") ||
-              itemNameLower.includes("juice") ||
-              itemNameLower.includes("milk") ||
-              itemType === "beverages";
-            let isFood =
-              itemNameLower.includes("meal") ||
-              itemNameLower.includes("rice") ||
-              itemNameLower.includes("biryani") ||
-              itemNameLower.includes("lunch") ||
-              itemNameLower.includes("dinner") ||
-              itemNameLower.includes("food") ||
-              itemType === "food";
-            let isSnack = !isBev && !isFood;
+          let isBev =
+            itemNameLower.includes("tea") ||
+            itemNameLower.includes("coffee") ||
+            itemNameLower.includes("flask") ||
+            itemNameLower.includes("beverage") ||
+            itemNameLower.includes("juice") ||
+            itemNameLower.includes("milk") ||
+            itemType === "beverages";
+          let isFood =
+            itemNameLower.includes("meal") ||
+            itemNameLower.includes("rice") ||
+            itemNameLower.includes("biryani") ||
+            itemNameLower.includes("lunch") ||
+            itemNameLower.includes("dinner") ||
+            itemNameLower.includes("food") ||
+            itemType === "food";
+          let isSnack = !isBev && !isFood;
 
-            let matchesCat =
-              (activeCategory === "snacks" && isSnack) ||
-              (activeCategory === "beverages" && isBev) ||
-              (activeCategory === "food" && isFood);
+          let matchesCat =
+            (activeCategory === "snacks" && isSnack) ||
+            (activeCategory === "beverages" && isBev) ||
+            (activeCategory === "food" && isFood);
 
-            let isNonVeg =
-              itemType.includes("non") ||
-              itemNameLower.includes("chicken") ||
-              itemNameLower.includes("mutton") ||
-              itemNameLower.includes("egg");
-            let matchesSub =
-              activeSubFilter === "all" ||
-              (activeSubFilter === "non_veg" && isNonVeg) ||
-              (activeSubFilter === "veg" && !isNonVeg);
+          let isNonVeg =
+            itemType.includes("non") ||
+            itemNameLower.includes("chicken") ||
+            itemNameLower.includes("mutton") ||
+            itemNameLower.includes("egg");
+          let matchesSub =
+            activeSubFilter === "all" ||
+            (activeSubFilter === "non_veg" && isNonVeg) ||
+            (activeSubFilter === "veg" && !isNonVeg);
 
-            return matchesCat && matchesSub;
-          });
-
-          if (filteredItems.length > 0) {
-            filteredItems.forEach((m) => {
-              let qty = cart[m.id] ? cart[m.id].qty : 0;
-              let isNonVeg =
-                (m.type || "").toLowerCase().includes("non") ||
-                m.name.toLowerCase().includes("chicken") ||
-                m.name.toLowerCase().includes("mutton") ||
-                m.name.toLowerCase().includes("egg");
-              let currentCategoryUsed = isNonVeg
-                ? totalNonVegOrderedToday
-                : totalVegOrderedToday;
-              let maxQuota = isNonVeg ? NONVEG_MAX_QUOTA : VEG_MAX_QUOTA;
-              let isSoldOut = currentCategoryUsed >= maxQuota;
-              let slotsAvailable = Math.max(0, maxQuota - currentCategoryUsed);
-
-              let cleanName = m.name
-                .replace(/\s*\(Veg\)/gi, "")
-                .replace(/\s*\(Non-Veg\)/gi, "")
-                .trim();
-
-              let priceDisplayHtml = `<p class="text-base sm:text-lg font-black text-slate-900 text-left">₹${m.price}</p>`;
-
-              if (discVal > 0) {
-                if (discType === "percentage") {
-                  let discounted = Math.round(
-                    m.price - (m.price * discVal) / 100,
-                  );
-                  priceDisplayHtml = `<div class="flex items-center gap-2"><p class="text-xs text-slate-400 line-through font-bold">₹${m.price}</p><p class="text-base sm:text-lg font-black text-emerald-700 text-left">₹${discounted}</p></div>`;
-                } else {
-                  let discounted = Math.max(0, m.price - discVal);
-                  priceDisplayHtml = `<div class="flex items-center gap-2"><p class="text-xs text-slate-400 line-through font-bold">₹${m.price}</p><p class="text-base sm:text-lg font-black text-emerald-700 text-left">₹${discounted}</p></div>`;
-                }
-              }
-
-              let categoryBadge = isNonVeg
-                ? `<span class="bg-rose-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🔴 NON-VEG</span>`
-                : `<span class="bg-emerald-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🟢 VEG</span>`;
-              let borderStyle = isNonVeg
-                ? "border-rose-300 hover:border-rose-500 bg-gradient-to-br from-white to-rose-50/30"
-                : "border-emerald-300 hover:border-emerald-500 bg-gradient-to-br from-white to-emerald-50/30";
-
-              currentListHtml += `
-                      <div class="p-4 rounded-2xl shadow-sm border-2 ${borderStyle} flex items-center justify-between gap-3 transition">
-                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                          ${m.image_url ? `<img src="${m.image_url}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-xl border border-slate-200 shadow-xs flex-shrink-0"/>` : `<div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 shadow-xs flex-shrink-0 text-2xl"><i class="fa-solid fa-mug-hot"></i></div>`}
-                          <div class="space-y-1.5 min-w-0 flex-1 text-left">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                              ${categoryBadge}
-                              <span class="text-[9px] font-black bg-orange-500 text-white px-2 py-0.5 rounded-lg flashing-badge shadow-xs whitespace-nowrap">⚡ ${slotsAvailable} LEFT</span>
-                            </div>
-                            <h4 class="font-black text-slate-900 text-sm sm:text-base leading-tight truncate text-left">${cleanName}</h4>
-                            ${priceDisplayHtml}
-                          </div>
-                        </div>
-                        <div class="flex-shrink-0 pl-1">
-                          ${isSoldOut ? `<span class="bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-[10px] uppercase">Sold Out</span>` : qty === 0 ? `<button onclick="updateCart('${m.id}', 1)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition cursor-pointer">Add +</button>` : `<div class="flex items-center gap-1.5 bg-white border border-amber-300 p-1 rounded-xl shadow-inner"><button onclick="updateCart('${m.id}', -1)" class="w-7 h-7 bg-slate-100 rounded-lg font-black flex items-center justify-center text-slate-800 cursor-pointer text-sm">-</button><span class="font-black text-xs px-1 text-slate-900">${qty}</span><button onclick="updateCart('${m.id}', 1)" class="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg font-black flex items-center justify-center cursor-pointer text-sm">+</button></div>`}
-                        </div>
-                      </div>`;
-            });
-          } else {
-            currentListHtml = `<div class="p-8 bg-white rounded-2xl text-center text-slate-400 text-xs border">No items available under this filter.</div>`;
-          }
-        } else {
-          currentListHtml = `<div class="p-8 bg-white rounded-2xl text-center text-slate-400 text-xs border">No menu items assigned for today yet.</div>`;
+          return matchesCat && matchesSub;
         }
 
-        document.getElementById("menu-container").innerHTML = `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${currentListHtml}
-                </div>
-              `;
-      }
+        const activeSpecials = menuItems.filter(
+          (m) => m.is_todays_special && matchesCurrentFilters(m),
+        );
+        const catalogItems = menuItems.filter(
+          (m) => !m.is_todays_special && matchesCurrentFilters(m),
+        );
 
+        // --- 1. RENDER TODAY'S SPECIALS (ORDERABLE) ---
+        let specialsHtml = "";
+        if (activeSpecials.length > 0) {
+          activeSpecials.forEach((m) => {
+            let qty = cart[m.id] ? cart[m.id].qty : 0;
+            let isNonVeg =
+              (m.type || "").toLowerCase().includes("non") ||
+              (m.name || "").toLowerCase().includes("chicken") ||
+              (m.name || "").toLowerCase().includes("egg");
+            let currentCategoryUsed = isNonVeg
+              ? totalNonVegOrderedToday
+              : totalVegOrderedToday;
+            let maxQuota = isNonVeg ? NONVEG_MAX_QUOTA : VEG_MAX_QUOTA;
+            let isSoldOut = currentCategoryUsed >= maxQuota;
+            let slotsAvailable = Math.max(0, maxQuota - currentCategoryUsed);
+
+            let cleanName = m.name
+              .replace(/\s*\(Veg\)/gi, "")
+              .replace(/\s*\(Non-Veg\)/gi, "")
+              .trim();
+            let priceDisplayHtml = `<p class="text-base sm:text-lg font-black text-slate-900 text-left">₹${m.price}</p>`;
+
+            if (discVal > 0) {
+              let discounted =
+                discType === "percentage"
+                  ? Math.round(m.price - (m.price * discVal) / 100)
+                  : Math.max(0, m.price - discVal);
+              priceDisplayHtml = `<div class="flex items-center gap-2"><p class="text-xs text-slate-400 line-through font-bold">₹${m.price}</p><p class="text-base sm:text-lg font-black text-emerald-700 text-left">₹${discounted}</p></div>`;
+            }
+
+            let categoryBadge = isNonVeg
+              ? `<span class="bg-rose-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🔴 NON-VEG</span>`
+              : `<span class="bg-emerald-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🟢 VEG</span>`;
+
+            let borderStyle = isNonVeg
+              ? "border-rose-300 hover:border-rose-500 bg-white"
+              : "border-emerald-300 hover:border-emerald-500 bg-white";
+
+            specialsHtml += `
+              <div class="p-4 rounded-2xl shadow-sm border-2 ${borderStyle} flex items-center justify-between gap-3 transition">
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                  ${m.image_url ? `<img src="${m.image_url}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-xl border border-slate-200 shadow-xs flex-shrink-0" onerror="this.src='/logo.png'"/>` : `<div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 shadow-xs flex-shrink-0 text-2xl"><i class="fa-solid fa-mug-hot"></i></div>`}
+                  <div class="space-y-1.5 min-w-0 flex-1 text-left">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      ${categoryBadge}
+                      <span class="text-[9px] font-black bg-orange-500 text-white px-2 py-0.5 rounded-lg flashing-badge shadow-xs whitespace-nowrap">⚡ ${slotsAvailable} LEFT</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-sm sm:text-base leading-tight truncate text-left">${cleanName}</h4>
+                    ${priceDisplayHtml}
+                  </div>
+                </div>
+                <div class="flex-shrink-0 pl-1">
+                  ${isSoldOut ? `<span class="bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-[10px] uppercase">Sold Out</span>` : qty === 0 ? `<button onclick="updateCart('${m.id}', 1)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition cursor-pointer">Add +</button>` : `<div class="flex items-center gap-1.5 bg-white border border-amber-300 p-1 rounded-xl shadow-inner"><button onclick="updateCart('${m.id}', -1)" class="w-7 h-7 bg-slate-100 rounded-lg font-black flex items-center justify-center text-slate-800 cursor-pointer text-sm">-</button><span class="font-black text-xs px-1 text-slate-900">${qty}</span><button onclick="updateCart('${m.id}', 1)" class="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg font-black flex items-center justify-center cursor-pointer text-sm">+</button></div>`}
+                </div>
+              </div>`;
+          });
+        } else {
+          specialsHtml = `<div class="col-span-full p-6 bg-white rounded-2xl text-center text-slate-400 text-xs border border-amber-100">No special items active for this category right now.</div>`;
+        }
+
+        // --- 2. RENDER UNASSIGNED MENU CATALOG ---
+        let catalogHtml = "";
+        if (catalogItems.length > 0) {
+          catalogItems.forEach((item) => {
+            let isNonVeg =
+              (item.type || "").toLowerCase().includes("non") ||
+              (item.name || "").toLowerCase().includes("chicken") ||
+              (item.name || "").toLowerCase().includes("egg");
+            let cleanName = item.name
+              .replace(/\s*\(Veg\)/gi, "")
+              .replace(/\s*\(Non-Veg\)/gi, "")
+              .trim();
+
+            catalogHtml += `
+              <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center text-center space-y-2 relative overflow-hidden group">
+                <span class="absolute top-2 right-2 text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${isNonVeg ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
+                  ${isNonVeg ? "Non-Veg" : "Veg"}
+                </span>
+                <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-100 mt-1">
+                  ${item.image_url ? `<img src="${item.image_url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='/logo.png'"/>` : `<i class="fa-solid fa-utensils text-slate-300 text-xl"></i>`}
+                </div>
+                <div class="w-full">
+                  <h5 class="text-xs font-bold text-slate-800 truncate" title="${cleanName}">${cleanName}</h5>
+                  <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">₹${item.price}</p>
+                </div>
+                <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                  Rotating Daily
+                </span>
+              </div>`;
+          });
+        } else {
+          catalogHtml = `<div class="col-span-full p-4 text-center text-slate-400 text-xs">All catalog items in this category are active today!</div>`;
+        }
+
+        // --- 3. INJECT BOTH SECTIONS INTO CONTAINER ---
+        const menuContainer = document.getElementById("menu-container");
+        if (menuContainer) {
+          menuContainer.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                  <span>🔥</span> Today's Specials (Ready for Dispatch)
+                </h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${specialsHtml}
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-4 border-t border-amber-200/60">
+              <div class="flex items-center justify-between px-1">
+                <div>
+                  <h3 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <span>📖</span> Tastea Kitchen Menu Catalog
+                  </h3>
+                  <p class="text-[10px] text-slate-500 font-medium">Available on upcoming rotations or advance team orders</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                ${catalogHtml}
+              </div>
+            </div>
+          `;
+        }
+      }
       function updateCart(itemId, change) {
         const item = menuItems.find((i) => i.id === itemId);
         if (!item) return;
@@ -1248,9 +1385,11 @@
         document.getElementById("modal-grand-total").innerText =
           `₹${cartTotal}`;
 
-        if (totalItems > 0)
-          document.getElementById("checkout-bar").classList.remove("hidden");
-        else document.getElementById("checkout-bar").classList.add("hidden");
+        const bar = document.getElementById("checkout-bar");
+        if (bar) {
+          if (totalItems > 0) bar.classList.remove("hidden");
+          else bar.classList.add("hidden");
+        }
       }
 
       function openCartModal() {
@@ -1282,19 +1421,12 @@
         }
 
         if (currentUserDue > 0) {
-          html += `<div class="py-2 flex justify-between items-center text-xs text-rose-700 font-bold border-t border-dashed"><span>Previous Outstanding Due</span><span>₹${currentUserDue}</span></div>`;
+          html += `<div class="py-2 flex justify-between items-center text-xs text-rose-700 font-bold border-t border-dashed"><span>Previous Ledger Due</span><span>₹${currentUserDue}</span></div>`;
         }
 
         document.getElementById("cart-items-list").innerHTML = html;
         document.getElementById("modal-grand-total").innerText =
           `₹${cartTotal}`;
-
-        // Generate dynamic UPI payment QR code for the exact total amount
-        const upiUri = `upi://pay?pa=9629511751@ybl&pn=Tastea&am=${cartTotal}&cu=INR&tn=TasteaOrder`;
-        document.getElementById("upi-qr-img").src =
-          `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
-        document.getElementById("upi-utr-input").value = "";
-
         document.getElementById("cart-modal").classList.remove("hidden");
         updateCartUI();
         togglePaymentInstructions();
@@ -1339,6 +1471,7 @@
           .select("*, locations(building_name, floor_no)")
           .eq("employee_id", emp.id)
           .order("created_at", { ascending: false });
+
         let historyContainer = document.getElementById("user-history-list");
         if (orders && orders.length > 0) {
           let html = "";
