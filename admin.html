@@ -187,6 +187,14 @@
             </button>
             <button
               type="button"
+              onclick="switchTab('building-menus')"
+              id="btn-tab-building-menus"
+              class="font-bold px-4 py-2.5 rounded-xl transition cursor-pointer text-xs opacity-80 hover:opacity-100 flex items-center gap-1.5"
+            >
+              🏨 Building Menus
+            </button>
+            <button
+              type="button"
               onclick="switchTab('crm')"
               id="btn-tab-crm"
               class="font-bold px-4 py-2.5 rounded-xl transition cursor-pointer text-xs opacity-80 hover:opacity-100 flex items-center gap-1.5"
@@ -495,7 +503,52 @@
         </div>
       </div>
 
-      <!-- TAB 4: CRM -->
+      <!-- TAB 4: BUILDING MENUS -->
+      <div id="tab-building-menus" class="space-y-6 hidden">
+        <div class="panel-card p-6 rounded-3xl shadow-lg space-y-5">
+          <div class="border-b border-slate-300 dark:border-slate-800 pb-3">
+            <h3
+              class="font-black text-sm uppercase tracking-wider text-amber-500"
+            >
+              🏨 Hotel Room / Building Menu Mapping
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Select a location below to assign building-specific room service
+              items (e.g. Maggi, Chapathi) separate from corporate flask
+              rotations.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1.5"
+              >Select Hotel / Building Location:</label
+            >
+            <select
+              id="admin-building-select"
+              onchange="loadAdminBuildingMenu()"
+              class="w-full max-w-md input-theme p-3 rounded-2xl font-bold text-xs border shadow-inner"
+            >
+              <option value="">-- Choose Building / Hotel --</option>
+            </select>
+          </div>
+
+          <div class="border-t border-slate-300 dark:border-slate-800 pt-4">
+            <h4 class="font-black text-xs mb-3 uppercase text-slate-400">
+              Available Menu Items for this Location:
+            </h4>
+            <div
+              id="admin-building-menu-checklist"
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[400px] overflow-y-auto p-3 border rounded-2xl bg-slate-50 dark:bg-slate-950"
+            >
+              <p class="text-xs text-slate-400 col-span-full text-center py-6">
+                Please select a building above.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CRM -->
       <div id="tab-crm" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl shadow-lg space-y-4">
           <div
@@ -531,7 +584,7 @@
         </div>
       </div>
 
-      <!-- TAB 5: BILLING -->
+      <!-- TAB 6: BILLING -->
       <div id="tab-billing" class="space-y-6 hidden">
         <div
           class="panel-card p-6 rounded-3xl shadow-lg space-y-5 max-w-4xl mx-auto"
@@ -589,7 +642,7 @@
         </div>
       </div>
 
-      <!-- TAB 6: REPORTS -->
+      <!-- TAB 7: REPORTS -->
       <div id="tab-reports" class="space-y-6 hidden">
         <div
           class="flex flex-col gap-4 bg-theme-nav p-4 rounded-3xl border shadow-inner"
@@ -1247,16 +1300,22 @@
       }
 
       window.switchTab = function (tabName) {
-        ["dashboard", "menu", "buildings", "crm", "billing", "reports"].forEach(
-          function (t) {
-            const el = document.getElementById("tab-" + t);
-            const btn = document.getElementById("btn-tab-" + t);
-            if (el) el.classList.add("hidden");
-            if (btn)
-              btn.className =
-                "font-bold px-4 py-2.5 rounded-xl text-xs transition cursor-pointer opacity-80 hover:opacity-100 flex items-center gap-1.5";
-          },
-        );
+        [
+          "dashboard",
+          "menu",
+          "buildings",
+          "building-menus",
+          "crm",
+          "billing",
+          "reports",
+        ].forEach(function (t) {
+          const el = document.getElementById("tab-" + t);
+          const btn = document.getElementById("btn-tab-" + t);
+          if (el) el.classList.add("hidden");
+          if (btn)
+            btn.className =
+              "font-bold px-4 py-2.5 rounded-xl text-xs transition cursor-pointer opacity-80 hover:opacity-100 flex items-center gap-1.5";
+        });
 
         const activeEl = document.getElementById("tab-" + tabName);
         const activeBtn = document.getElementById("btn-tab-" + tabName);
@@ -1272,6 +1331,7 @@
           if (tabName === "billing") fetchInvoicesList();
           if (tabName === "menu") loadMenuInventory();
           if (tabName === "buildings") loadBuildingsForAdmin();
+          if (tabName === "building-menus") populateAdminBuildingDropdown();
           if (tabName === "dashboard") loadAdminDashboardData();
         } catch (e) {
           console.warn("Tab switch runner:", e);
@@ -1764,6 +1824,109 @@
           .join("");
       };
 
+      // ================= 4. BUILDING MENUS MAPPING (NEW) =================
+      async function populateAdminBuildingDropdown() {
+        const select = document.getElementById("admin-building-select");
+        if (!select || !supabaseClient) return;
+
+        const { data: locations } = await supabaseClient
+          .from("locations")
+          .select("id, building_name, floor_no")
+          .order("building_name");
+        if (!locations) return;
+
+        select.innerHTML =
+          '<option value="">-- Choose Building / Hotel --</option>' +
+          locations
+            .map(
+              (l) =>
+                `<option value="${l.id}">${l.building_name} (${l.floor_no || "General"})</option>`,
+            )
+            .join("");
+      }
+
+      async function loadAdminBuildingMenu() {
+        const buildingId = document.getElementById(
+          "admin-building-select",
+        ).value;
+        const container = document.getElementById(
+          "admin-building-menu-checklist",
+        );
+        if (!buildingId) {
+          container.innerHTML = `<p class="text-xs text-slate-400 col-span-full text-center py-6">Please select a building above.</p>`;
+          return;
+        }
+
+        // Fetch master catalog items
+        const { data: allItems } = await supabaseClient
+          .from("menu_items")
+          .select("*")
+          .order("name");
+        // Fetch mapped items for this building
+        const { data: mapped } = await supabaseClient
+          .from("building_menus")
+          .select("menu_item_id")
+          .eq("building_id", buildingId);
+
+        const mappedIds = new Set((mapped || []).map((m) => m.menu_item_id));
+
+        if (!allItems || allItems.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400 col-span-full text-center py-6">No menu items found in master catalog.</p>`;
+          return;
+        }
+
+        container.innerHTML = allItems
+          .map((item) => {
+            let isChecked = mappedIds.has(item.id) ? "checked" : "";
+            let cleanName = item.name
+              .replace(/\s*\(Veg\)/gi, "")
+              .replace(/\s*\(Non-Veg\)/gi, "")
+              .trim();
+            let isNonVeg =
+              (item.type || "").toLowerCase().includes("non") ||
+              (item.name || "").toLowerCase().includes("chicken");
+            let badge = isNonVeg
+              ? `<span class="text-[9px] font-black text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">Non-Veg</span>`
+              : `<span class="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">Veg</span>`;
+
+            return `
+              <label class="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer hover:border-amber-500 transition shadow-xs">
+                <div class="flex items-center gap-2.5 truncate">
+                  <input type="checkbox" value="${item.id}" ${isChecked} onchange="toggleBuildingMenuItem('${buildingId}', '${item.id}', this.checked)" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+                  <span class="font-bold text-xs truncate">${cleanName}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${badge}
+                  <span class="text-[11px] font-mono text-amber-600 font-bold">₹${item.price}</span>
+                </div>
+              </label>
+            `;
+          })
+          .join("");
+      }
+
+      async function toggleBuildingMenuItem(buildingId, itemId, isChecked) {
+        if (!supabaseClient) return;
+
+        if (isChecked) {
+          await supabaseClient.from("building_menus").upsert(
+            [
+              {
+                building_id: buildingId,
+                menu_item_id: itemId,
+                is_available: true,
+              },
+            ],
+            { onConflict: "building_id, menu_item_id" },
+          );
+        } else {
+          await supabaseClient
+            .from("building_menus")
+            .delete()
+            .match({ building_id: buildingId, menu_item_id: itemId });
+        }
+      }
+
       window.openBulkQrModal = function (id, name, hash) {
         document.getElementById("bulk-qr-bldg-id").value = id;
         document.getElementById("bulk-qr-bldg-name").value = name;
@@ -2151,7 +2314,7 @@
       window.closeBuildingModal = () =>
         document.getElementById("building-modal").classList.add("hidden");
 
-      // ================= 4. CRM & BALANCES =================
+      // ================= 5. CRM & BALANCES =================
       window.loadCrmCustomers = async function () {
         const tbody = document.getElementById("admin-crm-table-body");
         if (!tbody || !supabaseClient) return;
@@ -2236,7 +2399,6 @@
           return;
 
         if (supabaseClient) {
-          // Optional: Nullify employee_id on existing orders to keep sales history intact
           await supabaseClient
             .from("orders")
             .update({ employee_id: null })
@@ -2256,7 +2418,8 @@
         alert("✅ Customer profile deleted.");
         await loadCrmCustomers();
       };
-      // ================= 5. INVOICING & CLEAN BILLING =================
+
+      // ================= 6. INVOICING & CLEAN BILLING =================
       window.openCreateInvoiceModal = function () {
         document
           .getElementById("create-invoice-modal")
@@ -2700,7 +2863,7 @@
         pWin.document.close();
       };
 
-      // ================= 6. REPORTS ENGINE =================
+      // ================= 7. REPORTS ENGINE =================
       window.switchReportTab = function (reportType) {
         currentReportType = reportType;
         ["kitchen", "dispatch", "finance", "credits"].forEach((t) => {
