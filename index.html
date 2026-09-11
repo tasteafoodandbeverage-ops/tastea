@@ -1166,12 +1166,12 @@
       }
 
       function isBeforeCutoff(cutoffStr = "16:00") {
+        if (!cutoffStr) return true;
         const now = new Date();
         const curMinutes = now.getHours() * 60 + now.getMinutes();
         const [cH, cM] = cutoffStr.split(":").map(Number);
         return curMinutes <= cH * 60 + cM;
       }
-
       function updateCutoffBanner() {
         const bannerContainer = document.getElementById(
           "cutoff-banner-container",
