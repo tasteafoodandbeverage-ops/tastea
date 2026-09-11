@@ -17,6 +17,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
       rel="stylesheet"
@@ -108,19 +110,23 @@
       <div class="max-w-7xl mx-auto flex flex-col gap-4">
         <div class="flex justify-between items-center w-full">
           <div class="flex items-center space-x-3.5">
-            <!-- Brand Header with Logo & Graceful Fallback -->
             <div
               class="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 shadow-md"
             >
-              <img
-                src="logo.png"
-                alt="Tastea"
-                class="w-full h-full object-contain p-0.5"
-                onerror="
-                  this.style.display = 'none';
-                  this.nextElementSibling.classList.remove('hidden');
-                "
-              />
+              <div
+                class="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 shadow-md"
+              >
+                <img
+                  src="/logo.png"
+                  alt="Tastea"
+                  class="w-full h-full object-contain p-0.5"
+                  onerror="
+                    this.onerror = null;
+                    this.src =
+                      'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23f59e0b\'><path d=\'M2 19h18v2H2v-2zm18-14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5h16zm2 2h2v4a2 2 0 0 1-2 2h-2V7z\'/></svg>';
+                  "
+                />
+              </div>
               <div
                 class="hidden w-full h-full flex items-center justify-center text-amber-500 font-black"
               >
@@ -134,7 +140,7 @@
                 TASTEA ADMIN
               </h1>
               <p class="text-[11px] opacity-75 font-semibold">
-                Real-Time Operations Mode
+                Corporate Workplace Solutions
               </p>
             </div>
           </div>
@@ -186,7 +192,7 @@
               id="btn-tab-buildings"
               class="font-bold px-4 py-2.5 rounded-xl transition cursor-pointer text-xs opacity-80 hover:opacity-100 flex items-center gap-1.5"
             >
-              🏢 Building
+              🏢 Campus & Rooms
             </button>
             <button
               type="button"
@@ -194,7 +200,7 @@
               id="btn-tab-crm"
               class="font-bold px-4 py-2.5 rounded-xl transition cursor-pointer text-xs opacity-80 hover:opacity-100 flex items-center gap-1.5"
             >
-              👥 CRM
+              👥 CRM & Balances
             </button>
             <button
               type="button"
@@ -227,7 +233,7 @@
             <div>
               <span
                 class="text-[10px] text-indigo-600 dark:text-indigo-400 font-extrabold uppercase tracking-wider"
-                >📦 Today's Active Orders</span
+                >📦 Active Orders</span
               >
               <p
                 class="text-2xl font-black mt-1"
@@ -248,7 +254,7 @@
             <div>
               <span
                 class="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase tracking-wider"
-                >🟢 Veg Orders Share</span
+                >🟢 Veg Orders</span
               >
               <p
                 class="text-2xl font-black mt-1 text-emerald-600 dark:text-emerald-400"
@@ -269,7 +275,7 @@
             <div>
               <span
                 class="text-[10px] text-rose-600 dark:text-rose-400 font-extrabold uppercase tracking-wider"
-                >🔴 Non-Veg Orders Share</span
+                >🔴 Non-Veg Orders</span
               >
               <p
                 class="text-2xl font-black mt-1 text-rose-600 dark:text-rose-400"
@@ -290,7 +296,7 @@
             <div>
               <span
                 class="text-[10px] text-amber-600 dark:text-amber-400 font-extrabold uppercase tracking-wider"
-                >🏨 Active Buildings</span
+                >🏢 Active Buildings</span
               >
               <p
                 class="text-2xl font-black mt-1 text-amber-600 dark:text-amber-400"
@@ -308,14 +314,12 @@
         </div>
 
         <div class="panel-card p-5 rounded-3xl space-y-3">
-          <div class="flex justify-between items-center flex-wrap gap-2">
-            <h3
-              class="font-black text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2"
-            >
-              <i class="fa-solid fa-clock-rotate-left"></i> Live Cutoff, Kitchen
-              Hours & Room Status
-            </h3>
-          </div>
+          <h3
+            class="font-black text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2"
+          >
+            <i class="fa-solid fa-clock-rotate-left"></i> Live Cutoff, Kitchen
+            Hours & Room Status
+          </h3>
           <div
             class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"
             id="building-cutoff-status-grid"
@@ -331,7 +335,7 @@
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <div class="flex justify-between items-center flex-wrap gap-3">
             <h3 class="font-black text-xs uppercase tracking-wider">
-              🏨 Live Orders Report
+              🏨 Live Desk Dispatch Queue
             </h3>
             <div class="flex items-center gap-2 flex-wrap">
               <button
@@ -344,9 +348,9 @@
               <input
                 type="text"
                 id="order-search-input"
-                placeholder="🔍 Search room..."
+                placeholder="🔍 Search room/guest..."
                 oninput="renderFilteredOrders()"
-                class="input-theme border p-2.5 rounded-2xl text-[11px] font-bold w-40"
+                class="input-theme border p-2.5 rounded-2xl text-[11px] font-bold w-44"
               />
               <select
                 id="building-filter-select"
@@ -366,8 +370,8 @@
               >
                 <tr>
                   <th class="p-3">Time</th>
-                  <th class="p-3">Building</th>
-                  <th class="p-3">Guest</th>
+                  <th class="p-3">Building / Spot</th>
+                  <th class="p-3">Guest / Staff</th>
                   <th class="p-3">Phone</th>
                   <th class="p-3">Items</th>
                   <th class="p-3">Total</th>
@@ -423,7 +427,7 @@
                 title="Send Corporate Catering Promotion"
                 class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-3 py-1.5 rounded-xl text-[10px] cursor-pointer transition"
               >
-                🏢 Catering
+                🏢 Corporate Catering
               </button>
             </div>
 
@@ -458,111 +462,9 @@
             Loading menu cards...
           </div>
         </div>
-
-        <div
-          id="menu-modal"
-          class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
-        >
-          <div
-            class="panel-card bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl border border-amber-500/30"
-          >
-            <div
-              class="flex justify-between items-center border-b border-slate-300 dark:border-slate-800 pb-3"
-            >
-              <h3
-                class="font-black text-sm uppercase tracking-wider text-amber-600 dark:text-amber-500"
-                id="menu-form-title"
-              >
-                🍲 Add Master Item
-              </h3>
-              <button
-                type="button"
-                onclick="closeMenuModal()"
-                class="font-bold text-xs cursor-pointer opacity-75 hover:opacity-100"
-              >
-                ✕ Close
-              </button>
-            </div>
-            <input type="hidden" id="edit-menu-id" value="" />
-            <div class="space-y-3 text-xs">
-              <div>
-                <label class="block text-[10px] opacity-75 font-bold mb-1"
-                  >Item Name *</label
-                >
-                <input
-                  type="text"
-                  id="m-name"
-                  placeholder="Crispy Samosa / Cold Coffee"
-                  class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                />
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Price (₹) *</label
-                  >
-                  <input
-                    type="number"
-                    id="m-price"
-                    placeholder="40"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Dietary Type *</label
-                  >
-                  <select
-                    id="m-diet"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  >
-                    <option value="veg">🟢 Veg</option>
-                    <option value="non_veg">🔴 Non-Veg</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] opacity-75 font-bold mb-1"
-                  >Category Type *</label
-                >
-                <select
-                  id="m-category"
-                  class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                >
-                  <option value="snacks">🥨 Snacks</option>
-                  <option value="beverages">☕ Beverages</option>
-                  <option value="food">🍛 Food & Meals</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] opacity-75 font-bold mb-1"
-                  >Product Image URL</label
-                >
-                <input
-                  type="text"
-                  id="m-image"
-                  placeholder="https://..."
-                  class="input-theme border p-3 rounded-2xl text-xs w-full shadow-inner"
-                />
-              </div>
-            </div>
-            <div class="pt-2">
-              <button
-                type="button"
-                onclick="
-                  saveMenuItem();
-                  closeMenuModal();
-                "
-                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-lg uppercase tracking-wider transition"
-              >
-                ✨ Save to Master Catalog
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- TAB 3: BUILDINGS -->
+      <!-- TAB 3: BUILDINGS / ROOMS (ENHANCED CARDS + QR GENERATOR) -->
       <div id="tab-buildings" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl shadow-lg space-y-4">
           <div
@@ -576,14 +478,14 @@
               <i
                 class="fa-solid fa-plus text-xs bg-slate-950 text-amber-400 p-1.5 rounded-lg"
               ></i>
-              + Add Building
+              + Add Building / Campus
             </button>
           </div>
           <div class="flex items-center gap-2.5 pt-2">
             <input
               type="text"
               id="room-search-filter"
-              placeholder="🔍 Search building/room..."
+              placeholder="🔍 Search campus, block, or room..."
               oninput="renderRoomStandeesList()"
               class="input-theme border p-3 rounded-2xl text-xs font-bold w-72 shadow-inner"
             />
@@ -595,179 +497,10 @@
           </div>
           <div
             id="qr-links-container"
-            class="space-y-3 text-xs max-h-[600px] overflow-y-auto pr-1"
+            class="space-y-3.5 text-xs max-h-[650px] overflow-y-auto pr-1"
           >
             <div class="p-6 text-center opacity-60">
-              Loading building rooms...
-            </div>
-          </div>
-        </div>
-
-        <!-- ADD / EDIT BUILDING MODAL -->
-        <div
-          id="building-modal"
-          class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
-        >
-          <div
-            class="panel-card bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl border border-amber-500/30 max-h-[90vh] overflow-y-auto"
-          >
-            <div
-              class="flex justify-between items-center border-b border-slate-300 dark:border-slate-800 pb-3"
-            >
-              <h3
-                class="font-black text-sm uppercase tracking-wider text-amber-600 dark:text-amber-500"
-                id="building-form-title"
-              >
-                🏨 Room & Building Setup
-              </h3>
-              <button
-                type="button"
-                onclick="closeBuildingModal()"
-                class="font-bold text-xs cursor-pointer opacity-75 hover:opacity-100"
-              >
-                ✕ Close
-              </button>
-            </div>
-            <input type="hidden" id="edit-building-id" value="" />
-            <div class="space-y-3 text-xs">
-              <div>
-                <label class="block text-[10px] opacity-75 font-bold mb-1"
-                  >Hotel / Building Name *</label
-                >
-                <input
-                  type="text"
-                  id="bldg-name"
-                  list="existing-buildings-list"
-                  placeholder="Sri Janakiram Hotels"
-                  class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                />
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Floor / Wing</label
-                  >
-                  <input
-                    type="text"
-                    id="bldg-block"
-                    placeholder="Floor 2"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Room / Suite No *</label
-                  >
-                  <input
-                    type="text"
-                    id="bldg-floor"
-                    placeholder="Room 204"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  />
-                </div>
-              </div>
-
-              <!-- Instant vs Scheduled Configuration -->
-              <div
-                class="bg-slate-100 dark:bg-slate-950/60 p-3 rounded-2xl border border-amber-500/30 space-y-2"
-              >
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-amber-600 dark:text-amber-400"
-                    >⚡ Enable 30-Min Instant Room Delivery</span
-                  >
-                  <input
-                    type="checkbox"
-                    id="bldg-instant-toggle"
-                    class="w-4 h-4 accent-amber-500 cursor-pointer"
-                  />
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                  <div>
-                    <label class="block text-[9px] opacity-75 font-bold mb-1"
-                      >Kitchen Open Time</label
-                    >
-                    <input
-                      type="time"
-                      id="bldg-kitchen-open"
-                      value="09:00"
-                      class="input-theme border p-2 rounded-xl font-bold text-xs w-full"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-[9px] opacity-75 font-bold mb-1"
-                      >Kitchen Close Time</label
-                    >
-                    <input
-                      type="time"
-                      id="bldg-kitchen-close"
-                      value="22:00"
-                      class="input-theme border p-2 rounded-xl font-bold text-xs w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Batch Cutoff Time (24h) *</label
-                  >
-                  <input
-                    type="time"
-                    id="bldg-cutoff"
-                    class="input-theme border p-3 rounded-2xl font-bold text-rose-600 dark:text-rose-500 w-full shadow-inner"
-                    value="16:00"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Delivery Slot *</label
-                  >
-                  <input
-                    type="text"
-                    id="bldg-del-time"
-                    placeholder="16:00 - 17:30"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Delivery Charge (₹)</label
-                  >
-                  <input
-                    type="number"
-                    id="bldg-delivery-charge"
-                    placeholder="0"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] opacity-75 font-bold mb-1"
-                    >Discount Type</label
-                  >
-                  <select
-                    id="bldg-discount-type"
-                    class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-                  >
-                    <option value="flat">Flat (₹)</option>
-                    <option value="percentage">Percent (%)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div class="pt-2">
-              <button
-                type="button"
-                onclick="
-                  saveBuildingRules();
-                  closeBuildingModal();
-                "
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-lg uppercase tracking-wider transition"
-              >
-                💾 Save Building / Room Rule
-              </button>
+              Loading campus rooms...
             </div>
           </div>
         </div>
@@ -784,13 +517,13 @@
                 class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold"
               >
                 <tr>
-                  <th class="p-3">Guest Name</th>
+                  <th class="p-3">Staff / Guest</th>
                   <th class="p-3">Phone</th>
-                  <th class="p-3">Room</th>
+                  <th class="p-3">Campus / Room</th>
                   <th class="p-3">Credit Limit</th>
                   <th class="p-3">Dues</th>
                   <th class="p-3">Spend Available</th>
-                  <th class="p-3">Total Orders / Sales</th>
+                  <th class="p-3">Orders</th>
                   <th class="p-3">Actions</th>
                 </tr>
               </thead>
@@ -817,10 +550,18 @@
           <div
             class="flex justify-between items-center border-b border-slate-300 dark:border-slate-800 pb-4 flex-wrap gap-3"
           >
+            <div>
+              <h3 class="text-base font-black text-amber-500">
+                Corporate & Bulk Invoices
+              </h3>
+              <p class="text-xs text-slate-400">
+                Generate, download clean PDF, or print customer receipts
+              </p>
+            </div>
             <button
               type="button"
               onclick="openCreateInvoiceModal()"
-              class="bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-lg cursor-pointer flex items-center gap-2 transition transform hover:scale-105"
+              class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-lg cursor-pointer flex items-center gap-2 transition active:scale-95"
             >
               <i
                 class="fa-solid fa-plus text-xs bg-slate-950 text-amber-400 p-1.5 rounded-lg"
@@ -829,24 +570,18 @@
             </button>
           </div>
 
-          <div class="flex justify-between items-center flex-wrap gap-2 pt-2">
-            <h4 class="font-black text-xs uppercase tracking-wider">
-              Saved Bulk Billing Archive
-            </h4>
-          </div>
-
           <div
-            class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[350px] overflow-y-auto"
+            class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[420px] overflow-y-auto"
           >
             <table class="w-full text-left text-xs">
               <thead
                 class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold"
               >
                 <tr>
-                  <th class="p-3">Client / Room</th>
+                  <th class="p-3">Client / Department</th>
                   <th class="p-3">Phone</th>
-                  <th class="p-3">Items Included</th>
-                  <th class="p-3 text-center">Items Count</th>
+                  <th class="p-3">Items Included (With Dates)</th>
+                  <th class="p-3 text-center">Count</th>
                   <th class="p-3 text-right">Grand Total</th>
                   <th class="p-3 text-center">Action</th>
                 </tr>
@@ -950,9 +685,7 @@
         <div
           id="admin-report-content"
           class="panel-card p-6 rounded-3xl space-y-4"
-        >
-          <!-- Dynamic report content injects here -->
-        </div>
+        ></div>
       </div>
     </main>
 
@@ -960,8 +693,7 @@
       class="max-w-7xl mx-auto w-full py-6 px-4 text-center border-t border-slate-300 dark:border-slate-800 mt-auto text-xs opacity-75 space-y-2"
     >
       <p class="font-bold">
-        Tastea Food & Beverage (Operated via tasteasnacks.in) • Corporate &
-        Hotel Room Solutions
+        Tastea Food & Beverage • Corporate Workplace Solutions
       </p>
       <p class="text-[11px]">
         <a
@@ -970,21 +702,19 @@
           >Privacy Policy</a
         >
         <span class="mx-2">•</span>
-        <span>Sri Janakiram Hotels Outdoor Catering</span>
+        <span>Daily Live Kitchen Rotation</span>
         <span class="mx-2">•</span>
         <span>Support / WhatsApp: +91 96295 11751</span>
       </p>
     </footer>
 
-    <button id="installBtn" style="display: none">Install Admin App</button>
-
-    <!-- Create Invoice Modal -->
+    <!-- MODAL: CREATE INVOICE (ITEM-WISE DATES) -->
     <div
       id="create-invoice-modal"
       class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4"
     >
       <div
-        class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4"
+        class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4"
       >
         <div
           class="flex justify-between items-center border-b border-slate-800 pb-3"
@@ -999,10 +729,11 @@
               class="text-base font-black text-white flex items-center gap-1.5"
             >
               <i class="fa-solid fa-file-invoice text-amber-500"></i> Create
-              Bulk / Corporate Bill
+              Corporate Bill
             </h3>
           </div>
           <button
+            type="button"
             onclick="closeCreateInvoiceModal()"
             class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white font-bold flex items-center justify-center cursor-pointer"
           >
@@ -1013,12 +744,12 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-[10px] font-bold text-slate-400 uppercase"
-              >Client / Room / Department</label
+              >Client / Department</label
             >
             <input
               type="text"
               id="invoice-client-name"
-              placeholder="e.g. Accounts Wing / Room 204"
+              placeholder="e.g. Accounts Wing"
               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-amber-500 mt-1"
             />
           </div>
@@ -1035,7 +766,6 @@
           </div>
         </div>
 
-        <!-- Line Items Table -->
         <div class="overflow-x-auto max-h-56">
           <table class="w-full text-left text-xs text-slate-300">
             <thead
@@ -1043,6 +773,7 @@
             >
               <tr>
                 <th class="p-2">Item Description</th>
+                <th class="p-2 text-center">Date</th>
                 <th class="p-2 text-center">Qty</th>
                 <th class="p-2 text-center">Rate (₹)</th>
                 <th class="p-2 text-right">Total</th>
@@ -1079,29 +810,302 @@
             onclick="saveAndSubmitInvoice()"
             class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs shadow-lg transition active:scale-95 cursor-pointer"
           >
-            Done & Download PDF
+            Done & Save Invoice
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Application Script Engine -->
-    <script>
-      let deferredPrompt;
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        const installBtn = document.getElementById("installBtn");
-        if (installBtn) installBtn.style.display = "block";
+    <!-- MODAL: ADD / EDIT MENU -->
+    <div
+      id="menu-modal"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="panel-card bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl border border-amber-500/30"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-300 dark:border-slate-800 pb-3"
+        >
+          <h3
+            class="font-black text-sm uppercase tracking-wider text-amber-600 dark:text-amber-500"
+            id="menu-form-title"
+          >
+            🍲 Add Master Item
+          </h3>
+          <button
+            type="button"
+            onclick="closeMenuModal()"
+            class="font-bold text-xs cursor-pointer opacity-75 hover:opacity-100"
+          >
+            ✕ Close
+          </button>
+        </div>
+        <input type="hidden" id="edit-menu-id" value="" />
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-[10px] opacity-75 font-bold mb-1"
+              >Item Name *</label
+            >
+            <input
+              type="text"
+              id="m-name"
+              placeholder="Crispy Samosa / Cold Coffee"
+              class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Price (₹) *</label
+              >
+              <input
+                type="number"
+                id="m-price"
+                placeholder="40"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Dietary Type *</label
+              >
+              <select
+                id="m-diet"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              >
+                <option value="veg">🟢 Veg</option>
+                <option value="non_veg">🔴 Non-Veg</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] opacity-75 font-bold mb-1"
+              >Category Type *</label
+            >
+            <select
+              id="m-category"
+              class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+            >
+              <option value="snacks">🥨 Snacks</option>
+              <option value="beverages">☕ Beverages</option>
+              <option value="food">🍛 Food & Meals</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] opacity-75 font-bold mb-1"
+              >Product Image URL</label
+            >
+            <input
+              type="text"
+              id="m-image"
+              placeholder="https://..."
+              class="input-theme border p-3 rounded-2xl text-xs w-full shadow-inner"
+            />
+          </div>
+        </div>
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="
+              saveMenuItem();
+              closeMenuModal();
+            "
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-lg uppercase tracking-wider transition"
+          >
+            ✨ Save to Master Catalog
+          </button>
+        </div>
+      </div>
+    </div>
 
-        installBtn.addEventListener("click", async () => {
-          installBtn.style.display = "none";
-          deferredPrompt.prompt();
-          deferredPrompt = null;
-        });
-      });
+    <!-- MODAL: ADD / EDIT BUILDING -->
+    <div
+      id="building-modal"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="panel-card bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl border border-amber-500/30 max-h-[90vh] overflow-y-auto"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-300 dark:border-slate-800 pb-3"
+        >
+          <h3
+            class="font-black text-sm uppercase tracking-wider text-amber-600 dark:text-amber-500"
+            id="building-form-title"
+          >
+            🏨 Room & Building Setup
+          </h3>
+          <button
+            type="button"
+            onclick="closeBuildingModal()"
+            class="font-bold text-xs cursor-pointer opacity-75 hover:opacity-100"
+          >
+            ✕ Close
+          </button>
+        </div>
+        <input type="hidden" id="edit-building-id" value="" />
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-[10px] opacity-75 font-bold mb-1"
+              >Campus / Building Name *</label
+            >
+            <input
+              type="text"
+              id="bldg-name"
+              placeholder="Alpha Tech Park"
+              class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Floor / Wing</label
+              >
+              <input
+                type="text"
+                id="bldg-block"
+                placeholder="Floor 2"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Room / Suite No *</label
+              >
+              <input
+                type="text"
+                id="bldg-floor"
+                placeholder="Room 204"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              />
+            </div>
+          </div>
+
+          <div
+            class="bg-slate-100 dark:bg-slate-950/60 p-3 rounded-2xl border border-amber-500/30 space-y-2"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-amber-600 dark:text-amber-400"
+                >⚡ Enable 30-Min Instant Room Delivery</span
+              >
+              <input
+                type="checkbox"
+                id="bldg-instant-toggle"
+                class="w-4 h-4 accent-amber-500 cursor-pointer"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div>
+                <label class="block text-[9px] opacity-75 font-bold mb-1"
+                  >Kitchen Open Time</label
+                >
+                <input
+                  type="time"
+                  id="bldg-kitchen-open"
+                  value="09:00"
+                  class="input-theme border p-2 rounded-xl font-bold text-xs w-full"
+                />
+              </div>
+              <div>
+                <label class="block text-[9px] opacity-75 font-bold mb-1"
+                  >Kitchen Close Time</label
+                >
+                <input
+                  type="time"
+                  id="bldg-kitchen-close"
+                  value="22:00"
+                  class="input-theme border p-2 rounded-xl font-bold text-xs w-full"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Batch Cutoff Time *</label
+              >
+              <input
+                type="time"
+                id="bldg-cutoff"
+                class="input-theme border p-3 rounded-2xl font-bold text-rose-600 dark:text-rose-500 w-full shadow-inner"
+                value="16:00"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Delivery Slot *</label
+              >
+              <input
+                type="text"
+                id="bldg-del-time"
+                placeholder="16:00 - 17:30"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Delivery Charge (₹)</label
+              >
+              <input
+                type="number"
+                id="bldg-delivery-charge"
+                placeholder="0"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] opacity-75 font-bold mb-1"
+                >Discount Type</label
+              >
+              <select
+                id="bldg-discount-type"
+                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+              >
+                <option value="flat">Flat (₹)</option>
+                <option value="percentage">Percent (%)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="
+              saveBuildingRules();
+              closeBuildingModal();
+            "
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl text-xs cursor-pointer shadow-lg uppercase tracking-wider transition"
+          >
+            💾 Save Building / Room Rule
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORE SCRIPT ENGINE -->
+    <script>
+      const SUPABASE_URL = "https://nqracjckmojkttgoemsl.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_66dRKnwJ75Z-U3wKOHgM2g_MfrpRcEE";
+      const supabaseClient = window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+
+      const getTodayDateStr = () => new Date().toISOString().split("T")[0];
 
       let countdownTimer = 5;
+      let allRegisteredLocations = [];
+      let allMenuItems = [];
+      let allFetchedOrders = [];
+      let currentReportType = "kitchen";
+      window.creditRiskFilterChoice = "all";
+
+      let currentInvoiceItems = [
+        { name: "", date: getTodayDateStr(), qty: 1, rate: 0, total: 0 },
+      ];
 
       function playAdminAlertSound() {
         try {
@@ -1109,41 +1113,25 @@
           if (audio) {
             audio.currentTime = 0;
             audio.volume = 1.0;
-            audio.play().catch((e) => console.log("Audio play blocked:", e));
+            audio.play().catch(() => {});
           }
         } catch (err) {}
       }
 
       window.testNotificationSound = function () {
         playAdminAlertSound();
-        alert("🔔 Test sound played!");
+        alert("🔔 Alert test sound played!");
       };
 
       setInterval(() => {
         countdownTimer--;
         const counterEl = document.getElementById("refresh-countdown");
         if (counterEl) counterEl.innerText = countdownTimer;
-
         if (countdownTimer <= 0) {
           countdownTimer = 5;
           loadAdminDashboardData();
         }
       }, 1000);
-
-      const SUPABASE_URL = "https://nqracjckmojkttgoemsl.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_66dRKnwJ75Z-U3wKOHgM2g_MfrpRcEE";
-      const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-      );
-
-      let allRegisteredLocations = [];
-      let allMenuItems = [];
-      let allFetchedOrders = [];
-      let currentReportType = "kitchen";
-
-      // Global invoice item state
-      let currentInvoiceItems = [{ name: "", qty: 1, rate: 0, total: 0 }];
 
       window.toggleThemeMode = function () {
         const htmlRoot = document.getElementById("html-root");
@@ -1166,42 +1154,1165 @@
         document.getElementById("html-root").classList.remove("dark");
         document.getElementById("theme-text").innerText = "Dark Mode";
         document.getElementById("theme-icon").className = "fa-solid fa-moon";
-      } else {
-        document.getElementById("html-root").classList.add("dark");
-        document.getElementById("theme-text").innerText = "Light Mode";
-        document.getElementById("theme-icon").className = "fa-solid fa-sun";
       }
 
+      // CRASH-PROOF TAB SWITCHER
       window.switchTab = function (tabName) {
         ["dashboard", "menu", "buildings", "crm", "billing", "reports"].forEach(
           function (t) {
-            var el = document.getElementById("tab-" + t);
-            var btn = document.getElementById("btn-tab-" + t);
+            const el = document.getElementById("tab-" + t);
+            const btn = document.getElementById("btn-tab-" + t);
             if (el) el.classList.add("hidden");
             if (btn)
               btn.className =
                 "font-bold px-4 py-2.5 rounded-xl text-xs transition cursor-pointer opacity-80 hover:opacity-100 flex items-center gap-1.5";
           },
         );
-        var activeEl = document.getElementById("tab-" + tabName);
-        var activeBtn = document.getElementById("btn-tab-" + tabName);
+
+        const activeEl = document.getElementById("tab-" + tabName);
+        const activeBtn = document.getElementById("btn-tab-" + tabName);
         if (activeEl) activeEl.classList.remove("hidden");
         if (activeBtn)
           activeBtn.className =
             "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition cursor-pointer shadow-md flex items-center gap-1.5";
 
-        if (tabName === "reports") {
-          switchReportTab("kitchen");
-        } else if (tabName === "crm") {
-          loadCrmCustomers();
-        } else if (tabName === "billing") {
-          fetchInvoicesList();
+        try {
+          if (tabName === "reports")
+            switchReportTab(currentReportType || "kitchen");
+          if (tabName === "crm") loadCrmCustomers();
+          if (tabName === "billing") fetchInvoicesList();
+          if (tabName === "menu") loadMenuInventory();
+          if (tabName === "buildings") loadBuildingsForAdmin();
+          if (tabName === "dashboard") loadAdminDashboardData();
+        } catch (e) {
+          console.warn("Tab switch runner:", e);
         }
       };
 
+      // ================= 1. DASHBOARD LOGISTICS =================
+      async function loadAdminDashboardData() {
+        if (!supabaseClient) return;
+        try {
+          const { data: orders } = await supabaseClient
+            .from("orders")
+            .select(
+              "*, locations(building_name, floor_no), employees(name, phone)",
+            )
+            .order("created_at", { ascending: false });
+
+          allFetchedOrders = orders || [];
+          let vegCount = 0,
+            nonVegCount = 0;
+          let uniqueBuildings = new Set();
+
+          allFetchedOrders.forEach((o) => {
+            if (o.locations?.building_name)
+              uniqueBuildings.add(o.locations.building_name);
+            let itemsList = o.items_json || o.items || [];
+            if (Array.isArray(itemsList)) {
+              itemsList.forEach((it) => {
+                let itemName = (it.name || "").toLowerCase();
+                let qty = Number(it.qty || 1);
+                if (
+                  itemName.includes("non-veg") ||
+                  itemName.includes("chicken") ||
+                  itemName.includes("egg")
+                ) {
+                  nonVegCount += qty;
+                } else {
+                  vegCount += qty;
+                }
+              });
+            }
+          });
+
+          if (document.getElementById("admin-realtime-orders-count"))
+            document.getElementById("admin-realtime-orders-count").innerText =
+              allFetchedOrders.length;
+          if (document.getElementById("dash-veg-count"))
+            document.getElementById("dash-veg-count").innerText = vegCount;
+          if (document.getElementById("dash-nonveg-count"))
+            document.getElementById("dash-nonveg-count").innerText =
+              nonVegCount;
+          if (document.getElementById("dash-buildings-count"))
+            document.getElementById("dash-buildings-count").innerText =
+              uniqueBuildings.size;
+
+          renderBuildingCutoffMonitors();
+          renderFilteredOrders();
+        } catch (err) {
+          console.warn("Dashboard sync error:", err);
+        }
+      }
+
+      window.renderFilteredOrders = function () {
+        const query = (
+          document.getElementById("order-search-input")?.value || ""
+        )
+          .toLowerCase()
+          .trim();
+        const bldgFilter =
+          document.getElementById("building-filter-select")?.value || "all";
+        const tableBody = document.getElementById("admin-orders-table-body");
+        if (!tableBody) return;
+
+        let filtered = allFetchedOrders;
+        if (bldgFilter !== "all") {
+          filtered = filtered.filter(
+            (o) => String(o.building_id) === String(bldgFilter),
+          );
+        }
+        if (query) {
+          filtered = filtered.filter(
+            (o) =>
+              (o.locations?.building_name || "")
+                .toLowerCase()
+                .includes(query) ||
+              (o.employees?.name || "").toLowerCase().includes(query),
+          );
+        }
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="10" class="p-6 text-center opacity-60">No orders found for today.</td></tr>`;
+          return;
+        }
+
+        tableBody.innerHTML = filtered
+          .map((o) => {
+            let timeStr = o.created_at
+              ? o.created_at.split("T")[1]?.substring(0, 5)
+              : "";
+            let locStr = o.locations
+              ? `${o.locations.building_name} (${o.locations.floor_no || "Room"})`
+              : "N/A";
+            let guestName = o.employees?.name || "Guest";
+            let phone = o.employees?.phone || "N/A";
+            let mode =
+              o.payment_mode === "pay_now"
+                ? '<span class="text-emerald-600 font-bold">Online</span>'
+                : '<span class="text-rose-600 font-bold">Pay Later</span>';
+            let typeBadge =
+              o.order_type === "instant"
+                ? '<span class="bg-amber-500/20 text-amber-500 font-bold px-2 py-0.5 rounded text-[10px]">⚡ Instant</span>'
+                : '<span class="bg-indigo-500/20 text-indigo-400 font-bold px-2 py-0.5 rounded text-[10px]">⏰ Scheduled</span>';
+            let statusBadge =
+              o.status === "delivered"
+                ? '<span class="bg-emerald-500/20 text-emerald-600 font-bold px-2 py-0.5 rounded text-[10px]">Delivered</span>'
+                : '<span class="bg-amber-500/20 text-amber-600 font-bold px-2 py-0.5 rounded text-[10px]">Pending</span>';
+
+            let itemsList = o.items_json || o.items || [];
+            let itemsHtml = itemsList
+              .map((it) => `<div>• ${it.name} (x${it.qty})</div>`)
+              .join("");
+
+            return `
+            <tr class="border-b border-slate-300 dark:border-slate-800">
+              <td class="p-3 font-mono">${timeStr}</td>
+              <td class="p-3 font-bold">${locStr}</td>
+              <td class="p-3">${guestName}</td>
+              <td class="p-3">${phone}</td>
+              <td class="p-3">${itemsHtml || "N/A"}</td>
+              <td class="p-3 font-black text-amber-600">₹${o.total_amount || 0}</td>
+              <td class="p-3">${mode}</td>
+              <td class="p-3">${typeBadge}</td>
+              <td class="p-3">${statusBadge}</td>
+              <td class="p-3">${o.status !== "delivered" ? `<button onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">Deliver</button>` : '<span class="opacity-60 text-[10px]">Done</span>'}</td>
+            </tr>`;
+          })
+          .join("");
+      };
+
+      window.markOrderDelivered = async function (orderId) {
+        if (supabaseClient) {
+          await supabaseClient
+            .from("orders")
+            .update({ status: "delivered" })
+            .eq("id", orderId);
+        }
+        loadAdminDashboardData();
+      };
+
+      window.markAllDeliveredToday = async function () {
+        if (!confirm("Mark all active orders as delivered?")) return;
+        if (supabaseClient) {
+          for (let o of allFetchedOrders) {
+            if (o.status !== "delivered") {
+              await supabaseClient
+                .from("orders")
+                .update({ status: "delivered" })
+                .eq("id", o.id);
+            }
+          }
+        }
+        loadAdminDashboardData();
+      };
+
+      function renderBuildingCutoffMonitors() {
+        const container = document.getElementById(
+          "building-cutoff-status-grid",
+        );
+        if (!container) return;
+        if (!allRegisteredLocations || allRegisteredLocations.length === 0) {
+          container.innerHTML = `<div class="p-3 rounded-xl bg-slate-900/60 text-[11px] opacity-75">No rooms configured.</div>`;
+          return;
+        }
+        container.innerHTML = allRegisteredLocations
+          .map((loc) => {
+            let instantBadge = loc.allows_instant_orders
+              ? '<span class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded text-[9px]">⚡ Instant 30m</span>'
+              : '<span class="bg-slate-500/20 text-slate-400 font-bold px-2 py-0.5 rounded text-[9px]">⏰ Scheduled</span>';
+            return `
+            <div class="panel-card p-3 rounded-xl space-y-2 border">
+              <div class="flex justify-between items-start">
+                <h4 class="font-bold text-xs">${loc.building_name} (${loc.floor_no || "Room"})</h4>
+                ${instantBadge}
+              </div>
+              <div class="text-[10px] opacity-75">Kitchen Hours: ${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</div>
+            </div>`;
+          })
+          .join("");
+      }
+
+      // ================= 2. MENU CATALOG =================
+      async function loadMenuInventory() {
+        if (!supabaseClient) return;
+        try {
+          const { data } = await supabaseClient
+            .from("menu_items")
+            .select("*")
+            .order("id", { ascending: false });
+          allMenuItems = data || [];
+          const filter =
+            document.getElementById("menu-category-filter")?.value || "all";
+          let displayItems = allMenuItems;
+          if (filter !== "all") {
+            displayItems = displayItems.filter(
+              (m) => (m.type || "").toLowerCase() === filter.toLowerCase(),
+            );
+          }
+
+          const grid = document.getElementById("admin-menu-card-grid");
+          if (!grid) return;
+          if (displayItems.length === 0) {
+            grid.innerHTML =
+              '<div class="col-span-full p-6 text-center opacity-60">No items found.</div>';
+            return;
+          }
+
+          grid.innerHTML = displayItems
+            .map((m) => {
+              let statusBtn = m.is_todays_special
+                ? `<button onclick="toggleTodayAssignment('${m.id}', false)" class="bg-rose-500/20 text-rose-500 font-bold px-3 py-1 rounded text-xs cursor-pointer">Unassign</button>`
+                : `<button onclick="toggleTodayAssignment('${m.id}', true)" class="bg-amber-500 text-slate-950 font-black px-3.5 py-1 rounded text-xs shadow-md cursor-pointer">Assign Today ★</button>`;
+              return `
+              <div class="panel-card p-4 rounded-3xl border space-y-3 flex flex-col justify-between">
+                <div class="flex items-center gap-3">
+                  <img src="${m.image_url || "logo.png"}" class="w-14 h-14 object-cover rounded-2xl border shadow-inner" onerror="this.src='logo.png'" />
+                  <div class="flex-1">
+                    <h4 class="font-black text-sm">${m.name}</h4>
+                    <p class="text-xs font-mono font-bold text-amber-500 mt-0.5">₹${m.price}</p>
+                  </div>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
+                  <span>${m.is_todays_special ? "Active Today" : "Catalog"}</span>
+                  <div class="flex items-center gap-2">${statusBtn}<button onclick="deleteMenu('${m.id}')" class="text-rose-500 font-bold text-xs cursor-pointer">Del</button></div>
+                </div>
+              </div>`;
+            })
+            .join("");
+        } catch (e) {}
+      }
+
+      window.toggleTodayAssignment = async function (id, newState) {
+        if (supabaseClient) {
+          await supabaseClient
+            .from("menu_items")
+            .update({ is_todays_special: newState })
+            .eq("id", id);
+        }
+        loadMenuInventory();
+      };
+
+      window.saveMenuItem = async function () {
+        const name = document.getElementById("m-name").value.trim();
+        const price = Number(document.getElementById("m-price").value || 0);
+        const category = document.getElementById("m-category").value;
+        const diet = document.getElementById("m-diet").value;
+        const image_url = document.getElementById("m-image").value.trim();
+        if (!name || price <= 0) return alert("Enter valid name and price.");
+        const formattedName =
+          diet === "non_veg" ? `${name} (Non-Veg)` : `${name} (Veg)`;
+        if (supabaseClient) {
+          await supabaseClient.from("menu_items").insert([
+            {
+              name: formattedName,
+              price,
+              type: category,
+              image_url,
+              is_todays_special: false,
+            },
+          ]);
+        }
+        loadMenuInventory();
+      };
+
+      window.deleteMenu = async function (id) {
+        if (!confirm("Delete item?")) return;
+        if (supabaseClient) {
+          await supabaseClient.from("menu_items").delete().eq("id", id);
+        }
+        loadMenuInventory();
+      };
+
+      window.openAddMenuModal = () => {
+        document.getElementById("edit-menu-id").value = "";
+        document.getElementById("m-name").value = "";
+        document.getElementById("m-price").value = "";
+        document.getElementById("m-image").value = "";
+        document.getElementById("menu-modal").classList.remove("hidden");
+      };
+      window.closeMenuModal = () =>
+        document.getElementById("menu-modal").classList.add("hidden");
+
+      // ================= 3. CAMPUS & ROOMS SETUP + QR STANDARDS =================
+      async function loadBuildingsForAdmin() {
+        if (!supabaseClient) return;
+        try {
+          const { data } = await supabaseClient.from("locations").select("*");
+          allRegisteredLocations = data || [];
+          renderRoomStandeesList();
+          let filterSelect = document.getElementById("building-filter-select");
+          if (filterSelect) {
+            let sHtml = '<option value="all">🏢 All Rooms</option>';
+            allRegisteredLocations.forEach((l) => {
+              sHtml += `<option value="${l.id}">${l.building_name} (${l.floor_no || "Room"})</option>`;
+            });
+            filterSelect.innerHTML = sHtml;
+          }
+        } catch (e) {}
+      }
+
+      window.renderRoomStandeesList = function () {
+        const container = document.getElementById("qr-links-container");
+        const badge = document.getElementById("room-count-badge");
+        if (!container) return;
+        if (badge) badge.innerText = `${allRegisteredLocations.length} Rooms`;
+
+        const query = (
+          document.getElementById("room-search-filter")?.value || ""
+        )
+          .toLowerCase()
+          .trim();
+        let filtered = allRegisteredLocations;
+        if (query) {
+          filtered = filtered.filter(
+            (l) =>
+              (l.building_name || "").toLowerCase().includes(query) ||
+              (l.floor_no || "").toLowerCase().includes(query) ||
+              (l.block_no || "").toLowerCase().includes(query),
+          );
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center opacity-60">No campuses or rooms match your search.</div>`;
+          return;
+        }
+
+        const origin = window.location.origin;
+
+        container.innerHTML = filtered
+          .map((loc) => {
+            const roomTitle = `${loc.building_name} (${loc.floor_no || "Room"})`;
+            const targetUrl = `${origin}/index.html?loc_id=${loc.id}&qr=${encodeURIComponent(loc.qr_code_hash || loc.id)}`;
+            const cutoff = loc.booking_cutoff_time || "16:00";
+            const slot = loc.delivery_time || "16:00 - 17:30";
+            const charge = Number(loc.delivery_charge || 0);
+
+            const instantBadge = loc.allows_instant_orders
+              ? `<span class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded text-[10px]">⚡ Instant (30m)</span>`
+              : `<span class="bg-slate-700 text-slate-400 font-bold px-2 py-0.5 rounded text-[10px]">⏰ Scheduled Only</span>`;
+
+            return `
+            <div class="panel-card p-4 rounded-2xl border border-slate-800 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/60 pb-2.5">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-black text-sm text-white flex items-center gap-1.5">
+                      <i class="fa-solid fa-location-dot text-amber-500"></i> ${roomTitle}
+                    </h4>
+                    ${instantBadge}
+                  </div>
+                  <p class="text-[11px] text-slate-400 font-mono mt-0.5">Hash: ${loc.qr_code_hash || loc.id}</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <a href="${targetUrl}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Open
+                  </a>
+                  <button onclick="downloadCampusQr('${loc.id}', '${loc.building_name.replace(/'/g, "\\'")}', '${(loc.floor_no || "").replace(/'/g, "\\'")}', '${targetUrl}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow transition cursor-pointer">
+                    <i class="fa-solid fa-qrcode"></i> Download QR
+                  </button>
+                  <button onclick="populateEditBuilding('${loc.id}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
+                    Edit
+                  </button>
+                  <button onclick="deleteBuilding('${loc.id}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
+                    Del
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
+                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Cutoff Time</span>
+                  <span class="font-mono font-bold text-rose-400">${cutoff}</span>
+                </div>
+                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Delivery Window</span>
+                  <span class="font-semibold text-slate-200">${slot}</span>
+                </div>
+                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Delivery Charge</span>
+                  <span class="font-bold ${charge === 0 ? "text-emerald-400" : "text-amber-400"}">${charge === 0 ? "FREE (₹0)" : "₹" + charge}</span>
+                </div>
+                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Kitchen Hours</span>
+                  <span class="font-mono text-slate-300">${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</span>
+                </div>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+      };
+
+      window.downloadCampusQr = function (locId, bldg, floor, targetUrl) {
+        let tempDiv = document.getElementById("temp-qrcode-canvas");
+        if (!tempDiv) {
+          tempDiv = document.createElement("div");
+          tempDiv.id = "temp-qrcode-canvas";
+          tempDiv.style.display = "none";
+          document.body.appendChild(tempDiv);
+        }
+        tempDiv.innerHTML = "";
+
+        new QRCode(tempDiv, {
+          text: targetUrl,
+          width: 600,
+          height: 600,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+
+        setTimeout(() => {
+          const qrImg = tempDiv.querySelector("img");
+          if (!qrImg || !qrImg.src) {
+            alert("Failed to render QR image. Please try again.");
+            return;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = 800;
+          canvas.height = 1100;
+          const ctx = canvas.getContext("2d");
+
+          ctx.fillStyle = "#ffffff";
+          ctx.roundRect(0, 0, 800, 1100, 30);
+          ctx.fill();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.roundRect(0, 0, 800, 200, [30, 30, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillRect(0, 195, 800, 10);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#f59e0b";
+          ctx.font = "bold 44px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("TASTEA", 400, 95);
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("CORPORATE WORKPLACE SOLUTIONS", 400, 140);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(`${bldg}`.toUpperCase(), 400, 260);
+
+          ctx.fillStyle = "#d97706";
+          ctx.font = "bold 24px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(floor ? `[ ${floor} ]` : "[ DESK DROP ]", 400, 300);
+
+          const imageObj = new Image();
+          imageObj.onload = function () {
+            ctx.drawImage(imageObj, 150, 340, 500, 500);
+
+            ctx.fillStyle = "#64748b";
+            ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(
+              "Scan with Camera to Order Fresh Snacks & Tea",
+              400,
+              900,
+            );
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 18px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(
+              "Insulated Batch Delivery • Pure Veg & Halal",
+              400,
+              940,
+            );
+
+            const link = document.createElement("a");
+            link.download = `Tastea_QR_${bldg.replace(/\s+/g, "_")}_${(floor || "Spot").replace(/\s+/g, "_")}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+          };
+          imageObj.src = qrImg.src;
+        }, 300);
+      };
+
+      window.populateEditBuilding = function (id) {
+        const loc = allRegisteredLocations.find(
+          (l) => String(l.id) === String(id),
+        );
+        if (!loc) return;
+        document.getElementById("edit-building-id").value = loc.id;
+        document.getElementById("bldg-name").value = loc.building_name || "";
+        document.getElementById("bldg-block").value = loc.block_no || "";
+        document.getElementById("bldg-floor").value = loc.floor_no || "";
+        document.getElementById("bldg-instant-toggle").checked =
+          !!loc.allows_instant_orders;
+        document.getElementById("bldg-kitchen-open").value =
+          loc.kitchen_open_time || "09:00";
+        document.getElementById("bldg-kitchen-close").value =
+          loc.kitchen_close_time || "22:00";
+        document.getElementById("bldg-cutoff").value =
+          loc.booking_cutoff_time || "16:00";
+        document.getElementById("bldg-del-time").value =
+          loc.delivery_time || "16:00 - 17:30";
+        document.getElementById("bldg-delivery-charge").value =
+          loc.delivery_charge || 0;
+        document.getElementById("building-modal").classList.remove("hidden");
+      };
+
+      window.saveBuildingRules = async function () {
+        const editId = document.getElementById("edit-building-id").value;
+        const building_name = document.getElementById("bldg-name").value.trim();
+        const block_no = document.getElementById("bldg-block").value.trim();
+        const floor_no = document.getElementById("bldg-floor").value.trim();
+        const allows_instant_orders = document.getElementById(
+          "bldg-instant-toggle",
+        ).checked;
+        const kitchen_open_time =
+          document.getElementById("bldg-kitchen-open").value || "09:00";
+        const kitchen_close_time =
+          document.getElementById("bldg-kitchen-close").value || "22:00";
+        const booking_cutoff_time =
+          document.getElementById("bldg-cutoff").value || "16:00";
+        const delivery_time =
+          document.getElementById("bldg-del-time").value || "16:00 - 17:30";
+        const delivery_charge = Number(
+          document.getElementById("bldg-delivery-charge").value || 0,
+        );
+
+        if (!building_name || !floor_no)
+          return alert("Enter Building Name and Room Number!");
+
+        const qr_code_hash =
+          building_name.toLowerCase().replace(/[^a-z0-9]/g, "-") +
+          "-" +
+          floor_no.toLowerCase().replace(/[^a-z0-9]/g, "-");
+        const payload = {
+          building_name,
+          block_no,
+          floor_no,
+          qr_code_hash,
+          allows_instant_orders,
+          kitchen_open_time,
+          kitchen_close_time,
+          booking_cutoff_time,
+          delivery_time,
+          delivery_charge,
+        };
+
+        if (supabaseClient) {
+          if (editId) {
+            await supabaseClient
+              .from("locations")
+              .update(payload)
+              .eq("id", editId);
+          } else {
+            await supabaseClient.from("locations").insert([payload]);
+          }
+        }
+        loadBuildingsForAdmin();
+        alert("✅ Campus/Room saved!");
+      };
+
+      window.deleteBuilding = async function (id) {
+        if (!confirm("Delete room?")) return;
+        if (supabaseClient) {
+          await supabaseClient.from("locations").delete().eq("id", id);
+        }
+        loadBuildingsForAdmin();
+      };
+
+      window.openAddBuildingModal = () => {
+        document.getElementById("edit-building-id").value = "";
+        document.getElementById("bldg-name").value = "";
+        document.getElementById("bldg-block").value = "";
+        document.getElementById("bldg-floor").value = "";
+        document.getElementById("building-modal").classList.remove("hidden");
+      };
+      window.closeBuildingModal = () =>
+        document.getElementById("building-modal").classList.add("hidden");
+
+      // ================= 4. CRM & BALANCES =================
+      window.loadCrmCustomers = async function () {
+        const tbody = document.getElementById("admin-crm-table-body");
+        if (!tbody || !supabaseClient) return;
+        try {
+          const { data: employees } = await supabaseClient
+            .from("employees")
+            .select("*, locations(building_name, floor_no)");
+
+          if (!employees || employees.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center opacity-60">No staff/guest profiles found.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = employees
+            .map((emp) => {
+              let name = emp.name || "Guest";
+              let phone = emp.phone || "N/A";
+              let room = emp.locations
+                ? `${emp.locations.building_name} (${emp.locations.floor_no})`
+                : "N/A";
+              let limit = Number(emp.credit_limit || 500);
+              let dues = Number(emp.due_amount || 0);
+              let spendAvailable = Math.max(0, limit - dues);
+              let dueColor =
+                dues > limit
+                  ? "text-rose-600 font-black"
+                  : "text-slate-700 dark:text-slate-300";
+              let reminderBtn =
+                dues > 0
+                  ? `<button onclick="sendDueReminderWhatsApp('${phone}', '${name}', ${dues})" class="bg-emerald-600 text-white px-2 py-1 rounded-xl font-bold text-[10px] cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Remind</button>`
+                  : `<span class="opacity-40 text-[10px]">No Dues</span>`;
+
+              return `
+              <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
+                <td class="p-3 font-bold">${name}</td>
+                <td class="p-3 font-mono">${phone}</td>
+                <td class="p-3">${room}</td>
+                <td class="p-3 font-mono">
+                  <input type="number" id="limit-input-${emp.id}" value="${limit}" class="w-20 input-theme p-1 rounded font-bold text-xs" />
+                  <button onclick="updateCustomerLimit('${emp.id}')" class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-[10px] cursor-pointer">Save</button>
+                </td>
+                <td class="p-3 font-mono ${dueColor}">₹${dues}</td>
+                <td class="p-3 font-mono text-emerald-600 font-bold">₹${spendAvailable}</td>
+                <td class="p-3 font-mono">${emp.total_orders || 0} orders</td>
+                <td class="p-3">${reminderBtn}</td>
+              </tr>`;
+            })
+            .join("");
+        } catch (e) {}
+      };
+
+      window.updateCustomerLimit = async function (empId) {
+        const newLimit = Number(
+          document.getElementById(`limit-input-${empId}`)?.value || 0,
+        );
+        if (supabaseClient) {
+          await supabaseClient
+            .from("employees")
+            .update({ credit_limit: newLimit })
+            .eq("id", empId);
+        }
+        alert("✅ Credit limit updated!");
+        loadCrmCustomers();
+      };
+
+      // ================= 5. INVOICING & CLEAN BILLING =================
+      window.openCreateInvoiceModal = function () {
+        document
+          .getElementById("create-invoice-modal")
+          .classList.remove("hidden");
+        renderBillingItemsTable();
+      };
+
+      window.closeCreateInvoiceModal = function () {
+        document.getElementById("create-invoice-modal").classList.add("hidden");
+      };
+
+      function renderBillingItemsTable() {
+        const tbody = document.getElementById("invoice-items-table-body");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        currentInvoiceItems.forEach((item, index) => {
+          const lineTotal = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+          item.total = lineTotal;
+
+          tbody.innerHTML += `
+            <tr class="border-b border-slate-700/50">
+              <td class="p-2">
+                <input type="text" value="${item.name || ""}" placeholder="e.g. Snack Pack / Tea" oninput="currentInvoiceItems[${index}].name = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-amber-500">
+              </td>
+              <td class="p-2 text-center">
+                <input type="date" value="${item.date || getTodayDateStr()}" onchange="currentInvoiceItems[${index}].date = this.value" class="w-28 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-amber-500">
+              </td>
+              <td class="p-2 text-center">
+                <input type="number" min="1" value="${item.qty || 1}" oninput="updateRowLineTotal(this, ${index}, 'qty')" class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-center text-white focus:outline-amber-500">
+              </td>
+              <td class="p-2 text-center">
+                <input type="number" min="0" value="${item.rate || 0}" oninput="updateRowLineTotal(this, ${index}, 'rate')" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-center text-white focus:outline-amber-500">
+              </td>
+              <td class="p-2 text-right font-black text-amber-400" id="row-total-${index}">
+                ₹${lineTotal}
+              </td>
+              <td class="p-2 text-center">
+                <button type="button" onclick="removeInvoiceRow(${index})" class="text-rose-400 font-bold px-2 py-1 cursor-pointer">&times;</button>
+              </td>
+            </tr>
+          `;
+        });
+        updateBillingGrandTotal();
+      }
+
+      function updateRowLineTotal(elem, index, field) {
+        if (!currentInvoiceItems[index]) return;
+        currentInvoiceItems[index][field] = parseFloat(elem.value) || 0;
+        const total =
+          (Number(currentInvoiceItems[index].qty) || 0) *
+          (Number(currentInvoiceItems[index].rate) || 0);
+        currentInvoiceItems[index].total = total;
+        const display = document.getElementById(`row-total-${index}`);
+        if (display) display.innerText = `₹${total}`;
+        updateBillingGrandTotal();
+      }
+
+      function updateBillingGrandTotal() {
+        const grand = currentInvoiceItems.reduce(
+          (acc, curr) => acc + (Number(curr.total) || 0),
+          0,
+        );
+        const el = document.getElementById("invoice-grand-total");
+        if (el) el.innerText = `₹${grand}`;
+      }
+
+      function addInvoiceRow() {
+        currentInvoiceItems.push({
+          name: "",
+          date: getTodayDateStr(),
+          qty: 1,
+          rate: 0,
+          total: 0,
+        });
+        renderBillingItemsTable();
+      }
+
+      function removeInvoiceRow(idx) {
+        if (currentInvoiceItems.length > 1) currentInvoiceItems.splice(idx, 1);
+        else
+          currentInvoiceItems = [
+            { name: "", date: getTodayDateStr(), qty: 1, rate: 0, total: 0 },
+          ];
+        renderBillingItemsTable();
+      }
+
+      window.saveAndSubmitInvoice = async function () {
+        const client = document
+          .getElementById("invoice-client-name")
+          .value.trim();
+        const phone = document
+          .getElementById("invoice-client-phone")
+          .value.trim();
+
+        if (!client) {
+          alert("Please enter a client or department name.");
+          return;
+        }
+
+        const validItems = currentInvoiceItems.filter(
+          (i) =>
+            (i.name || "").trim() !== "" &&
+            (Number(i.rate) > 0 || Number(i.total) > 0),
+        );
+
+        if (validItems.length === 0) {
+          alert("Please enter at least one item with a valid rate.");
+          return;
+        }
+
+        const grand = validItems.reduce(
+          (acc, curr) => acc + (Number(curr.total) || 0),
+          0,
+        );
+        const invoiceId = "INV-" + Date.now().toString().slice(-6);
+
+        const newRecord = {
+          id: invoiceId,
+          client_name: client,
+          client_phone: phone || "N/A",
+          items_data: validItems,
+          total_amount: grand,
+          created_at: new Date().toISOString(),
+        };
+
+        let localList = JSON.parse(
+          localStorage.getItem("tastea_invoices") || "[]",
+        );
+        localList.unshift(newRecord);
+        localStorage.setItem("tastea_invoices", JSON.stringify(localList));
+
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from("invoices").insert([
+              {
+                client_name: client,
+                client_phone: phone || "N/A",
+                items_data: validItems,
+                total_amount: grand,
+                status: "unpaid",
+              },
+            ]);
+          } catch (err) {}
+        }
+
+        document.getElementById("invoice-client-name").value = "";
+        document.getElementById("invoice-client-phone").value = "";
+        currentInvoiceItems = [
+          { name: "", date: getTodayDateStr(), qty: 1, rate: 0, total: 0 },
+        ];
+        closeCreateInvoiceModal();
+        fetchInvoicesList();
+        downloadInvoicePdf(client, phone, validItems, grand, invoiceId);
+      };
+
+      window.fetchInvoicesList = function () {
+        const tbody = document.getElementById("admin-invoices-table-body");
+        if (!tbody) return;
+
+        let records = JSON.parse(
+          localStorage.getItem("tastea_invoices") || "[]",
+        );
+        if (records.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center opacity-60">No saved invoices found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = records
+          .map((inv, idx) => {
+            const items = inv.items_data || [];
+            const itemsSummary =
+              items
+                .map((i) => `${i.name} [${i.date || "N/A"}] (x${i.qty})`)
+                .join(", ") || "No items";
+            const invId = inv.id ? String(inv.id) : "INV-" + idx;
+            const safeData = encodeURIComponent(JSON.stringify(items));
+
+            return `
+            <tr class="border-b border-slate-300 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-900/40">
+              <td class="p-3 font-bold text-slate-900 dark:text-white">${inv.client_name}</td>
+              <td class="p-3 font-mono">${inv.client_phone || "N/A"}</td>
+              <td class="p-3 max-w-[220px] truncate" title="${itemsSummary}">${itemsSummary}</td>
+              <td class="p-3 text-center font-bold">${items.length}</td>
+              <td class="p-3 text-right font-black text-amber-500">₹${inv.total_amount}</td>
+              <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                <button onclick="downloadInvoicePdf('${inv.client_name.replace(/'/g, "\\'")}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeData}')), ${inv.total_amount}, '${invId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-file-arrow-down"></i> PDF
+                </button>
+                <button onclick="printOfficialInvoice('${inv.client_name.replace(/'/g, "\\'")}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeData}')), ${inv.total_amount}, '${invId}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                  <i class="fa-solid fa-print"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+          })
+          .join("");
+      };
+
+      // Helper: Load logo as Base64 for jsPDF and popups
+      async function getLogoBase64() {
+        try {
+          const response = await fetch("/logo.png");
+          if (!response.ok) return null;
+          const blob = await response.blob();
+          return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.readAsDataURL(blob);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // 1. Clean PDF with Logo
+      window.downloadInvoicePdf = async function (
+        client,
+        phone,
+        items,
+        grand,
+        invoiceId,
+      ) {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          printOfficialInvoice(client, phone, items, grand, invoiceId);
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "pt", format: [440, 640] });
+        const logoData = await getLogoBase64();
+
+        // Header Banner
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, 440, 80, "F");
+
+        // Logo (if available) or fallback icon text
+        if (logoData) {
+          try {
+            doc.addImage(logoData, "PNG", 30, 20, 40, 40);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.setTextColor(245, 158, 11);
+            doc.text("TASTEA", 80, 42);
+
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(203, 213, 225);
+            doc.text("FOOD & BEVERAGE  •  WORKPLACE SOLUTIONS", 80, 56);
+          } catch (err) {
+            drawTextHeader(doc);
+          }
+        } else {
+          drawTextHeader(doc);
+        }
+
+        function drawTextHeader(d) {
+          d.setFont("helvetica", "bold");
+          d.setFontSize(18);
+          d.setTextColor(245, 158, 11);
+          d.text("TASTEA", 30, 42);
+
+          d.setFontSize(9);
+          d.setFont("helvetica", "normal");
+          d.setTextColor(203, 213, 225);
+          d.text("FOOD & BEVERAGE  •  WORKPLACE SOLUTIONS", 30, 56);
+        }
+
+        // Right Header Tax Badge
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(255, 255, 255);
+        doc.text("TAX INVOICE", 410, 40, { align: "right" });
+
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(245, 158, 11);
+        doc.text(`#${invoiceId}`, 410, 56, { align: "right" });
+
+        // Client Details Card
+        doc.setFillColor(248, 250, 252);
+        doc.roundedRect(30, 100, 380, 55, 8, 8, "F");
+
+        doc.setTextColor(100, 116, 139);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.text("BILLED TO", 45, 118);
+        doc.text("DATE", 240, 118);
+        doc.text("PHONE", 320, 118);
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(10);
+        doc.text(String(client || "Valued Client"), 45, 136);
+        doc.text(new Date().toLocaleDateString("en-IN"), 240, 136);
+        doc.text(String(phone || "N/A"), 320, 136);
+
+        // Items Header
+        let y = 185;
+        doc.setFillColor(241, 245, 249);
+        doc.rect(30, y - 14, 380, 22, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(71, 85, 105);
+        doc.text("ITEM DESCRIPTION", 45, y);
+        doc.text("DATE", 210, y, { align: "center" });
+        doc.text("QTY", 280, y, { align: "center" });
+        doc.text("RATE", 330, y, { align: "right" });
+        doc.text("TOTAL", 395, y, { align: "right" });
+
+        // Rows
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        y += 18;
+
+        (items || []).forEach((item, idx) => {
+          if (idx % 2 === 1) {
+            doc.setFillColor(249, 250, 251);
+            doc.rect(30, y - 10, 380, 18, "F");
+          }
+
+          doc.setTextColor(15, 23, 42);
+          doc.text(String(item.name || "Item"), 45, y + 2);
+
+          doc.setTextColor(100, 116, 139);
+          doc.text(String(item.date || getTodayDateStr()), 210, y + 2, {
+            align: "center",
+          });
+
+          doc.setTextColor(15, 23, 42);
+          doc.text(String(item.qty || 1), 280, y + 2, { align: "center" });
+          doc.text(`Rs. ${item.rate || 0}`, 330, y + 2, { align: "right" });
+
+          doc.setFont("helvetica", "bold");
+          doc.text(`Rs. ${item.total || 0}`, 395, y + 2, { align: "right" });
+          doc.setFont("helvetica", "normal");
+
+          y += 20;
+        });
+
+        // Total Box
+        y += 10;
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(1);
+        doc.line(30, y, 410, y);
+
+        y += 25;
+        doc.setFillColor(248, 250, 252);
+        doc.roundedRect(230, y - 15, 180, 45, 6, 6, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(100, 116, 139);
+        doc.text("TOTAL AMOUNT", 245, y + 4);
+
+        doc.setFontSize(16);
+        doc.setTextColor(4, 120, 87);
+        doc.text(`Rs. ${grand}`, 395, y + 18, { align: "right" });
+
+        doc.save(
+          `Tastea_Invoice_${(client || "Client").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`,
+        );
+      };
+
+      // 2. Clean Print Popup
+      window.printOfficialInvoice = function (
+        client,
+        phone,
+        items,
+        grand,
+        invoiceId,
+      ) {
+        const fullLogoUrl = window.location.origin + "/logo.png";
+
+        const rows = (items || [])
+          .map(
+            (item, idx) => `
+    <tr style="border-bottom: 1px solid #f1f5f9; background: ${idx % 2 === 1 ? "#fafafa" : "#ffffff"};">
+      <td style="padding: 10px 12px; font-weight: 600; color: #1e293b;">${item.name}</td>
+      <td style="padding: 10px 12px; text-align: center; color: #64748b;">${item.date || getTodayDateStr()}</td>
+      <td style="padding: 10px 12px; text-align: center; font-weight: 600; color: #1e293b;">${item.qty}</td>
+      <td style="padding: 10px 12px; text-align: right; color: #475569;">₹${item.rate}</td>
+      <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #0f172a;">₹${item.total}</td>
+    </tr>
+  `,
+          )
+          .join("");
+
+        const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Invoice #${invoiceId}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4; margin: 15mm; }
+          body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            color: #0f172a; 
+            margin: 0; 
+            padding: 24px; 
+            background: #ffffff; 
+          }
+          .invoice-card { 
+            max-width: 680px; 
+            margin: 0 auto; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 20px; 
+            padding: 32px; 
+          }
+        </style>
+      </head>
+      <body onload="window.print(); window.close();">
+        <div class="invoice-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid #e2e8f0;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <img src="${fullLogoUrl}" alt="Tastea Logo" style="width: 44px; height: 44px; object-fit: contain;" onerror="this.style.display='none'" />
+              <div>
+                <h1 style="font-size: 20px; font-weight: 900; margin: 0; color: #0f172a;">TASTEA</h1>
+                <p style="font-size: 11px; color: #64748b; margin: 4px 0 0 0; font-weight: 600;">Food & Beverage • Workplace Solutions</p>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 8px;">TAX INVOICE</span>
+              <p style="font-size: 13px; font-weight: 800; color: #0f172a; margin: 6px 0 0 0;">#${invoiceId}</p>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; background: #f8fafc; padding: 16px 20px; border-radius: 14px;">
+            <div>
+              <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Billed To</div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 4px;">${client}</div>
+            </div>
+            <div>
+              <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Phone Number</div>
+              <div style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">${phone || "N/A"}</div>
+            </div>
+            <div>
+              <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Date</div>
+              <div style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">${new Date().toLocaleDateString("en-IN")}</div>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; margin-bottom: 24px;">
+            <thead>
+              <tr style="background: #0f172a; color: #ffffff;">
+                <th style="padding: 10px 12px; text-align: left; border-radius: 10px 0 0 10px; font-size: 10px; text-transform: uppercase;">Item</th>
+                <th style="padding: 10px 12px; text-align: center; font-size: 10px; text-transform: uppercase;">Date</th>
+                <th style="padding: 10px 12px; text-align: center; font-size: 10px; text-transform: uppercase;">Qty</th>
+                <th style="padding: 10px 12px; text-align: right; font-size: 10px; text-transform: uppercase;">Rate</th>
+                <th style="padding: 10px 12px; text-align: right; border-radius: 0 10px 10px 0; font-size: 10px; text-transform: uppercase;">Total</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <div style="min-width: 200px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">Total Due:</span>
+                <span style="font-size: 20px; font-weight: 900; color: #047857;">₹${grand}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+        const pWin = window.open("", "_blank");
+        pWin.document.write(html);
+        pWin.document.close();
+      };
+      // ================= 6. REPORTS ENGINE =================
       window.switchReportTab = function (reportType) {
         currentReportType = reportType;
-        ["kitchen", "dispatch", "finance", "credits"].forEach(function (t) {
+        ["kitchen", "dispatch", "finance", "credits"].forEach((t) => {
           let btn = document.getElementById("btn-report-" + t);
           if (btn) {
             if (t === reportType) {
@@ -1216,72 +2327,348 @@
         refreshCurrentReport();
       };
 
-      window.refreshCurrentReport = function () {
+      window.setCreditRiskFilter = function (filterVal) {
+        window.creditRiskFilterChoice = filterVal;
+        refreshCurrentReport();
+      };
+
+      window.refreshCurrentReport = async function () {
         const container = document.getElementById("admin-report-content");
         if (!container) return;
 
-        let tableHeaders = "";
-        let tableRows = "";
+        const fromDate = document.getElementById("report-date-from")?.value;
+        const toDate = document.getElementById("report-date-to")?.value;
 
+        let filteredOrders = allFetchedOrders;
+        if (fromDate) {
+          filteredOrders = filteredOrders.filter(
+            (o) => (o.created_at || "").slice(0, 10) >= fromDate,
+          );
+        }
+        if (toDate) {
+          filteredOrders = filteredOrders.filter(
+            (o) => (o.created_at || "").slice(0, 10) <= toDate,
+          );
+        }
+
+        // 1. Kitchen Prep
         if (currentReportType === "kitchen") {
-          tableHeaders = `<tr><th class="p-3">Item Name</th><th class="p-3">Category</th><th class="p-3 text-center">Total Quantity Required</th></tr>`;
           let itemSummary = {};
-          allFetchedOrders.forEach((ord) => {
+          filteredOrders.forEach((ord) => {
             let items = ord.items_json || ord.items || [];
             items.forEach((i) => {
               let name = i.name || "Item";
               itemSummary[name] = (itemSummary[name] || 0) + Number(i.qty || 1);
             });
           });
+
           let keys = Object.keys(itemSummary);
-          if (keys.length === 0) {
-            tableRows = `<tr><td colspan="3" class="p-6 text-center opacity-60">No kitchen data available.</td></tr>`;
-          } else {
-            keys.forEach((k) => {
-              tableRows += `<tr class="border-b border-slate-300 dark:border-slate-800"><td class="p-3 font-bold">${k}</td><td class="p-3 uppercase text-[10px]">Prep Item</td><td class="p-3 text-center font-black text-amber-600 dark:text-amber-400">${itemSummary[k]}</td></tr>`;
-            });
-          }
-        } else {
-          tableHeaders = `<tr><th class="p-3">Time</th><th class="p-3">Building / Room</th><th class="p-3">Guest</th><th class="p-3">Type</th><th class="p-3">Status</th><th class="p-3 text-right">Amount</th></tr>`;
-          if (allFetchedOrders.length === 0) {
-            tableRows = `<tr><td colspan="6" class="p-6 text-center opacity-60">No records found.</td></tr>`;
-          } else {
-            allFetchedOrders.forEach((o) => {
-              let timeStr = o.created_at
-                ? o.created_at.split("T")[1]?.substring(0, 5)
-                : "";
-              let locStr = o.locations
-                ? `${o.locations.building_name} (${o.locations.floor_no || ""})`
-                : "N/A";
-              let guest = o.employees?.name || "Guest";
-              let typeBadge =
-                o.order_type === "instant"
-                  ? '<span class="text-amber-500 font-bold">⚡ Instant (30m)</span>'
-                  : '<span class="text-indigo-400 font-bold">⏰ Scheduled</span>';
-              let status = o.status || "pending";
-              tableRows += `<tr class="border-b border-slate-300 dark:border-slate-800 text-xs"><td class="p-3 font-mono">${timeStr}</td><td class="p-3 font-bold">${locStr}</td><td class="p-3">${guest}</td><td class="p-3">${typeBadge}</td><td class="p-3 uppercase text-[10px] font-bold">${status}</td><td class="p-3 text-right font-black text-amber-600 dark:text-amber-400">₹${o.total_amount || 0}</td></tr>`;
-            });
-          }
+          let rows =
+            keys.length === 0
+              ? `<tr><td colspan="3" class="p-6 text-center opacity-60">No kitchen prep data found.</td></tr>`
+              : keys
+                  .map(
+                    (k) => `
+                <tr class="border-b border-slate-300 dark:border-slate-800">
+                  <td class="p-3 font-bold text-slate-900 dark:text-white">${k}</td>
+                  <td class="p-3 uppercase text-[10px] text-slate-500">Live Kitchen Prep</td>
+                  <td class="p-3 text-center font-black text-amber-500 text-sm">${itemSummary[k]}</td>
+                </tr>
+              `,
+                  )
+                  .join("");
+
+          container.innerHTML = `
+            <div class="space-y-3">
+              <h3 class="font-black text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400">🍳 Kitchen Production Roster</h3>
+              <div class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[500px] overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold">
+                    <tr>
+                      <th class="p-3">Item Description</th>
+                      <th class="p-3">Category</th>
+                      <th class="p-3 text-center">Batch Quantity Required</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          return;
         }
 
-        container.innerHTML = `
-          <div class="space-y-3">
-            <h3 class="font-black text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400">📊 Report View: ${currentReportType.toUpperCase()}</h3>
-            <div class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[500px] overflow-y-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold border-b border-slate-300 dark:border-slate-800">
-                  ${tableHeaders}
-                </thead>
-                <tbody class="divide-y divide-slate-300 dark:divide-slate-800">
-                  ${tableRows}
-                </tbody>
-              </table>
+        // 2. Dispatch Log
+        if (currentReportType === "dispatch") {
+          let rows =
+            filteredOrders.length === 0
+              ? `<tr><td colspan="7" class="p-6 text-center opacity-60">No dispatch records found.</td></tr>`
+              : filteredOrders
+                  .map((o) => {
+                    let time = o.created_at
+                      ? o.created_at.slice(11, 16)
+                      : "--:--";
+                    let loc = o.locations
+                      ? `${o.locations.building_name} (${o.locations.floor_no || "Desk"})`
+                      : "Campus";
+                    let itemsList =
+                      (o.items_json || o.items || [])
+                        .map((i) => `${i.name} (x${i.qty})`)
+                        .join(", ") || "N/A";
+                    let statusBadge =
+                      o.status === "delivered"
+                        ? '<span class="bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded text-[10px]">DELIVERED</span>'
+                        : '<span class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded text-[10px]">IN KITCHEN</span>';
+
+                    return `
+                  <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
+                    <td class="p-3 font-mono">${time}</td>
+                    <td class="p-3 font-bold">${loc}</td>
+                    <td class="p-3">${o.employees?.name || "Guest"}</td>
+                    <td class="p-3 font-mono">${o.employees?.phone || "N/A"}</td>
+                    <td class="p-3 max-w-[200px] truncate" title="${itemsList}">${itemsList}</td>
+                    <td class="p-3 font-black text-amber-500">₹${o.total_amount || 0}</td>
+                    <td class="p-3 text-center">${statusBadge}</td>
+                  </tr>
+                `;
+                  })
+                  .join("");
+
+          container.innerHTML = `
+            <div class="space-y-3">
+              <h3 class="font-black text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400">📦 Campus Desk Dispatch Log</h3>
+              <div class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[500px] overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold">
+                    <tr>
+                      <th class="p-3">Time</th>
+                      <th class="p-3">Destination</th>
+                      <th class="p-3">Receiver</th>
+                      <th class="p-3">Phone</th>
+                      <th class="p-3">Items</th>
+                      <th class="p-3">Amount</th>
+                      <th class="p-3 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        `;
+          `;
+          return;
+        }
+
+        // 3. Financial BI
+        if (currentReportType === "finance") {
+          let totalSales = 0;
+          let onlineCollected = 0;
+          let payLaterPending = 0;
+
+          filteredOrders.forEach((o) => {
+            const amt = Number(o.total_amount || 0);
+            totalSales += amt;
+            if (o.payment_mode === "pay_now" || o.payment_status === "paid") {
+              onlineCollected += amt;
+            } else {
+              payLaterPending += amt;
+            }
+          });
+
+          const avgOrderValue =
+            filteredOrders.length > 0
+              ? Math.round(totalSales / filteredOrders.length)
+              : 0;
+
+          let rows = filteredOrders
+            .map(
+              (o) => `
+            <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
+              <td class="p-3 font-mono">${(o.created_at || "").slice(0, 10)}</td>
+              <td class="p-3 font-bold">${o.employees?.name || "Customer"}</td>
+              <td class="p-3">${o.locations?.building_name || "Desk"}</td>
+              <td class="p-3 font-black text-amber-500">₹${o.total_amount || 0}</td>
+              <td class="p-3">
+                ${
+                  o.payment_mode === "pay_now"
+                    ? '<span class="text-emerald-500 font-bold">UPI / Paid Online</span>'
+                    : '<span class="text-amber-400 font-bold">Pay Later Ledger</span>'
+                }
+              </td>
+              <td class="p-3 uppercase text-[10px] font-bold ${o.payment_status === "paid" ? "text-emerald-500" : "text-rose-500"}">
+                ${o.payment_status || "credit_due"}
+              </td>
+            </tr>
+          `,
+            )
+            .join("");
+
+          container.innerHTML = `
+            <div class="space-y-5">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="panel-card p-4 rounded-2xl border border-amber-500/20">
+                  <span class="text-[10px] uppercase font-bold text-slate-400">Gross Turnover</span>
+                  <p class="text-xl font-black text-amber-500 mt-1">₹${totalSales}</p>
+                </div>
+                <div class="panel-card p-4 rounded-2xl border border-emerald-500/20">
+                  <span class="text-[10px] uppercase font-bold text-slate-400">Settled Online</span>
+                  <p class="text-xl font-black text-emerald-500 mt-1">₹${onlineCollected}</p>
+                </div>
+                <div class="panel-card p-4 rounded-2xl border border-rose-500/20">
+                  <span class="text-[10px] uppercase font-bold text-slate-400">Ledger Receivables</span>
+                  <p class="text-xl font-black text-rose-500 mt-1">₹${payLaterPending}</p>
+                </div>
+                <div class="panel-card p-4 rounded-2xl border border-indigo-500/20">
+                  <span class="text-[10px] uppercase font-bold text-slate-400">Avg Ticket Value</span>
+                  <p class="text-xl font-black text-indigo-400 mt-1">₹${avgOrderValue}</p>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[420px] overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold">
+                    <tr>
+                      <th class="p-3">Date</th>
+                      <th class="p-3">Customer</th>
+                      <th class="p-3">Campus</th>
+                      <th class="p-3">Order Value</th>
+                      <th class="p-3">Billing Mode</th>
+                      <th class="p-3">Payment Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // 4. Credit Risk with One-Click Filters
+        if (currentReportType === "credits") {
+          let customerList = [];
+          if (supabaseClient) {
+            try {
+              const { data: emps } = await supabaseClient
+                .from("employees")
+                .select("*, locations(building_name, floor_no)");
+              customerList = emps || [];
+            } catch (err) {}
+          }
+
+          customerList.sort(
+            (a, b) => Number(b.due_amount || 0) - Number(a.due_amount || 0),
+          );
+
+          let highRiskCount = 0;
+          let totalDuesVolume = 0;
+
+          customerList.forEach((emp) => {
+            let limit = Number(emp.credit_limit || 500);
+            let due = Number(emp.due_amount || 0);
+            if (due > limit) highRiskCount++;
+            totalDuesVolume += due;
+          });
+
+          const activeFilter = window.creditRiskFilterChoice || "all";
+          let displayList = customerList;
+
+          if (activeFilter === "exceeded") {
+            displayList = customerList.filter(
+              (emp) =>
+                Number(emp.due_amount || 0) > Number(emp.credit_limit || 500),
+            );
+          } else if (activeFilter === "due_only") {
+            displayList = customerList.filter(
+              (emp) => Number(emp.due_amount || 0) > 0,
+            );
+          } else if (activeFilter === "clear") {
+            displayList = customerList.filter(
+              (emp) => Number(emp.due_amount || 0) === 0,
+            );
+          }
+
+          let rows =
+            displayList.length === 0
+              ? `<tr><td colspan="7" class="p-6 text-center opacity-60">No accounts match this filter.</td></tr>`
+              : displayList
+                  .map((emp) => {
+                    let limit = Number(emp.credit_limit || 500);
+                    let due = Number(emp.due_amount || 0);
+                    let isOverLimit = due > limit;
+
+                    let riskBadge = isOverLimit
+                      ? '<span class="bg-rose-500/20 text-rose-500 font-black px-2 py-0.5 rounded text-[10px]">CRITICAL (Exceeded)</span>'
+                      : due > 0
+                        ? '<span class="bg-amber-500/20 text-amber-500 font-bold px-2 py-0.5 rounded text-[10px]">Moderate</span>'
+                        : '<span class="bg-emerald-500/20 text-emerald-500 font-bold px-2 py-0.5 rounded text-[10px]">Clean</span>';
+
+                    return `
+                  <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
+                    <td class="p-3 font-bold text-slate-900 dark:text-white">${emp.name || "Guest"}</td>
+                    <td class="p-3 font-mono">${emp.phone || "N/A"}</td>
+                    <td class="p-3">${emp.locations?.building_name || "Desk"}</td>
+                    <td class="p-3 font-mono">₹${limit}</td>
+                    <td class="p-3 font-black ${isOverLimit ? "text-rose-500 text-sm" : "text-amber-500"}">₹${due}</td>
+                    <td class="p-3">${riskBadge}</td>
+                    <td class="p-3 text-center">
+                      ${
+                        due > 0
+                          ? `<button onclick="sendDueReminderWhatsApp('${emp.phone}', '${emp.name}', ${due})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">
+                            <i class="fa-brands fa-whatsapp"></i> Remind
+                          </button>`
+                          : '<span class="text-slate-500 text-[10px]">Settled</span>'
+                      }
+                    </td>
+                  </tr>
+                `;
+                  })
+                  .join("");
+
+          container.innerHTML = `
+            <div class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div onclick="setCreditRiskFilter('all')" class="panel-card p-4 rounded-2xl border ${activeFilter === "all" ? "border-amber-500 bg-amber-500/10" : "border-slate-700"} hover:border-amber-500 cursor-pointer transition">
+                  <span class="text-[10px] uppercase font-bold text-slate-400">Total Outstanding Dues</span>
+                  <p class="text-xl font-black text-amber-500 mt-1">₹${totalDuesVolume}</p>
+                </div>
+                <div onclick="setCreditRiskFilter('exceeded')" class="panel-card p-4 rounded-2xl border ${activeFilter === "exceeded" ? "border-rose-500 bg-rose-500/15" : "border-rose-500/30"} hover:border-rose-500 cursor-pointer transition">
+                  <span class="text-[10px] uppercase font-bold text-rose-400">⚠️ Click to Filter Exceeded</span>
+                  <p class="text-xl font-black text-rose-500 mt-1">${highRiskCount} Accounts</p>
+                </div>
+                <div class="panel-card p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+                  <div>
+                    <label class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Filter List</label>
+                    <select onchange="setCreditRiskFilter(this.value)" class="input-theme border px-3 py-1.5 rounded-xl text-xs font-bold shadow-inner">
+                      <option value="all" ${activeFilter === "all" ? "selected" : ""}>All Accounts</option>
+                      <option value="exceeded" ${activeFilter === "exceeded" ? "selected" : ""}>⚠️ Exceeded Limit Only</option>
+                      <option value="due_only" ${activeFilter === "due_only" ? "selected" : ""}>Pending Dues Only</option>
+                      <option value="clear" ${activeFilter === "clear" ? "selected" : ""}>No Dues (Clean)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[420px] overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="uppercase text-[10px] sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-amber-400 font-bold">
+                    <tr>
+                      <th class="p-3">Staff Name</th>
+                      <th class="p-3">Phone</th>
+                      <th class="p-3">Campus Spot</th>
+                      <th class="p-3">Approved Limit</th>
+                      <th class="p-3">Outstanding Due</th>
+                      <th class="p-3">Risk Level</th>
+                      <th class="p-3 text-center">Collection Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
       };
 
-      // 1. Fixed and globally defined Report PDF Download
       window.downloadReportPdf = function () {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           alert("⚠️ PDF engine loading. Please try again.");
@@ -1354,7 +2741,6 @@
               <style>
                 body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 24px; color: #0f172a; }
                 .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; }
-                .logo { width: 50px; height: 50px; object-fit: contain; }
                 table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 11px; }
                 th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
                 th { background: #f8fafc; font-weight: bold; text-transform: uppercase; }
@@ -1362,19 +2748,15 @@
             </head>
             <body onload="window.print(); window.close();">
               <div class="header">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                  <img src="logo.png" class="logo" onerror="this.style.display='none'">
-                  <div>
-                    <h2 style="margin:0; text-transform: uppercase;">Tastea Food & Beverage</h2>
-                    <p style="margin:2px 0 0 0; font-size: 11px; color: #64748b;">Sri Janakiram Hotels Outdoor Catering</p>
-                  </div>
+                <div>
+                  <h2 style="margin:0; text-transform: uppercase;">Tastea Food & Beverage</h2>
+                  <p style="margin:2px 0 0 0; font-size: 11px; color: #64748b;">Daily Campus Dispatch & Operations Audit</p>
                 </div>
                 <div style="text-align: right;">
                   <p style="margin:0; font-weight: bold; font-size: 12px;">Date: ${new Date().toLocaleDateString("en-IN")}</p>
                   <p style="margin:2px 0 0 0; font-size: 12px; color: #047857; font-weight: 900;">Total Orders: ₹${totalSales}</p>
                 </div>
               </div>
-              <h3>Active Dispatch Roster (${allFetchedOrders.length} Orders)</h3>
               ${document.getElementById("admin-report-content").innerHTML}
             </body>
           </html>
@@ -1382,831 +2764,60 @@
         reportWindow.document.close();
       };
 
-      window.openAddMenuModal = function () {
-        document.getElementById("edit-menu-id").value = "";
-        document.getElementById("m-name").value = "";
-        document.getElementById("m-price").value = "";
-        document.getElementById("m-image").value = "";
-        document.getElementById("menu-form-title").innerText =
-          "🍲 Add Master Item";
-        document.getElementById("menu-modal").classList.remove("hidden");
-      };
-
-      window.closeMenuModal = function () {
-        document.getElementById("menu-modal").classList.add("hidden");
-      };
-
-      window.openAddBuildingModal = function () {
-        document.getElementById("edit-building-id").value = "";
-        document.getElementById("bldg-name").value = "Sri Janakiram Hotels";
-        document.getElementById("bldg-block").value = "";
-        document.getElementById("bldg-floor").value = "";
-        document.getElementById("bldg-instant-toggle").checked = true;
-        document.getElementById("bldg-kitchen-open").value = "09:00";
-        document.getElementById("bldg-kitchen-close").value = "22:00";
-        document.getElementById("bldg-cutoff").value = "16:00";
-        document.getElementById("bldg-del-time").value = "16:00 - 17:30";
-        document.getElementById("bldg-delivery-charge").value = "0";
-        document.getElementById("building-form-title").innerText =
-          "🏨 Room & Building Setup";
-        document.getElementById("building-modal").classList.remove("hidden");
-      };
-
-      window.closeBuildingModal = function () {
-        document.getElementById("building-modal").classList.add("hidden");
-      };
-
-      // ================= INVOICE SYSTEM: SMOOTH TYPING + AUTO-FALLBACK ARCHIVE =================
-      window.openCreateInvoiceModal = function () {
-        document
-          .getElementById("create-invoice-modal")
-          .classList.remove("hidden");
-        renderBillingItemsTable();
-      };
-
-      window.closeCreateInvoiceModal = function () {
-        document.getElementById("create-invoice-modal").classList.add("hidden");
-      };
-
-      function renderBillingItemsTable() {
-        const tbody = document.getElementById("invoice-items-table-body");
-        if (!tbody) return;
-
-        tbody.innerHTML = "";
-
-        currentInvoiceItems.forEach((item, index) => {
-          const lineTotal = (Number(item.qty) || 0) * (Number(item.rate) || 0);
-          item.total = lineTotal;
-
-          tbody.innerHTML += `
-            <tr class="border-b border-slate-700/50 invoice-row" id="row-${index}">
-              <td class="p-2">
-                <input type="text" value="${item.name || ""}" placeholder="e.g. Samosa / Tea Flask" 
-                  oninput="currentInvoiceItems[${index}].name = this.value"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-amber-500">
-              </td>
-              <td class="p-2 text-center">
-                <input type="number" min="1" value="${item.qty || 1}" 
-                  oninput="updateRowLineTotal(this, ${index}, 'qty')"
-                  class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-center text-white focus:outline-amber-500">
-              </td>
-              <td class="p-2 text-center">
-                <input type="number" min="0" value="${item.rate || 0}" 
-                  oninput="updateRowLineTotal(this, ${index}, 'rate')"
-                  class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-center text-white focus:outline-amber-500">
-              </td>
-              <td class="p-2 text-right font-black text-amber-400" id="row-total-${index}">
-                ₹${lineTotal}
-              </td>
-              <td class="p-2 text-center">
-                <button type="button" onclick="removeInvoiceRow(${index})" class="text-rose-400 hover:text-rose-300 font-bold px-2 py-1 cursor-pointer">
-                  &times;
-                </button>
-              </td>
-            </tr>
-          `;
+      // ================= 7. WHATSAPP BROADCASTS =================
+      window.shareTodaysMenuViaWhatsApp = function () {
+        const activeSpecials = allMenuItems.filter((m) => m.is_todays_special);
+        if (activeSpecials.length === 0) {
+          alert("⚠️ No active items assigned for today!");
+          return;
+        }
+        let message = `[TASTEA FRESH TODAY'S MENU]\nTastea Food & Beverage • Corporate Workplace Solutions\n\nToday's Specials:\n`;
+        activeSpecials.forEach((m, idx) => {
+          message += `${idx + 1}. ${m.name} - ₹${m.price}\n`;
         });
-
-        updateBillingGrandTotal();
-      }
-
-      function updateRowLineTotal(inputElem, index, field) {
-        if (!currentInvoiceItems[index]) return;
-        currentInvoiceItems[index][field] = parseFloat(inputElem.value) || 0;
-
-        const rowTotal =
-          (Number(currentInvoiceItems[index].qty) || 0) *
-          (Number(currentInvoiceItems[index].rate) || 0);
-        currentInvoiceItems[index].total = rowTotal;
-
-        const rowTotalDisplay = document.getElementById(`row-total-${index}`);
-        if (rowTotalDisplay) {
-          rowTotalDisplay.innerText = `₹${rowTotal}`;
-        }
-
-        updateBillingGrandTotal();
-      }
-
-      function updateBillingGrandTotal() {
-        const grand = currentInvoiceItems.reduce(
-          (acc, curr) => acc + (Number(curr.total) || 0),
-          0,
+        message += `\nOrder now via SnackPass:\nhttps://www.tasteasnacks.in`;
+        window.open(
+          `https://wa.me/?text=${encodeURIComponent(message)}`,
+          "_blank",
         );
-        const grandEl = document.getElementById("invoice-grand-total");
-        if (grandEl) grandEl.innerText = `₹${grand}`;
-      }
+      };
 
-      function addInvoiceRow() {
-        currentInvoiceItems.push({ name: "", qty: 1, rate: 0, total: 0 });
-        renderBillingItemsTable();
-      }
-
-      function removeInvoiceRow(index) {
-        if (currentInvoiceItems.length > 1) {
-          currentInvoiceItems.splice(index, 1);
-        } else {
-          currentInvoiceItems = [{ name: "", qty: 1, rate: 0, total: 0 }];
-        }
-        renderBillingItemsTable();
-      }
-
-      window.saveAndSubmitInvoice = async function () {
-        const clientInput = document.getElementById("invoice-client-name");
-        const phoneInput = document.getElementById("invoice-client-phone");
-
-        const client = clientInput ? clientInput.value.trim() : "";
-        const phone = phoneInput ? phoneInput.value.trim() : "";
-
-        if (!client || phone.length < 10) {
-          alert(
-            "Please enter client/room name and a valid 10-digit phone number.",
-          );
-          return;
-        }
-
-        const validItems = currentInvoiceItems.filter(
-          (i) => (i.name || "").trim() !== "" && (i.total > 0 || i.rate > 0),
+      window.sendBroadcastOpeningAlert = function () {
+        let message = `[TASTEA ORDERING WINDOW OPEN]\nFresh flask tea & healthy snacks are now ready for delivery!\n\nhttps://www.tasteasnacks.in`;
+        window.open(
+          `https://wa.me/?text=${encodeURIComponent(message)}`,
+          "_blank",
         );
-        if (validItems.length === 0) {
-          alert("Please add at least one item with a name and rate.");
-          return;
-        }
+      };
 
-        const grand = validItems.reduce(
-          (acc, curr) => acc + (Number(curr.total) || 0),
-          0,
+      window.sendCorporateCateringPromo = function () {
+        let message = `[TASTEA CORPORATE CATERING & MEETINGS]\nLooking for bulk flask tea & snacks for team meetings? Connect with us:\nhttps://www.tasteasnacks.in`;
+        window.open(
+          `https://wa.me/?text=${encodeURIComponent(message)}`,
+          "_blank",
         );
-        const invoiceId = "INV-" + Date.now().toString().slice(-6);
+      };
 
-        const invoiceRecord = {
-          id: invoiceId,
-          client_name: client,
-          client_phone: phone,
-          items_data: validItems,
-          total_amount: grand,
-          status: "unpaid",
-          created_at: new Date().toISOString(),
-        };
-
-        // 1. Guaranteed local save (fixes "No saved invoices")
-        let localList = JSON.parse(
-          localStorage.getItem("tastea_invoices") || "[]",
+      window.sendDueReminderWhatsApp = function (phone, name, dueAmount) {
+        if (!phone || phone === "N/A") return;
+        let cleanPhone = phone.replace(/\D/g, "");
+        if (!cleanPhone.startsWith("91") && cleanPhone.length === 10)
+          cleanPhone = "91" + cleanPhone;
+        let message = `Hello ${name}, warm greetings from *Tastea Food & Beverage*!\n\nThis is a reminder regarding your balance of *Rs.${dueAmount}*.\n\nKindly clear your dues via:\nhttps://www.tasteasnacks.in`;
+        window.open(
+          `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`,
+          "_blank",
         );
-        localList.unshift(invoiceRecord);
-        localStorage.setItem("tastea_invoices", JSON.stringify(localList));
-
-        // 2. Cloud database backup
-        if (typeof supabaseClient !== "undefined" && supabaseClient) {
-          try {
-            await supabaseClient.from("invoices").insert([
-              {
-                client_name: client,
-                client_phone: phone,
-                items_data: validItems,
-                total_amount: grand,
-                status: "unpaid",
-              },
-            ]);
-          } catch (e) {
-            console.warn("Stored locally; Supabase insert caught:", e);
-          }
-        }
-
-        if (clientInput) clientInput.value = "";
-        if (phoneInput) phoneInput.value = "";
-        currentInvoiceItems = [{ name: "", qty: 1, rate: 0, total: 0 }];
-
-        closeCreateInvoiceModal();
-        fetchInvoicesList();
-        downloadInvoicePdf(client, phone, validItems, grand, invoiceId);
       };
 
-      window.fetchInvoicesList = async function () {
-        const tbody = document.getElementById("admin-invoices-table-body");
-        if (!tbody) return;
-
-        let records = [];
-
-        // 1. Check Supabase
-        if (typeof supabaseClient !== "undefined" && supabaseClient) {
-          try {
-            const { data, error } = await supabaseClient
-              .from("invoices")
-              .select("*")
-              .order("id", { ascending: false });
-            if (!error && data && data.length > 0) {
-              records = data;
-            }
-          } catch (err) {}
-        }
-
-        // 2. Fallback to LocalStorage
-        if (records.length === 0) {
-          records = JSON.parse(localStorage.getItem("tastea_invoices") || "[]");
-        }
-
-        if (records.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center opacity-60">No saved invoices found.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = records
-          .map((inv, idx) => {
-            const items = inv.items_data || [];
-            const itemsText =
-              items.map((i) => `${i.name} (x${i.qty})`).join(", ") || "N/A";
-            const invId = inv.id ? String(inv.id) : "INV-" + idx;
-            const safeItems = encodeURIComponent(JSON.stringify(items));
-
-            return `
-            <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
-              <td class="p-3 font-bold">${inv.client_name}</td>
-              <td class="p-3 font-mono">${inv.client_phone}</td>
-              <td class="p-3 max-w-[200px] truncate" title="${itemsText}">${itemsText}</td>
-              <td class="p-3 text-center font-bold">${items.length}</td>
-              <td class="p-3 text-right font-black text-amber-500">₹${inv.total_amount}</td>
-              <td class="p-3 text-center space-x-1 whitespace-nowrap">
-                <button onclick="downloadInvoicePdf('${inv.client_name}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeItems}')), ${inv.total_amount}, '${invId}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer shadow-sm">
-                  <i class="fa-solid fa-file-arrow-down"></i> PDF
-                </button>
-                <button onclick="printOfficialInvoice('${inv.client_name}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeItems}')), ${inv.total_amount}, '${invId}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2 py-1 rounded-lg text-[11px] cursor-pointer">
-                  <i class="fa-solid fa-print"></i>
-                </button>
-              </td>
-            </tr>
-          `;
-          })
-          .join("");
-      };
-
-      // Direct PDF Generator
-      window.downloadInvoicePdf = function (
-        client,
-        phone,
-        items,
-        grand,
-        invoiceId,
-      ) {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          printOfficialInvoice(client, phone, items, grand, invoiceId);
-          return;
-        }
-
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ unit: "pt", format: [400, 580] });
-
-        // Header Background
-        doc.setFillColor(15, 23, 42);
-        doc.rect(0, 0, 400, 65, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(16);
-        doc.setTextColor(245, 158, 11);
-        doc.text("TASTEA FOOD & BEVERAGE", 20, 36);
-
-        doc.setFontSize(9);
-        doc.setTextColor(255, 255, 255);
-        doc.text("Sri Janakiram Hotels Outdoor Catering", 20, 52);
-
-        // Metadata
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(10);
-        doc.text(`Invoice: #${invoiceId}`, 20, 90);
-        doc.text(`Date: ${new Date().toLocaleDateString("en-IN")}`, 20, 105);
-        doc.text(`Client / Room: ${client}`, 20, 120);
-        doc.text(`Phone: ${phone}`, 20, 135);
-
-        // Line Items Table Header
-        let y = 165;
-        doc.setFillColor(241, 245, 249);
-        doc.rect(20, y - 12, 360, 20, "F");
-        doc.setFont("helvetica", "bold");
-        doc.text("Item", 25, y + 2);
-        doc.text("Qty", 230, y + 2);
-        doc.text("Rate", 280, y + 2);
-        doc.text("Total", 340, y + 2);
-
-        doc.setFont("helvetica", "normal");
-        y += 20;
-        (items || []).forEach((item) => {
-          doc.text(String(item.name || "Item"), 25, y);
-          doc.text(String(item.qty || 1), 235, y);
-          doc.text(`Rs.${item.rate || 0}`, 280, y);
-          doc.text(`Rs.${item.total || 0}`, 340, y);
-          y += 18;
-        });
-
-        doc.setDrawColor(15, 23, 42);
-        doc.setLineWidth(1.5);
-        doc.line(20, y, 380, y);
-        y += 20;
-
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.text("Grand Total:", 220, y);
-        doc.setTextColor(4, 120, 87);
-        doc.text(`Rs.${grand}`, 330, y);
-
-        doc.save(`Tastea_Invoice_${client.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`);
-      };
-
-      // Printable HTML Popup
-      window.printOfficialInvoice = function (
-        client,
-        phone,
-        items,
-        grand,
-        invoiceId,
-      ) {
-        const rows = (items || [])
-          .map(
-            (item) => `
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 4px; font-size: 12px; font-weight: 600;">${item.name}</td>
-            <td style="padding: 8px 4px; font-size: 12px; text-align: center;">${item.qty}</td>
-            <td style="padding: 8px 4px; font-size: 12px; text-align: center;">₹${item.rate}</td>
-            <td style="padding: 8px 4px; font-size: 12px; text-align: right; font-weight: bold;">₹${item.total}</td>
-          </tr>
-        `,
-          )
-          .join("");
-
-        const html = `
-          <div style="max-width: 420px; margin: 0 auto; padding: 24px; font-family: sans-serif; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px;">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="logo.png" style="width: 44px; height: 44px; object-fit: contain;" onerror="this.style.display='none'">
-                <div>
-                  <h2 style="font-size: 18px; font-weight: 900; margin: 0; text-transform: uppercase;">TASTEA</h2>
-                  <p style="font-size: 10px; color: #64748b; margin: 2px 0 0 0;">Sri Janakiram Hotels Outdoor Catering</p>
-                </div>
-              </div>
-              <div style="text-align: right;">
-                <span style="font-size: 9px; font-weight: 900; background: #fef3c7; color: #78350f; padding: 3px 8px; border-radius: 6px;">TAX INVOICE</span>
-                <p style="font-size: 10px; color: #64748b; margin: 4px 0 0 0; font-weight: bold;">#${invoiceId}</p>
-              </div>
-            </div>
-            <div style="margin-bottom: 16px; font-size: 11px;">
-              <p style="margin: 0;"><strong>Billed To:</strong> ${client}</p>
-              <p style="margin: 0; color: #475569;"><strong>Phone:</strong> ${phone}</p>
-              <p style="margin: 0; color: #475569;"><strong>Date:</strong> ${new Date().toLocaleDateString("en-IN")}</p>
-            </div>
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
-              <thead>
-                <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1; font-size: 10px; text-transform: uppercase; color: #475569;">
-                  <th style="padding: 6px 4px; text-align: left;">Item</th>
-                  <th style="padding: 6px 4px; text-align: center;">Qty</th>
-                  <th style="padding: 6px 4px; text-align: center;">Rate</th>
-                  <th style="padding: 6px 4px; text-align: right;">Total</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #0f172a; padding-top: 12px;">
-              <span style="font-size: 13px; font-weight: 800; text-transform: uppercase;">Grand Total</span>
-              <span style="font-size: 20px; font-weight: 900; color: #047857;">₹${grand}</span>
-            </div>
-          </div>
-        `;
-
-        const pWin = window.open("", "_blank");
-        pWin.document.write(
-          `<html><body onload="window.print(); window.close();" style="margin: 20px;">${html}</body></html>`,
-        );
-        pWin.document.close();
-      };
-
-      // ================= CORE APPLICATION INITIALIZATION =================
-      async function loadAdminDashboardData() {
-        const { data: orders } = await supabaseClient
-          .from("orders")
-          .select(
-            "*, locations(building_name, floor_no), employees(name, phone)",
-          )
-          .order("created_at", { ascending: false });
-        allFetchedOrders = orders || [];
-
-        let vegCount = 0,
-          nonVegCount = 0;
-        let uniqueBuildings = new Set();
-
-        allFetchedOrders.forEach((o) => {
-          if (o.locations?.building_name)
-            uniqueBuildings.add(o.locations.building_name);
-          let itemsList = o.items_json || o.items || [];
-          if (Array.isArray(itemsList)) {
-            itemsList.forEach((it) => {
-              let itemName = (it.name || "").toLowerCase();
-              let qty = Number(it.qty || 1);
-              if (
-                itemName.includes("non-veg") ||
-                itemName.includes("chicken") ||
-                itemName.includes("egg")
-              ) {
-                nonVegCount += qty;
-              } else {
-                vegCount += qty;
-              }
-            });
-          }
-        });
-
-        if (document.getElementById("admin-realtime-orders-count"))
-          document.getElementById("admin-realtime-orders-count").innerText =
-            allFetchedOrders.length;
-        if (document.getElementById("dash-veg-count"))
-          document.getElementById("dash-veg-count").innerText = vegCount;
-        if (document.getElementById("dash-nonveg-count"))
-          document.getElementById("dash-nonveg-count").innerText = nonVegCount;
-        if (document.getElementById("dash-buildings-count"))
-          document.getElementById("dash-buildings-count").innerText =
-            uniqueBuildings.size;
-
-        renderBuildingCutoffMonitors();
-        renderFilteredOrders();
-      }
-
-      window.renderFilteredOrders = function () {
-        const query = (
-          document.getElementById("order-search-input")?.value || ""
-        )
-          .toLowerCase()
-          .trim();
-        const bldgFilter =
-          document.getElementById("building-filter-select")?.value || "all";
-        const tableBody = document.getElementById("admin-orders-table-body");
-        if (!tableBody) return;
-
-        let filtered = allFetchedOrders;
-        if (bldgFilter !== "all") {
-          filtered = filtered.filter(
-            (o) => String(o.building_id) === String(bldgFilter),
-          );
-        }
-        if (query) {
-          filtered = filtered.filter(
-            (o) =>
-              (o.locations?.building_name || "")
-                .toLowerCase()
-                .includes(query) ||
-              (o.employees?.name || "").toLowerCase().includes(query),
-          );
-        }
-
-        if (filtered.length === 0) {
-          tableBody.innerHTML = `<tr><td colspan="10" class="p-6 text-center opacity-60">No orders found for today.</td></tr>`;
-          return;
-        }
-
-        let html = "";
-        filtered.forEach((o) => {
-          let timeStr = o.created_at
-            ? o.created_at.split("T")[1]?.substring(0, 5)
-            : "";
-          let locStr = o.locations
-            ? `${o.locations.building_name} (${o.locations.floor_no || "Room"})`
-            : "N/A";
-          let guestName = o.employees?.name || "Guest";
-          let phone = o.employees?.phone || "N/A";
-          let mode =
-            o.payment_mode === "pay_now"
-              ? '<span class="text-emerald-600 font-bold">Online</span>'
-              : '<span class="text-rose-600 font-bold">Pay Later</span>';
-          let typeBadge =
-            o.order_type === "instant"
-              ? '<span class="bg-amber-500/20 text-amber-500 font-bold px-2 py-0.5 rounded text-[10px]">⚡ Instant</span>'
-              : '<span class="bg-indigo-500/20 text-indigo-400 font-bold px-2 py-0.5 rounded text-[10px]">⏰ Scheduled</span>';
-          let statusBadge =
-            o.status === "delivered"
-              ? '<span class="bg-emerald-500/20 text-emerald-600 font-bold px-2 py-0.5 rounded text-[10px]">Delivered</span>'
-              : '<span class="bg-amber-500/20 text-amber-600 font-bold px-2 py-0.5 rounded text-[10px]">Pending</span>';
-
-          let itemsHtml = "";
-          let itemsList = o.items_json || o.items;
-          if (itemsList && Array.isArray(itemsList)) {
-            itemsList.forEach((it) => {
-              itemsHtml += `<div>• ${it.name} (x${it.qty})</div>`;
-            });
-          }
-
-          html += `
-            <tr class="border-b border-slate-300 dark:border-slate-800">
-              <td class="p-3 font-mono">${timeStr}</td>
-              <td class="p-3 font-bold">${locStr}</td>
-              <td class="p-3">${guestName}</td>
-              <td class="p-3">${phone}</td>
-              <td class="p-3">${itemsHtml || "N/A"}</td>
-              <td class="p-3 font-black text-amber-600">₹${o.total_amount || 0}</td>
-              <td class="p-3">${mode}</td>
-              <td class="p-3">${typeBadge}</td>
-              <td class="p-3">${statusBadge}</td>
-              <td class="p-3">${o.status !== "delivered" ? `<button onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">Deliver</button>` : '<span class="opacity-60 text-[10px]">Done</span>'}</td>
-            </tr>`;
-        });
-        tableBody.innerHTML = html;
-      };
-
-      window.markOrderDelivered = async function (orderId) {
-        await supabaseClient
-          .from("orders")
-          .update({ status: "delivered" })
-          .eq("id", orderId);
-        loadAdminDashboardData();
-      };
-
-      window.markAllDeliveredToday = async function () {
-        if (!confirm("Mark all active orders as delivered?")) return;
-        for (let o of allFetchedOrders) {
-          if (o.status !== "delivered") {
-            await supabaseClient
-              .from("orders")
-              .update({ status: "delivered" })
-              .eq("id", o.id);
-          }
-        }
-        loadAdminDashboardData();
-      };
-
-      window.loadCrmCustomers = async function () {
-        const tbody = document.getElementById("admin-crm-table-body");
-        if (!tbody) return;
-        const { data: employees } = await supabaseClient
-          .from("employees")
-          .select("*, locations(building_name, floor_no)");
-        if (!employees || employees.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center opacity-60">No guest profiles found.</td></tr>`;
-          return;
-        }
-        let html = "";
-        employees.forEach((emp) => {
-          let name = emp.name || "Guest";
-          let phone = emp.phone || "N/A";
-          let room = emp.locations
-            ? `${emp.locations.building_name} (${emp.locations.floor_no})`
-            : "N/A";
-          let limit = Number(emp.credit_limit || 500);
-          let dues = Number(emp.due_amount || 0);
-          let spendAvailable = Math.max(0, limit - dues);
-          let dueColor =
-            dues > limit
-              ? "text-rose-600 font-black"
-              : "text-slate-700 dark:text-slate-300";
-          let reminderBtn =
-            dues > 0
-              ? `<button onclick="sendDueReminderWhatsApp('${phone}', '${name}', ${dues})" class="bg-emerald-600 text-white px-2 py-1 rounded-xl font-bold text-[10px] cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Remind</button>`
-              : `<span class="opacity-40 text-[10px]">No Dues</span>`;
-
-          html += `
-            <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
-              <td class="p-3 font-bold">${name}</td>
-              <td class="p-3 font-mono">${phone}</td>
-              <td class="p-3">${room}</td>
-              <td class="p-3 font-mono"><input type="number" id="limit-input-${emp.id}" value="${limit}" class="w-20 input-theme p-1 rounded font-bold text-xs" /> <button onclick="updateCustomerLimit('${emp.id}')" class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-[10px] cursor-pointer">Save</button></td>
-              <td class="p-3 font-mono ${dueColor}">₹${dues}</td>
-              <td class="p-3 font-mono text-emerald-600 font-bold">₹${spendAvailable}</td>
-              <td class="p-3 font-mono">${emp.total_orders || 0} orders</td>
-              <td class="p-3">${reminderBtn}</td>
-            </tr>`;
-        });
-        tbody.innerHTML = html;
-      };
-
-      window.updateCustomerLimit = async function (empId) {
-        const newLimit = Number(
-          document.getElementById(`limit-input-${empId}`)?.value || 0,
-        );
-        await supabaseClient
-          .from("employees")
-          .update({ credit_limit: newLimit })
-          .eq("id", empId);
-        alert("✅ Credit limit updated!");
-        loadCrmCustomers();
-      };
-
+      // INITIALIZATION
       async function initAdmin() {
         await loadBuildingsForAdmin();
         await loadMenuInventory();
         await loadAdminDashboardData();
-        await fetchInvoicesList(); // Initializes invoices on page load
+        fetchInvoicesList();
       }
-      initAdmin();
-
-      async function loadMenuInventory() {
-        const { data } = await supabaseClient
-          .from("menu_items")
-          .select("*")
-          .order("id", { ascending: false });
-        allMenuItems = data || [];
-        let html = "";
-        allMenuItems.forEach(function (m) {
-          let statusBtn = m.is_todays_special
-            ? `<button onclick="toggleTodayAssignment('${m.id}', false)" class="bg-rose-500/20 text-rose-500 font-bold px-3 py-1 rounded text-xs cursor-pointer">Unassign</button>`
-            : `<button onclick="toggleTodayAssignment('${m.id}', true)" class="bg-amber-500 text-slate-950 font-black px-3.5 py-1 rounded text-xs shadow-md cursor-pointer">Assign Today ★</button>`;
-          html += `
-            <div class="panel-card p-4 rounded-3xl border space-y-3 flex flex-col justify-between">
-              <div class="flex items-center gap-3">
-                <img src="${m.image_url || "logo.png"}" class="w-14 h-14 object-cover rounded-2xl border shadow-inner" onerror="this.src='logo.png'" />
-                <div class="flex-1">
-                  <h4 class="font-black text-sm">${m.name}</h4>
-                  <p class="text-xs font-mono font-bold text-amber-500 mt-0.5">₹${m.price}</p>
-                </div>
-              </div>
-              <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
-                <span>${m.is_todays_special ? "Active Today" : "Catalog"}</span>
-                <div class="flex items-center gap-2">${statusBtn}<button onclick="deleteMenu('${m.id}')" class="text-rose-500 font-bold text-xs cursor-pointer">Del</button></div>
-              </div>
-            </div>`;
-        });
-        if (document.getElementById("admin-menu-card-grid")) {
-          document.getElementById("admin-menu-card-grid").innerHTML =
-            html ||
-            '<div class="col-span-full p-6 text-center opacity-60">No items.</div>';
-        }
-      }
-
-      window.toggleTodayAssignment = async function (id, newState) {
-        await supabaseClient
-          .from("menu_items")
-          .update({ is_todays_special: newState })
-          .eq("id", id);
-        loadMenuInventory();
-      };
-
-      window.saveMenuItem = async function () {
-        const name = document.getElementById("m-name").value.trim();
-        const price = Number(document.getElementById("m-price").value || 0);
-        const category = document.getElementById("m-category").value;
-        const diet = document.getElementById("m-diet").value;
-        const image_url = document.getElementById("m-image").value.trim();
-        if (!name || price <= 0) return alert("Enter valid name and price.");
-        const formattedName =
-          diet === "non_veg" ? `${name} (Non-Veg)` : `${name} (Veg)`;
-        await supabaseClient.from("menu_items").insert([
-          {
-            name: formattedName,
-            price,
-            type: category,
-            image_url,
-            is_todays_special: false,
-          },
-        ]);
-        loadMenuInventory();
-      };
-
-      window.deleteMenu = async function (id) {
-        if (!confirm("Delete item?")) return;
-        await supabaseClient.from("menu_items").delete().eq("id", id);
-        loadMenuInventory();
-      };
-
-      async function loadBuildingsForAdmin() {
-        const { data } = await supabaseClient.from("locations").select("*");
-        allRegisteredLocations = data || [];
-        renderRoomStandeesList();
-        let filterSelect = document.getElementById("building-filter-select");
-        if (filterSelect) {
-          let sHtml = '<option value="all">🏢 All Rooms</option>';
-          allRegisteredLocations.forEach(
-            (l) =>
-              (sHtml += `<option value="${l.id}">${l.building_name} (${l.floor_no || "Room"})</option>`),
-          );
-          filterSelect.innerHTML = sHtml;
-        }
-      }
-
-      function renderBuildingCutoffMonitors() {
-        const container = document.getElementById(
-          "building-cutoff-status-grid",
-        );
-        if (!container) return;
-        if (!allRegisteredLocations || allRegisteredLocations.length === 0) {
-          container.innerHTML = `<div class="p-3 rounded-xl bg-slate-900/60 text-[11px] opacity-75">No rooms configured.</div>`;
-          return;
-        }
-        let html = "";
-        allRegisteredLocations.forEach((loc) => {
-          let instantBadge = loc.allows_instant_orders
-            ? '<span class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded text-[9px]">⚡ Instant 30m</span>'
-            : '<span class="bg-slate-500/20 text-slate-400 font-bold px-2 py-0.5 rounded text-[9px]">⏰ Scheduled</span>';
-          html += `
-            <div class="panel-card p-3 rounded-xl space-y-2 border">
-              <div class="flex justify-between items-start">
-                <h4 class="font-bold text-xs">${loc.building_name} (${loc.floor_no || "Room"})</h4>
-                ${instantBadge}
-              </div>
-              <div class="text-[10px] opacity-75">Kitchen Hours: ${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</div>
-            </div>`;
-        });
-        container.innerHTML = html;
-      }
-
-      window.renderRoomStandeesList = function () {
-        const container = document.getElementById("qr-links-container");
-        const badge = document.getElementById("room-count-badge");
-        if (!container) return;
-        if (badge) badge.innerText = `${allRegisteredLocations.length} Rooms`;
-        let html = "";
-        const baseUrl = window.location.origin;
-        allRegisteredLocations.forEach((loc) => {
-          let roomName = loc.floor_no || "Room";
-          let link = baseUrl + "/index.html?qr=" + loc.qr_code_hash;
-          html += `
-            <div class="bg-slate-100 dark:bg-slate-900/80 p-3 rounded-2xl border flex justify-between items-center text-xs">
-              <div>
-                <b>🚪 ${loc.building_name} (${roomName})</b>
-                <div class="text-[10px] opacity-75">Instant Orders: <span class="text-amber-500 font-bold">${loc.allows_instant_orders ? "Enabled" : "Disabled"}</span></div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="populateEditBuilding('${loc.id}')" class="bg-amber-500/20 text-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs cursor-pointer">Edit</button>
-                <button onclick="deleteBuilding('${loc.id}')" class="bg-rose-500/20 text-rose-500 px-2.5 py-1 rounded-xl font-bold text-xs cursor-pointer">Del</button>
-              </div>
-            </div>`;
-        });
-        container.innerHTML = html;
-      };
-
-      window.populateEditBuilding = function (id) {
-        const loc = allRegisteredLocations.find(
-          (l) => String(l.id) === String(id),
-        );
-        if (!loc) return;
-        document.getElementById("edit-building-id").value = loc.id;
-        document.getElementById("bldg-name").value = loc.building_name || "";
-        document.getElementById("bldg-block").value = loc.block_no || "";
-        document.getElementById("bldg-floor").value = loc.floor_no || "";
-        document.getElementById("bldg-instant-toggle").checked =
-          !!loc.allows_instant_orders;
-        document.getElementById("bldg-kitchen-open").value =
-          loc.kitchen_open_time || "09:00";
-        document.getElementById("bldg-kitchen-close").value =
-          loc.kitchen_close_time || "22:00";
-        document.getElementById("bldg-cutoff").value =
-          loc.booking_cutoff_time || "16:00";
-        document.getElementById("bldg-del-time").value =
-          loc.delivery_time || "16:00 - 17:30";
-        document.getElementById("bldg-delivery-charge").value =
-          loc.delivery_charge || 0;
-        document.getElementById("building-form-title").innerText =
-          "✏️ Edit Room Setup";
-        document.getElementById("building-modal").classList.remove("hidden");
-      };
-
-      window.saveBuildingRules = async function () {
-        const editId = document.getElementById("edit-building-id").value;
-        const building_name = document.getElementById("bldg-name").value.trim();
-        const block_no = document.getElementById("bldg-block").value.trim();
-        const floor_no = document.getElementById("bldg-floor").value.trim();
-        const allows_instant_orders = document.getElementById(
-          "bldg-instant-toggle",
-        ).checked;
-        const kitchen_open_time =
-          document.getElementById("bldg-kitchen-open").value || "09:00";
-        const kitchen_close_time =
-          document.getElementById("bldg-kitchen-close").value || "22:00";
-        const booking_cutoff_time =
-          document.getElementById("bldg-cutoff").value || "16:00";
-        const delivery_time =
-          document.getElementById("bldg-del-time").value || "16:00 - 17:30";
-        const delivery_charge = Number(
-          document.getElementById("bldg-delivery-charge").value || 0,
-        );
-
-        if (!building_name || !floor_no)
-          return alert("Enter Building Name and Room Number!");
-
-        const qr_code_hash =
-          building_name.toLowerCase().replace(/[^a-z0-9]/g, "-") +
-          "-" +
-          floor_no.toLowerCase().replace(/[^a-z0-9]/g, "-");
-        const payload = {
-          building_name,
-          block_no,
-          floor_no,
-          qr_code_hash,
-          allows_instant_orders,
-          kitchen_open_time,
-          kitchen_close_time,
-          booking_cutoff_time,
-          delivery_time,
-          delivery_charge,
-        };
-
-        if (editId) {
-          await supabaseClient
-            .from("locations")
-            .update(payload)
-            .eq("id", editId);
-        } else {
-          await supabaseClient.from("locations").insert([payload]);
-        }
-        loadBuildingsForAdmin();
-        alert("✅ Room setup saved successfully!");
-      };
-
-      window.deleteBuilding = async function (id) {
-        if (!confirm("Delete room?")) return;
-        await supabaseClient.from("locations").delete().eq("id", id);
-        loadBuildingsForAdmin();
-      };
+      window.onload = initAdmin;
     </script>
   </body>
 </html>

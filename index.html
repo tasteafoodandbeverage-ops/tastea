@@ -68,9 +68,14 @@
       >
         <div class="flex items-center space-x-2.5">
           <img
-            src="logo.png"
-            alt="Tastea Logo"
-            class="w-9 h-9 object-cover rounded-xl bg-white p-0.5 shadow-sm flex-shrink-0"
+            src="/logo.png"
+            alt="Tastea"
+            class="w-10 h-10 object-contain"
+            onerror="
+              this.onerror = null;
+              this.src =
+                'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23f59e0b\'><path d=\'M2 19h18v2H2v-2zm18-14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5h16zm2 2h2v4a2 2 0 0 1-2 2h-2V7z\'/></svg>';
+            "
           />
           <div>
             <h1
