@@ -922,7 +922,6 @@
       const NONVEG_MAX_QUOTA = 50;
       let html5CheckoutQr = null;
 
-      // NATIVE HAPTIC FEEDBACK ENGINE
       function triggerHaptic(style = "light") {
         if ("vibrate" in navigator) {
           try {
@@ -951,7 +950,6 @@
         { once: true },
       );
 
-      // PWA INSTALL EVENTS & PROMOTION
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
@@ -1834,20 +1832,35 @@
           .from("menu_items")
           .select("*")
           .order("name", { ascending: true });
-        menuItems = allData || [];
 
+        let rawItems = allData || [];
         let mappedIds = new Set();
+        let buildingPrices = {};
+
         if (currentLocation && currentLocation.id) {
           const { data: restrictedMenu } = await supabaseClient
             .from("building_menus")
-            .select("menu_item_id")
+            .select("menu_item_id, custom_price")
             .eq("building_id", currentLocation.id)
             .eq("is_available", true);
 
           if (restrictedMenu && restrictedMenu.length > 0) {
-            restrictedMenu.forEach((r) => mappedIds.add(r.menu_item_id));
+            restrictedMenu.forEach((r) => {
+              mappedIds.add(r.menu_item_id);
+              if (r.custom_price !== null && r.custom_price !== undefined) {
+                buildingPrices[r.menu_item_id] = Number(r.custom_price);
+              }
+            });
           }
         }
+
+        menuItems = rawItems.map((item) => {
+          let copy = { ...item };
+          if (buildingPrices[item.id] !== undefined) {
+            copy.price = buildingPrices[item.id];
+          }
+          return copy;
+        });
 
         let discVal = window.currentBuildingDiscountValue || 0;
         let discType = window.currentBuildingDiscountType || "flat";
@@ -1996,9 +2009,6 @@
                   <h5 class="text-xs font-bold text-slate-800 truncate" title="${cleanName}">${cleanName}</h5>
                   <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">₹${item.price}</p>
                 </div>
-                <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                  Explore Catalog
-                </span>
               </div>`;
           });
         } else {
