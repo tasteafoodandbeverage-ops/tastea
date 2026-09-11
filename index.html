@@ -106,6 +106,13 @@
             <i class="fa-solid fa-download"></i> Install
           </button>
           <button
+            type="button"
+            onclick="openBulkEnquiryModal()"
+            class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-black flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-xs transition"
+          >
+            🎉 Party Catering
+          </button>
+          <button
             onclick="openHistoryModal()"
             class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold border border-slate-700 flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-xs"
           >
@@ -194,6 +201,255 @@
         >
           <i class="fa-solid fa-camera"></i> Start Scanner 📸
         </button>
+      </div>
+    </div>
+    <!-- PARTY & CELEBRATION CATERING MODAL -->
+    <div
+      id="bulk-enquiry-modal"
+      class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+    >
+      <div
+        class="bg-white w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl border-2 border-amber-400 text-left my-auto max-h-[95vh] overflow-y-auto"
+      >
+        <!-- Header with Party Banner -->
+        <div
+          class="flex justify-between items-start border-b border-amber-100 pb-3"
+        >
+          <div>
+            <div
+              class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-xs mb-1"
+            >
+              🎉 Party, Team Treats & Events
+            </div>
+            <h3
+              class="font-black text-slate-900 text-base sm:text-lg uppercase tracking-tight"
+            >
+              Let’s Cater Your Celebration! 🥳
+            </h3>
+            <p class="text-[11px] text-slate-500 font-semibold">
+              Piping hot flask brews, crispy bites & party snack packs delivered
+              fresh.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="closeBulkEnquiryModal()"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 font-bold flex items-center justify-center cursor-pointer transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Celebration Occasion Select Cards -->
+        <div class="space-y-1.5">
+          <label
+            class="block text-[10px] uppercase font-black tracking-wider text-slate-500"
+          >
+            1. Select Celebration Type 🎈
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              type="button"
+              onclick="selectPartyType(this, 'Office Birthday / Farewell')"
+              class="party-type-btn border-2 border-amber-400 bg-amber-50 text-slate-900 p-2.5 rounded-2xl text-center cursor-pointer font-extrabold text-[11px] transition shadow-xs"
+            >
+              🎂 Birthday / Farewell
+            </button>
+            <button
+              type="button"
+              onclick="selectPartyType(this, 'Team Milestone & Win')"
+              class="party-type-btn border-2 border-slate-200 hover:border-amber-300 bg-white text-slate-700 p-2.5 rounded-2xl text-center cursor-pointer font-bold text-[11px] transition shadow-xs"
+            >
+              🏆 Team Win / Bash
+            </button>
+            <button
+              type="button"
+              onclick="selectPartyType(this, 'Client High-Tea & Meeting')"
+              class="party-type-btn border-2 border-slate-200 hover:border-amber-300 bg-white text-slate-700 p-2.5 rounded-2xl text-center cursor-pointer font-bold text-[11px] transition shadow-xs"
+            >
+              ☕ Executive High-Tea
+            </button>
+            <button
+              type="button"
+              onclick="selectPartyType(this, 'Custom Celebration')"
+              class="party-type-btn border-2 border-slate-200 hover:border-amber-300 bg-white text-slate-700 p-2.5 rounded-2xl text-center cursor-pointer font-bold text-[11px] transition shadow-xs"
+            >
+              ✨ Custom Feast
+            </button>
+          </div>
+          <input
+            type="hidden"
+            id="party-selected-type"
+            value="Office Birthday / Farewell"
+          />
+        </div>
+
+        <!-- Contact & Event Details -->
+        <div class="space-y-3 pt-1">
+          <label
+            class="block text-[10px] uppercase font-black tracking-wider text-slate-500"
+          >
+            2. Event & Location Info 📍
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Company / Team Name *</label
+              >
+              <input
+                type="text"
+                id="party-org-name"
+                placeholder="e.g. Nero Tech Solutions"
+                class="w-full bg-slate-50 border p-2.5 rounded-xl font-bold text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Floor / Room / Venue *</label
+              >
+              <input
+                type="text"
+                id="party-venue"
+                placeholder="e.g. 2nd Floor Cafeteria / Conf Room A"
+                class="w-full bg-slate-50 border p-2.5 rounded-xl font-bold text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Host Name *</label
+              >
+              <input
+                type="text"
+                id="party-contact-name"
+                placeholder="Your Name"
+                class="w-full bg-slate-50 border p-2.5 rounded-xl font-bold text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Host Phone *</label
+              >
+              <input
+                type="tel"
+                id="party-contact-phone"
+                placeholder="10-digit mobile"
+                class="w-full bg-slate-50 border p-2.5 rounded-xl font-bold text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Party Date *</label
+              >
+              <input
+                type="date"
+                id="party-event-date"
+                class="w-full bg-slate-50 border p-2 rounded-xl font-bold text-slate-900 text-[11px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Time Slot *</label
+              >
+              <input
+                type="time"
+                id="party-event-time"
+                value="16:30"
+                class="w-full bg-slate-50 border p-2 rounded-xl font-bold text-slate-900 text-[11px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1"
+                >Headcount 👥 *</label
+              >
+              <input
+                type="number"
+                id="party-headcount"
+                placeholder="e.g. 35"
+                min="5"
+                class="w-full bg-slate-50 border p-2 rounded-xl font-bold text-slate-900 text-[11px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Food & Brew Preferences -->
+        <div class="space-y-2 pt-1">
+          <label
+            class="block text-[10px] uppercase font-black tracking-wider text-slate-500"
+          >
+            3. Snack & Brew Wishes ☕🥐
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            <label
+              class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-800 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                id="pref-tea"
+                checked
+                class="accent-amber-500"
+              />
+              Flask Chai / Coffee
+            </label>
+            <label
+              class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-800 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                id="pref-crispy"
+                checked
+                class="accent-amber-500"
+              />
+              Crispy Samosas / Cones
+            </label>
+            <label
+              class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-800 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                id="pref-healthy"
+                class="accent-amber-500"
+              />
+              Healthy Boiled Sundal
+            </label>
+            <label
+              class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-800 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                id="pref-nonveg"
+                class="accent-amber-500"
+              />
+              Chicken Specials
+            </label>
+          </div>
+
+          <textarea
+            id="party-notes"
+            rows="2"
+            placeholder="Any special requests? (e.g. 3 Tea Flasks + 1 Filter Coffee, 30 Veg + 20 Non-Veg party plates)"
+            class="w-full bg-slate-50 border p-2.5 rounded-xl font-medium text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Submit CTA Button -->
+        <div class="pt-1">
+          <button
+            type="button"
+            onclick="submitPartyCateringEnquiry()"
+            class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black py-3.5 rounded-2xl text-xs sm:text-sm cursor-pointer shadow-lg flex items-center justify-center gap-2 uppercase tracking-wider transform hover:scale-[1.01] transition active:scale-98"
+          >
+            <i class="fa-brands fa-whatsapp text-base"></i> Send Party Enquiry
+            to Tastea 🚀
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1748,7 +2004,132 @@
       function closeHistoryModal() {
         document.getElementById("history-modal").classList.add("hidden");
       }
+      function selectPartyType(btn, typeName) {
+        document.querySelectorAll(".party-type-btn").forEach((b) => {
+          b.className =
+            "party-type-btn border-2 border-slate-200 hover:border-amber-300 bg-white text-slate-700 p-2.5 rounded-2xl text-center cursor-pointer font-bold text-[11px] transition shadow-xs";
+        });
+        btn.className =
+          "party-type-btn border-2 border-amber-400 bg-amber-50 text-slate-900 p-2.5 rounded-2xl text-center cursor-pointer font-extrabold text-[11px] transition shadow-xs";
+        document.getElementById("party-selected-type").value = typeName;
+      }
 
+      function openBulkEnquiryModal() {
+        const savedPhone = localStorage.getItem("tastea_user_phone") || "";
+        const savedName = localStorage.getItem("tastea_user_name") || "";
+        if (savedPhone)
+          document.getElementById("party-contact-phone").value = savedPhone;
+        if (savedName)
+          document.getElementById("party-contact-name").value = savedName;
+
+        const dateInput = document.getElementById("party-event-date");
+        if (dateInput && !dateInput.value) {
+          dateInput.value = new Date().toISOString().split("T")[0];
+        }
+
+        const venueInput = document.getElementById("party-venue");
+        if (venueInput && !venueInput.value) {
+          let currentVenue = currentLocation
+            ? currentLocation.building_name
+            : "";
+          if (window.scannedRoomNo)
+            currentVenue += ` (${window.scannedRoomNo})`;
+          venueInput.value = currentVenue;
+        }
+
+        document
+          .getElementById("bulk-enquiry-modal")
+          .classList.remove("hidden");
+      }
+
+      function closeBulkEnquiryModal() {
+        document.getElementById("bulk-enquiry-modal").classList.add("hidden");
+      }
+
+      async function submitPartyCateringEnquiry() {
+        const partyType = document.getElementById("party-selected-type").value;
+        const org = document.getElementById("party-org-name").value.trim();
+        const venue = document.getElementById("party-venue").value.trim();
+        const hostName = document
+          .getElementById("party-contact-name")
+          .value.trim();
+        const phone = document
+          .getElementById("party-contact-phone")
+          .value.trim();
+        const date = document.getElementById("party-event-date").value;
+        const time = document.getElementById("party-event-time").value;
+        const count = document.getElementById("party-headcount").value.trim();
+        const notes = document.getElementById("party-notes").value.trim();
+
+        if (!hostName || !phone || phone.length !== 10 || isNaN(phone)) {
+          alert(
+            "⚠️ Please provide the Host Name and a valid 10-digit Phone Number!",
+          );
+          return;
+        }
+
+        if (!count || Number(count) <= 0) {
+          alert("⚠️ Please enter the expected headcount!");
+          return;
+        }
+
+        let wishes = [];
+        if (document.getElementById("pref-tea")?.checked)
+          wishes.push("☕ Hot Flask Chai/Coffee");
+        if (document.getElementById("pref-crispy")?.checked)
+          wishes.push("🥐 Crispy Samosas / Cones");
+        if (document.getElementById("pref-healthy")?.checked)
+          wishes.push("🥗 Healthy Steamed Sundal");
+        if (document.getElementById("pref-nonveg")?.checked)
+          wishes.push("🍗 Non-Veg Chicken Treats");
+
+        if (supabaseClient) {
+          try {
+            const { data: existing } = await supabaseClient
+              .from("employees")
+              .select("id")
+              .eq("phone", phone)
+              .maybeSingle();
+
+            if (!existing) {
+              await supabaseClient.from("employees").insert([
+                {
+                  name: hostName,
+                  phone: phone,
+                  current_building_id: currentLocation
+                    ? currentLocation.id
+                    : null,
+                  credit_limit: 500.0,
+                  due_amount: 0.0,
+                },
+              ]);
+            }
+          } catch (err) {
+            console.warn("Party lead CRM sync notice:", err);
+          }
+        }
+
+        const businessWhatsAppNumber = "919629511751";
+        const message = encodeURIComponent(
+          `🎉 *TASTEA PARTY & CELEBRATION ENQUIRY* 🥳\n\n` +
+            `🎈 *Occasion:* ${partyType}\n` +
+            `🏢 *Company / Team:* ${org || "Corporate Team"}\n` +
+            `📍 *Venue / Floor:* ${venue || "Office"}\n` +
+            `👤 *Host:* ${hostName}\n` +
+            `📱 *Phone:* ${phone}\n` +
+            `📅 *Date & Time:* ${date} at ${time}\n` +
+            `👥 *Party Headcount:* ${count} Guests\n` +
+            `✨ *Selected Menu:* ${wishes.join(", ") || "Full Package"}\n` +
+            (notes ? `📝 *Custom Wishes:* ${notes}\n` : "") +
+            `\nLet's brew the best celebration together!`,
+        );
+
+        window.open(
+          `https://wa.me/${businessWhatsAppNumber}?text=${message}`,
+          "_blank",
+        );
+        closeBulkEnquiryModal();
+      }
       document.addEventListener("DOMContentLoaded", () => {
         initCustomerPortal();
       });
