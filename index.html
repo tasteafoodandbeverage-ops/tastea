@@ -533,89 +533,49 @@
         }
       }
 
-      async function initiateRazorpayPayment(
+      function initiateRazorpayPayment(
         amountInRupees,
         customerDetails,
         onPaymentSuccess,
       ) {
         if (typeof Razorpay === "undefined") {
-          alert(
-            "Payment gateway is initializing. Please try again in 2 seconds.",
-          );
+          alert("Payment gateway is initializing. Please try again in 2 seconds.");
           return;
         }
 
-        try {
-          // 1. Request Razorpay Order ID from backend
-          const res = await fetch("/api/create-order", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              amount: amountInRupees,
-              receipt: `rcpt_${Date.now().toString().slice(-8)}`,
-            }),
-          });
-
-          const orderData = await res.json();
-          if (!res.ok || !orderData.order_id) {
-            throw new Error(
-              orderData.error || "Failed to initialize payment gateway.",
-            );
-          }
-
-          // 2. Open Razorpay Checkout modal attached to backend order_id
-          const options = {
-            key: orderData.key_id,
-            amount: orderData.amount,
-            currency: orderData.currency,
-            name: "Tastea Food & Beverage",
-            description: "Office Snacks & Brews Delivery",
-            image: "/logo.png",
-            order_id: orderData.order_id,
-            prefill: {
-              name: customerDetails.name || "",
-              contact: customerDetails.phone || "",
+        const options = {
+          key: "rzp_test_TaiRc1LKmiJB6P",
+          amount: Math.round(amountInRupees * 100),
+          currency: "INR",
+          name: "Tastea Food & Beverage",
+          description: "Office Snacks & Brews Delivery",
+          image: "/logo.png",
+          prefill: {
+            name: customerDetails.name || "",
+            contact: customerDetails.phone || "",
+          },
+          theme: {
+            color: "#f59e0b",
+          },
+          handler: async function (response) {
+            if (onPaymentSuccess) {
+              await onPaymentSuccess(response.razorpay_payment_id);
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              isSubmittingOrder = false;
             },
-            theme: {
-              color: "#f59e0b",
-            },
-            handler: async function (response) {
-              // 3. Verify payment signature on backend
-              try {
-                const verifyRes = await fetch("/api/verify-payment", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    razorpay_order_id: response.razorpay_order_id,
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_signature: response.razorpay_signature,
-                  }),
-                });
+          },
+        };
 
-                const verifyData = await verifyRes.json();
-                if (verifyRes.ok && verifyData.success) {
-                  if (onPaymentSuccess) {
-                    await onPaymentSuccess(response.razorpay_payment_id);
-                  }
-                } else {
-                  alert(
-                    "⚠️ Payment verification failed: " +
-                      (verifyData.error || "Invalid Signature"),
-                  );
-                  isSubmittingOrder = false;
-                }
-              } catch (vErr) {
-                alert("⚠️ Network error while verifying payment.");
-                isSubmittingOrder = false;
-              }
-            },
-            modal: {
-              ondismiss: function () {
-                isSubmittingOrder = false;
-              },
-            },
-          };
-
+        const rzp = new Razorpay(options);
+        rzp.on("payment.failed", function (resp) {
+          alert("❌ Payment Failed: " + resp.error.description);
+          isSubmittingOrder = false;
+        });
+        rzp.open();
+      }
           const rzp = new Razorpay(options);
           rzp.on("payment.failed", function (resp) {
             alert("❌ Payment Failed: " + resp.error.description);
