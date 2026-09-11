@@ -2172,7 +2172,7 @@
               let room = emp.locations
                 ? `${emp.locations.building_name} (${emp.locations.floor_no})`
                 : "N/A";
-              let limit = Number(emp.credit_limit || 500);
+              let limit = Number(emp.credit_limit || 50);
               let dues = Number(emp.due_amount || 0);
               let spendAvailable = Math.max(0, limit - dues);
               let dueColor =
@@ -2189,8 +2189,8 @@
 
               let reminderBtn =
                 dues > 0
-                  ? `<button onclick="sendDueReminderWhatsApp('${phone}', '${name}', ${dues})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-xl font-bold text-[10px] cursor-pointer shadow-xs"><i class="fa-brands fa-whatsapp"></i> Remind (₹${dues})</button>`
-                  : `<span class="opacity-40 text-[10px] font-bold">No Dues (Paid)</span>`;
+                  ? `<button onclick="sendDueReminderWhatsApp('${phone}', '${name}', ${dues})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded-xl font-bold text-[10px] cursor-pointer shadow-xs"><i class="fa-brands fa-whatsapp"></i> Remind</button>`
+                  : `<span class="opacity-40 text-[10px] font-bold">No Dues</span>`;
 
               return `
                 <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
@@ -2198,13 +2198,20 @@
                   <td class="p-3 font-mono">${phone}</td>
                   <td class="p-3">${room}</td>
                   <td class="p-3 font-mono">
-                    <input type="number" id="limit-input-${emp.id}" value="${limit}" class="w-20 input-theme p-1 rounded font-bold text-xs" />
+                    <input type="number" id="limit-input-${emp.id}" value="${limit}" class="w-16 input-theme p-1 rounded font-bold text-xs" />
                     <button onclick="updateCustomerLimit('${emp.id}')" class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-[10px] cursor-pointer">Save</button>
                   </td>
                   <td class="p-3 font-mono ${dueColor}">₹${dues}</td>
                   <td class="p-3 font-mono text-emerald-600 font-bold">₹${spendAvailable}</td>
                   <td class="p-3 font-mono font-bold text-amber-500">${realOrderCount} orders</td>
-                  <td class="p-3">${reminderBtn}</td>
+                  <td class="p-3">
+                    <div class="flex items-center gap-1.5">
+                      ${reminderBtn}
+                      <button onclick="deleteCustomer('${emp.id}', '${name.replace(/'/g, "\\'")}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold px-2 py-1 rounded-lg text-[10px] cursor-pointer transition">
+                        Del
+                      </button>
+                    </div>
+                  </td>
                 </tr>`;
             })
             .join("");
@@ -2224,7 +2231,31 @@
         alert("✅ Credit limit updated!");
         loadCrmCustomers();
       };
+      window.deleteCustomer = async function (empId, empName) {
+        if (!confirm(`Are you sure you want to delete profile: "${empName}"?`))
+          return;
 
+        if (supabaseClient) {
+          // Optional: Nullify employee_id on existing orders to keep sales history intact
+          await supabaseClient
+            .from("orders")
+            .update({ employee_id: null })
+            .eq("employee_id", empId);
+
+          const { error } = await supabaseClient
+            .from("employees")
+            .delete()
+            .eq("id", empId);
+
+          if (error) {
+            alert("❌ Failed to delete customer: " + error.message);
+            return;
+          }
+        }
+
+        alert("✅ Customer profile deleted.");
+        await loadCrmCustomers();
+      };
       // ================= 5. INVOICING & CLEAN BILLING =================
       window.openCreateInvoiceModal = function () {
         document
@@ -2901,7 +2932,7 @@
           let highRiskCount = 0,
             totalDuesVolume = 0;
           customerList.forEach((emp) => {
-            let limit = Number(emp.credit_limit || 500);
+            let limit = Number(emp.credit_limit || 50);
             let due = Number(emp.due_amount || 0);
             if (due > limit) highRiskCount++;
             totalDuesVolume += due;
@@ -2930,7 +2961,7 @@
               ? `<tr><td colspan="7" class="p-6 text-center opacity-60">No accounts match this filter.</td></tr>`
               : displayList
                   .map((emp) => {
-                    let limit = Number(emp.credit_limit || 500);
+                    let limit = Number(emp.credit_limit || 50);
                     let due = Number(emp.due_amount || 0);
                     let isOverLimit = due > limit;
 
