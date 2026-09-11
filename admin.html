@@ -8,7 +8,7 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="apple-touch-icon" href="logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="theme-color" content="#0f172a" />
     <meta charset="UTF-8" />
     <title>Tastea Admin Hub & Control Center</title>
@@ -113,25 +113,16 @@
             <div
               class="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 shadow-md"
             >
-              <div
-                class="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 shadow-md"
-              >
-                <img
-                  src="/logo.png"
-                  alt="Tastea"
-                  class="w-full h-full object-contain p-0.5"
-                  onerror="
-                    this.onerror = null;
-                    this.src =
-                      'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23f59e0b\'><path d=\'M2 19h18v2H2v-2zm18-14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5h16zm2 2h2v4a2 2 0 0 1-2 2h-2V7z\'/></svg>';
-                  "
-                />
-              </div>
-              <div
-                class="hidden w-full h-full flex items-center justify-center text-amber-500 font-black"
-              >
-                <i class="fa-solid fa-mug-hot text-base"></i>
-              </div>
+              <img
+                src="/logo.png"
+                alt="Tastea"
+                class="w-full h-full object-contain p-0.5"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23f59e0b\'><path d=\'M2 19h18v2H2v-2zm18-14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5h16zm2 2h2v4a2 2 0 0 1-2 2h-2V7z\'/></svg>';
+                "
+              />
             </div>
             <div>
               <h1
@@ -409,7 +400,6 @@
             >
               <i class="fa-brands fa-whatsapp text-sm"></i> Share Menu 🚀
             </button>
-
             <div
               class="flex items-center gap-1.5 bg-slate-200 dark:bg-slate-950 p-1.5 rounded-2xl border border-slate-300 dark:border-slate-800 shadow-inner"
             >
@@ -430,7 +420,6 @@
                 🏢 Corporate Catering
               </button>
             </div>
-
             <select
               id="menu-category-filter"
               onchange="loadMenuInventory()"
@@ -441,7 +430,6 @@
               <option value="beverages">☕ Beverages</option>
               <option value="food">🍛 Food & Meals</option>
             </select>
-
             <button
               type="button"
               onclick="openAddMenuModal()"
@@ -464,7 +452,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: BUILDINGS / ROOMS (ENHANCED CARDS + QR GENERATOR) -->
+      <!-- TAB 3: CAMPUS & ROOMS -->
       <div id="tab-buildings" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl shadow-lg space-y-4">
           <div
@@ -492,8 +480,9 @@
             <span
               class="text-[10px] bg-slate-200 dark:bg-slate-800 text-amber-600 dark:text-amber-300 px-3 py-2 rounded-2xl font-mono font-bold"
               id="room-count-badge"
-              >0 Rooms</span
             >
+              0 Rooms
+            </span>
           </div>
           <div
             id="qr-links-container"
@@ -555,7 +544,7 @@
                 Corporate & Bulk Invoices
               </h3>
               <p class="text-xs text-slate-400">
-                Generate, download clean PDF, or print customer receipts
+                Generate, download clean PDF, or print receipts
               </p>
             </div>
             <button
@@ -569,7 +558,6 @@
               + Create Invoice
             </button>
           </div>
-
           <div
             class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-800 max-h-[420px] overflow-y-auto"
           >
@@ -580,7 +568,7 @@
                 <tr>
                   <th class="p-3">Client / Department</th>
                   <th class="p-3">Phone</th>
-                  <th class="p-3">Items Included (With Dates)</th>
+                  <th class="p-3">Items Included</th>
                   <th class="p-3 text-center">Count</th>
                   <th class="p-3 text-right">Grand Total</th>
                   <th class="p-3 text-center">Action</th>
@@ -708,7 +696,7 @@
       </p>
     </footer>
 
-    <!-- MODAL: CREATE INVOICE (ITEM-WISE DATES) -->
+    <!-- MODAL: CREATE INVOICE -->
     <div
       id="create-invoice-modal"
       class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4"
@@ -721,7 +709,7 @@
         >
           <div class="flex items-center gap-2.5">
             <img
-              src="logo.png"
+              src="/logo.png"
               class="w-7 h-7 object-contain rounded-lg"
               onerror="this.style.display = 'none'"
             />
@@ -987,7 +975,7 @@
           >
             <div class="flex items-center justify-between">
               <span class="font-bold text-amber-600 dark:text-amber-400"
-                >⚡ Enable 30-Min Instant Room Delivery</span
+                >⚡ Enable Instant Delivery</span
               >
               <input
                 type="checkbox"
@@ -1046,31 +1034,49 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] opacity-75 font-bold mb-1"
-                >Delivery Charge (₹)</label
-              >
-              <input
-                type="number"
-                id="bldg-delivery-charge"
-                placeholder="0"
-                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-              />
+  <div>
+    <label class="block text-[10px] opacity-75 font-bold mb-1">Delivery Charge (₹)</label>
+    <input
+      type="number"
+      id="bldg-delivery-charge"
+      placeholder="0"
+      class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+    />
+  </div>
+ <div>
+                <label class="block text-[10px] opacity-75 font-bold mb-1"
+                  >Min Order Value (₹)</label
+                >
+                <input
+               type="number"
+                  id="bldg-min-order"
+                  placeholder="0"
+                  class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+                />
+              </div>
             </div>
-            <div>
-              <label class="block text-[10px] opacity-75 font-bold mb-1"
-                >Discount Type</label
-              >
-              <select
-                id="bldg-discount-type"
-                class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
-              >
-                <option value="flat">Flat (₹)</option>
-                <option value="percentage">Percent (%)</option>
-              </select>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] opacity-75 font-bold mb-1">Discount Type</label>
+                <select
+                  id="bldg-discount-type"
+                  class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+                >
+                  <option value="flat">Flat (₹)</option>
+                  <option value="percentage">Percent (%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] opacity-75 font-bold mb-1">Discount Value</label>
+                <input
+                  type="number"
+                  id="bldg-discount-value"
+                  placeholder="0"
+                  class="input-theme border p-3 rounded-2xl font-bold w-full shadow-inner"
+                />
+              </div>
             </div>
-          </div>
-        </div>
         <div class="pt-2">
           <button
             type="button"
@@ -1226,17 +1232,21 @@
             }
           });
 
-          if (document.getElementById("admin-realtime-orders-count"))
+          if (document.getElementById("admin-realtime-orders-count")) {
             document.getElementById("admin-realtime-orders-count").innerText =
               allFetchedOrders.length;
-          if (document.getElementById("dash-veg-count"))
+          }
+          if (document.getElementById("dash-veg-count")) {
             document.getElementById("dash-veg-count").innerText = vegCount;
-          if (document.getElementById("dash-nonveg-count"))
+          }
+          if (document.getElementById("dash-nonveg-count")) {
             document.getElementById("dash-nonveg-count").innerText =
               nonVegCount;
-          if (document.getElementById("dash-buildings-count"))
+          }
+          if (document.getElementById("dash-buildings-count")) {
             document.getElementById("dash-buildings-count").innerText =
               uniqueBuildings.size;
+          }
 
           renderBuildingCutoffMonitors();
           renderFilteredOrders();
@@ -1288,8 +1298,8 @@
             let guestName = o.employees?.name || "Guest";
             let phone = o.employees?.phone || "N/A";
             let mode =
-              o.payment_mode === "pay_now"
-                ? '<span class="text-emerald-600 font-bold">Online</span>'
+              o.payment_mode === "pay_now" || o.payment_status === "paid"
+                ? '<span class="text-emerald-600 font-bold">Online Paid</span>'
                 : '<span class="text-rose-600 font-bold">Pay Later</span>';
             let typeBadge =
               o.order_type === "instant"
@@ -1306,18 +1316,18 @@
               .join("");
 
             return `
-            <tr class="border-b border-slate-300 dark:border-slate-800">
-              <td class="p-3 font-mono">${timeStr}</td>
-              <td class="p-3 font-bold">${locStr}</td>
-              <td class="p-3">${guestName}</td>
-              <td class="p-3">${phone}</td>
-              <td class="p-3">${itemsHtml || "N/A"}</td>
-              <td class="p-3 font-black text-amber-600">₹${o.total_amount || 0}</td>
-              <td class="p-3">${mode}</td>
-              <td class="p-3">${typeBadge}</td>
-              <td class="p-3">${statusBadge}</td>
-              <td class="p-3">${o.status !== "delivered" ? `<button onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">Deliver</button>` : '<span class="opacity-60 text-[10px]">Done</span>'}</td>
-            </tr>`;
+              <tr class="border-b border-slate-300 dark:border-slate-800">
+                <td class="p-3 font-mono">${timeStr}</td>
+                <td class="p-3 font-bold">${locStr}</td>
+                <td class="p-3">${guestName}</td>
+                <td class="p-3">${phone}</td>
+                <td class="p-3">${itemsHtml || "N/A"}</td>
+                <td class="p-3 font-black text-amber-600">₹${o.total_amount || 0}</td>
+                <td class="p-3">${mode}</td>
+                <td class="p-3">${typeBadge}</td>
+                <td class="p-3">${statusBadge}</td>
+                <td class="p-3">${o.status !== "delivered" ? `<button onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">Deliver</button>` : '<span class="opacity-60 text-[10px]">Done</span>'}</td>
+              </tr>`;
           })
           .join("");
       };
@@ -1359,16 +1369,16 @@
         container.innerHTML = allRegisteredLocations
           .map((loc) => {
             let instantBadge = loc.allows_instant_orders
-              ? '<span class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded text-[9px]">⚡ Instant 30m</span>'
+              ? '<span class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded text-[9px]">⚡ Instant</span>'
               : '<span class="bg-slate-500/20 text-slate-400 font-bold px-2 py-0.5 rounded text-[9px]">⏰ Scheduled</span>';
             return `
-            <div class="panel-card p-3 rounded-xl space-y-2 border">
-              <div class="flex justify-between items-start">
-                <h4 class="font-bold text-xs">${loc.building_name} (${loc.floor_no || "Room"})</h4>
-                ${instantBadge}
-              </div>
-              <div class="text-[10px] opacity-75">Kitchen Hours: ${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</div>
-            </div>`;
+              <div class="panel-card p-3 rounded-xl space-y-2 border">
+                <div class="flex justify-between items-start">
+                  <h4 class="font-bold text-xs">${loc.building_name} (${loc.floor_no || "Room"})</h4>
+                  ${instantBadge}
+                </div>
+                <div class="text-[10px] opacity-75">Kitchen Hours: ${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</div>
+              </div>`;
           })
           .join("");
       }
@@ -1405,19 +1415,19 @@
                 ? `<button onclick="toggleTodayAssignment('${m.id}', false)" class="bg-rose-500/20 text-rose-500 font-bold px-3 py-1 rounded text-xs cursor-pointer">Unassign</button>`
                 : `<button onclick="toggleTodayAssignment('${m.id}', true)" class="bg-amber-500 text-slate-950 font-black px-3.5 py-1 rounded text-xs shadow-md cursor-pointer">Assign Today ★</button>`;
               return `
-              <div class="panel-card p-4 rounded-3xl border space-y-3 flex flex-col justify-between">
-                <div class="flex items-center gap-3">
-                  <img src="${m.image_url || "logo.png"}" class="w-14 h-14 object-cover rounded-2xl border shadow-inner" onerror="this.src='logo.png'" />
-                  <div class="flex-1">
-                    <h4 class="font-black text-sm">${m.name}</h4>
-                    <p class="text-xs font-mono font-bold text-amber-500 mt-0.5">₹${m.price}</p>
+                <div class="panel-card p-4 rounded-3xl border space-y-3 flex flex-col justify-between">
+                  <div class="flex items-center gap-3">
+                    <img src="${m.image_url || "/logo.png"}" class="w-14 h-14 object-cover rounded-2xl border shadow-inner" onerror="this.src='/logo.png'" />
+                    <div class="flex-1">
+                      <h4 class="font-black text-sm">${m.name}</h4>
+                      <p class="text-xs font-mono font-bold text-amber-500 mt-0.5">₹${m.price}</p>
+                    </div>
                   </div>
-                </div>
-                <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
-                  <span>${m.is_todays_special ? "Active Today" : "Catalog"}</span>
-                  <div class="flex items-center gap-2">${statusBtn}<button onclick="deleteMenu('${m.id}')" class="text-rose-500 font-bold text-xs cursor-pointer">Del</button></div>
-                </div>
-              </div>`;
+                  <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
+                    <span>${m.is_todays_special ? "Active Today" : "Catalog"}</span>
+                    <div class="flex items-center gap-2">${statusBtn}<button onclick="deleteMenu('${m.id}')" class="text-rose-500 font-bold text-xs cursor-pointer">Del</button></div>
+                  </div>
+                </div>`;
             })
             .join("");
         } catch (e) {}
@@ -1474,7 +1484,7 @@
       window.closeMenuModal = () =>
         document.getElementById("menu-modal").classList.add("hidden");
 
-      // ================= 3. CAMPUS & ROOMS SETUP + QR STANDARDS =================
+      // ================= 3. CAMPUS & ROOMS SETUP =================
       async function loadBuildingsForAdmin() {
         if (!supabaseClient) return;
         try {
@@ -1533,54 +1543,53 @@
               : `<span class="bg-slate-700 text-slate-400 font-bold px-2 py-0.5 rounded text-[10px]">⏰ Scheduled Only</span>`;
 
             return `
-            <div class="panel-card p-4 rounded-2xl border border-slate-800 space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/60 pb-2.5">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <h4 class="font-black text-sm text-white flex items-center gap-1.5">
-                      <i class="fa-solid fa-location-dot text-amber-500"></i> ${roomTitle}
-                    </h4>
-                    ${instantBadge}
+              <div class="panel-card p-4 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/60 pb-2.5">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h4 class="font-black text-sm text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-amber-500"></i> ${roomTitle}
+                      </h4>
+                      ${instantBadge}
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-mono mt-0.5">Hash: ${loc.qr_code_hash || loc.id}</p>
                   </div>
-                  <p class="text-[11px] text-slate-400 font-mono mt-0.5">Hash: ${loc.qr_code_hash || loc.id}</p>
+
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <a href="${targetUrl}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1 transition cursor-pointer">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Open
+                    </a>
+                    <button onclick="downloadCampusQr('${loc.id}', '${loc.building_name.replace(/'/g, "\\'")}', '${(loc.floor_no || "").replace(/'/g, "\\'")}', '${targetUrl}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow transition cursor-pointer">
+                      <i class="fa-solid fa-qrcode"></i> Download QR
+                    </button>
+                    <button onclick="populateEditBuilding('${loc.id}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
+                      Edit
+                    </button>
+                    <button onclick="deleteBuilding('${loc.id}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
+                      Del
+                    </button>
+                  </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <a href="${targetUrl}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1 transition cursor-pointer">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Open
-                  </a>
-                  <button onclick="downloadCampusQr('${loc.id}', '${loc.building_name.replace(/'/g, "\\'")}', '${(loc.floor_no || "").replace(/'/g, "\\'")}', '${targetUrl}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow transition cursor-pointer">
-                    <i class="fa-solid fa-qrcode"></i> Download QR
-                  </button>
-                  <button onclick="populateEditBuilding('${loc.id}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
-                    Edit
-                  </button>
-                  <button onclick="deleteBuilding('${loc.id}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
-                    Del
-                  </button>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
+                  <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block">Cutoff Time</span>
+                    <span class="font-mono font-bold text-rose-400">${cutoff}</span>
+                  </div>
+                  <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block">Delivery Window</span>
+                    <span class="font-semibold text-slate-200">${slot}</span>
+                  </div>
+                  <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block">Delivery Charge</span>
+                    <span class="font-bold ${charge === 0 ? "text-emerald-400" : "text-amber-400"}">${charge === 0 ? "FREE (₹0)" : "₹" + charge}</span>
+                  </div>
+                  <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block">Kitchen Hours</span>
+                    <span class="font-mono text-slate-300">${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</span>
+                  </div>
                 </div>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
-                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
-                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Cutoff Time</span>
-                  <span class="font-mono font-bold text-rose-400">${cutoff}</span>
-                </div>
-                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
-                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Delivery Window</span>
-                  <span class="font-semibold text-slate-200">${slot}</span>
-                </div>
-                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
-                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Delivery Charge</span>
-                  <span class="font-bold ${charge === 0 ? "text-emerald-400" : "text-amber-400"}">${charge === 0 ? "FREE (₹0)" : "₹" + charge}</span>
-                </div>
-                <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
-                  <span class="text-[9px] uppercase font-bold text-slate-400 block">Kitchen Hours</span>
-                  <span class="font-mono text-slate-300">${loc.kitchen_open_time || "09:00"} - ${loc.kitchen_close_time || "22:00"}</span>
-                </div>
-              </div>
-            </div>
-          `;
+              </div>`;
           })
           .join("");
       };
@@ -1606,10 +1615,7 @@
 
         setTimeout(() => {
           const qrImg = tempDiv.querySelector("img");
-          if (!qrImg || !qrImg.src) {
-            alert("Failed to render QR image. Please try again.");
-            return;
-          }
+          if (!qrImg || !qrImg.src) return alert("Failed to render QR image.");
 
           const canvas = document.createElement("canvas");
           canvas.width = 800;
@@ -1694,6 +1700,12 @@
           loc.delivery_time || "16:00 - 17:30";
         document.getElementById("bldg-delivery-charge").value =
           loc.delivery_charge || 0;
+      document.getElementById("bldg-min-order").value =
+          loc.min_order_value || 0;
+        document.getElementById("bldg-discount-type").value =
+          loc.discount_type || "flat";
+        document.getElementById("bldg-discount-value").value =
+          loc.discount_value || 0;
         document.getElementById("building-modal").classList.remove("hidden");
       };
 
@@ -1713,17 +1725,25 @@
           document.getElementById("bldg-cutoff").value || "16:00";
         const delivery_time =
           document.getElementById("bldg-del-time").value || "16:00 - 17:30";
-        const delivery_charge = Number(
+       const min_order_value = Number(
+  document.getElementById("bldg-min-order").value || 0,);
+          const delivery_charge = Number(
           document.getElementById("bldg-delivery-charge").value || 0,
         );
 
-        if (!building_name || !floor_no)
+      if (!building_name || !floor_no)
           return alert("Enter Building Name and Room Number!");
 
         const qr_code_hash =
           building_name.toLowerCase().replace(/[^a-z0-9]/g, "-") +
           "-" +
           floor_no.toLowerCase().replace(/[^a-z0-9]/g, "-");
+        const discount_type =
+          document.getElementById("bldg-discount-type").value || "flat";
+        const discount_value = Number(
+          document.getElementById("bldg-discount-value").value || 0,
+        );
+
         const payload = {
           building_name,
           block_no,
@@ -1735,8 +1755,10 @@
           booking_cutoff_time,
           delivery_time,
           delivery_charge,
+          min_order_value,
+          discount_type,
+          discount_value,
         };
-
         if (supabaseClient) {
           if (editId) {
             await supabaseClient
@@ -1764,7 +1786,10 @@
         document.getElementById("bldg-name").value = "";
         document.getElementById("bldg-block").value = "";
         document.getElementById("bldg-floor").value = "";
+       document.getElementById("bldg-min-order").value = "";
         document.getElementById("building-modal").classList.remove("hidden");
+        document.getElementById("bldg-discount-type").value = "flat";
+        document.getElementById("bldg-discount-value").value = "";
       };
       window.closeBuildingModal = () =>
         document.getElementById("building-modal").classList.add("hidden");
@@ -1803,19 +1828,19 @@
                   : `<span class="opacity-40 text-[10px]">No Dues</span>`;
 
               return `
-              <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
-                <td class="p-3 font-bold">${name}</td>
-                <td class="p-3 font-mono">${phone}</td>
-                <td class="p-3">${room}</td>
-                <td class="p-3 font-mono">
-                  <input type="number" id="limit-input-${emp.id}" value="${limit}" class="w-20 input-theme p-1 rounded font-bold text-xs" />
-                  <button onclick="updateCustomerLimit('${emp.id}')" class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-[10px] cursor-pointer">Save</button>
-                </td>
-                <td class="p-3 font-mono ${dueColor}">₹${dues}</td>
-                <td class="p-3 font-mono text-emerald-600 font-bold">₹${spendAvailable}</td>
-                <td class="p-3 font-mono">${emp.total_orders || 0} orders</td>
-                <td class="p-3">${reminderBtn}</td>
-              </tr>`;
+                <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
+                  <td class="p-3 font-bold">${name}</td>
+                  <td class="p-3 font-mono">${phone}</td>
+                  <td class="p-3">${room}</td>
+                  <td class="p-3 font-mono">
+                    <input type="number" id="limit-input-${emp.id}" value="${limit}" class="w-20 input-theme p-1 rounded font-bold text-xs" />
+                    <button onclick="updateCustomerLimit('${emp.id}')" class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-[10px] cursor-pointer">Save</button>
+                  </td>
+                  <td class="p-3 font-mono ${dueColor}">₹${dues}</td>
+                  <td class="p-3 font-mono text-emerald-600 font-bold">₹${spendAvailable}</td>
+                  <td class="p-3 font-mono">${emp.total_orders || 0} orders</td>
+                  <td class="p-3">${reminderBtn}</td>
+                </tr>`;
             })
             .join("");
         } catch (e) {}
@@ -1876,8 +1901,7 @@
               <td class="p-2 text-center">
                 <button type="button" onclick="removeInvoiceRow(${index})" class="text-rose-400 font-bold px-2 py-1 cursor-pointer">&times;</button>
               </td>
-            </tr>
-          `;
+            </tr>`;
         });
         updateBillingGrandTotal();
       }
@@ -1931,21 +1955,15 @@
           .getElementById("invoice-client-phone")
           .value.trim();
 
-        if (!client) {
-          alert("Please enter a client or department name.");
-          return;
-        }
+        if (!client) return alert("Please enter a client or department name.");
 
         const validItems = currentInvoiceItems.filter(
           (i) =>
             (i.name || "").trim() !== "" &&
             (Number(i.rate) > 0 || Number(i.total) > 0),
         );
-
-        if (validItems.length === 0) {
-          alert("Please enter at least one item with a valid rate.");
-          return;
-        }
+        if (validItems.length === 0)
+          return alert("Please enter at least one item with a valid rate.");
 
         const grand = validItems.reduce(
           (acc, curr) => acc + (Number(curr.total) || 0),
@@ -1972,6 +1990,7 @@
           try {
             await supabaseClient.from("invoices").insert([
               {
+                id: invoiceId,
                 client_name: client,
                 client_phone: phone || "N/A",
                 items_data: validItems,
@@ -2015,27 +2034,25 @@
             const safeData = encodeURIComponent(JSON.stringify(items));
 
             return `
-            <tr class="border-b border-slate-300 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-900/40">
-              <td class="p-3 font-bold text-slate-900 dark:text-white">${inv.client_name}</td>
-              <td class="p-3 font-mono">${inv.client_phone || "N/A"}</td>
-              <td class="p-3 max-w-[220px] truncate" title="${itemsSummary}">${itemsSummary}</td>
-              <td class="p-3 text-center font-bold">${items.length}</td>
-              <td class="p-3 text-right font-black text-amber-500">₹${inv.total_amount}</td>
-              <td class="p-3 text-center space-x-1 whitespace-nowrap">
-                <button onclick="downloadInvoicePdf('${inv.client_name.replace(/'/g, "\\'")}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeData}')), ${inv.total_amount}, '${invId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer shadow-sm">
-                  <i class="fa-solid fa-file-arrow-down"></i> PDF
-                </button>
-                <button onclick="printOfficialInvoice('${inv.client_name.replace(/'/g, "\\'")}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeData}')), ${inv.total_amount}, '${invId}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
-                  <i class="fa-solid fa-print"></i>
-                </button>
-              </td>
-            </tr>
-          `;
+              <tr class="border-b border-slate-300 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                <td class="p-3 font-bold text-slate-900 dark:text-white">${inv.client_name}</td>
+                <td class="p-3 font-mono">${inv.client_phone || "N/A"}</td>
+                <td class="p-3 max-w-[220px] truncate" title="${itemsSummary}">${itemsSummary}</td>
+                <td class="p-3 text-center font-bold">${items.length}</td>
+                <td class="p-3 text-right font-black text-amber-500">₹${inv.total_amount}</td>
+                <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                  <button onclick="downloadInvoicePdf('${inv.client_name.replace(/'/g, "\\'")}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeData}')), ${inv.total_amount}, '${invId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer shadow-sm">
+                    <i class="fa-solid fa-file-arrow-down"></i> PDF
+                  </button>
+                  <button onclick="printOfficialInvoice('${inv.client_name.replace(/'/g, "\\'")}', '${inv.client_phone}', JSON.parse(decodeURIComponent('${safeData}')), ${inv.total_amount}, '${invId}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                    <i class="fa-solid fa-print"></i>
+                  </button>
+                </td>
+              </tr>`;
           })
           .join("");
       };
 
-      // Helper: Load logo as Base64 for jsPDF and popups
       async function getLogoBase64() {
         try {
           const response = await fetch("/logo.png");
@@ -2051,7 +2068,6 @@
         }
       }
 
-      // 1. Clean PDF with Logo
       window.downloadInvoicePdf = async function (
         client,
         phone,
@@ -2068,11 +2084,9 @@
         const doc = new jsPDF({ unit: "pt", format: [440, 640] });
         const logoData = await getLogoBase64();
 
-        // Header Banner
         doc.setFillColor(15, 23, 42);
         doc.rect(0, 0, 440, 80, "F");
 
-        // Logo (if available) or fallback icon text
         if (logoData) {
           try {
             doc.addImage(logoData, "PNG", 30, 20, 40, 40);
@@ -2104,7 +2118,6 @@
           d.text("FOOD & BEVERAGE  •  WORKPLACE SOLUTIONS", 30, 56);
         }
 
-        // Right Header Tax Badge
         doc.setFont("helvetica", "bold");
         doc.setFontSize(11);
         doc.setTextColor(255, 255, 255);
@@ -2115,7 +2128,6 @@
         doc.setTextColor(245, 158, 11);
         doc.text(`#${invoiceId}`, 410, 56, { align: "right" });
 
-        // Client Details Card
         doc.setFillColor(248, 250, 252);
         doc.roundedRect(30, 100, 380, 55, 8, 8, "F");
 
@@ -2132,7 +2144,6 @@
         doc.text(new Date().toLocaleDateString("en-IN"), 240, 136);
         doc.text(String(phone || "N/A"), 320, 136);
 
-        // Items Header
         let y = 185;
         doc.setFillColor(241, 245, 249);
         doc.rect(30, y - 14, 380, 22, "F");
@@ -2146,7 +2157,6 @@
         doc.text("RATE", 330, y, { align: "right" });
         doc.text("TOTAL", 395, y, { align: "right" });
 
-        // Rows
         doc.setFont("helvetica", "normal");
         doc.setFontSize(9);
         y += 18;
@@ -2176,7 +2186,6 @@
           y += 20;
         });
 
-        // Total Box
         y += 10;
         doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(1);
@@ -2200,7 +2209,6 @@
         );
       };
 
-      // 2. Clean Print Popup
       window.printOfficialInvoice = function (
         client,
         phone,
@@ -2213,115 +2221,99 @@
         const rows = (items || [])
           .map(
             (item, idx) => `
-    <tr style="border-bottom: 1px solid #f1f5f9; background: ${idx % 2 === 1 ? "#fafafa" : "#ffffff"};">
-      <td style="padding: 10px 12px; font-weight: 600; color: #1e293b;">${item.name}</td>
-      <td style="padding: 10px 12px; text-align: center; color: #64748b;">${item.date || getTodayDateStr()}</td>
-      <td style="padding: 10px 12px; text-align: center; font-weight: 600; color: #1e293b;">${item.qty}</td>
-      <td style="padding: 10px 12px; text-align: right; color: #475569;">₹${item.rate}</td>
-      <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #0f172a;">₹${item.total}</td>
-    </tr>
-  `,
+          <tr style="border-bottom: 1px solid #f1f5f9; background: ${idx % 2 === 1 ? "#fafafa" : "#ffffff"};">
+            <td style="padding: 10px 12px; font-weight: 600; color: #1e293b;">${item.name}</td>
+            <td style="padding: 10px 12px; text-align: center; color: #64748b;">${item.date || getTodayDateStr()}</td>
+            <td style="padding: 10px 12px; text-align: center; font-weight: 600; color: #1e293b;">${item.qty}</td>
+            <td style="padding: 10px 12px; text-align: right; color: #475569;">₹${item.rate}</td>
+            <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #0f172a;">₹${item.total}</td>
+          </tr>`,
           )
           .join("");
 
         const html = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Invoice #${invoiceId}</title>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <style>
-          @page { size: A4; margin: 15mm; }
-          body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            color: #0f172a; 
-            margin: 0; 
-            padding: 24px; 
-            background: #ffffff; 
-          }
-          .invoice-card { 
-            max-width: 680px; 
-            margin: 0 auto; 
-            border: 1px solid #e2e8f0; 
-            border-radius: 20px; 
-            padding: 32px; 
-          }
-        </style>
-      </head>
-      <body onload="window.print(); window.close();">
-        <div class="invoice-card">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid #e2e8f0;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <img src="${fullLogoUrl}" alt="Tastea Logo" style="width: 44px; height: 44px; object-fit: contain;" onerror="this.style.display='none'" />
-              <div>
-                <h1 style="font-size: 20px; font-weight: 900; margin: 0; color: #0f172a;">TASTEA</h1>
-                <p style="font-size: 11px; color: #64748b; margin: 4px 0 0 0; font-weight: 600;">Food & Beverage • Workplace Solutions</p>
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <title>Invoice #${invoiceId}</title>
+              <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+              <style>
+                @page { size: A4; margin: 15mm; }
+                body { font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; margin: 0; padding: 24px; background: #ffffff; }
+                .invoice-card { max-width: 680px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 20px; padding: 32px; }
+              </style>
+            </head>
+            <body onload="window.print(); window.close();">
+              <div class="invoice-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid #e2e8f0;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <img src="${fullLogoUrl}" alt="Tastea Logo" style="width: 44px; height: 44px; object-fit: contain;" onerror="this.style.display='none'" />
+                    <div>
+                      <h1 style="font-size: 20px; font-weight: 900; margin: 0; color: #0f172a;">TASTEA</h1>
+                      <p style="font-size: 11px; color: #64748b; margin: 4px 0 0 0; font-weight: 600;">Food & Beverage • Workplace Solutions</p>
+                    </div>
+                  </div>
+                  <div style="text-align: right;">
+                    <span style="font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 8px;">TAX INVOICE</span>
+                    <p style="font-size: 13px; font-weight: 800; color: #0f172a; margin: 6px 0 0 0;">#${invoiceId}</p>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; background: #f8fafc; padding: 16px 20px; border-radius: 14px;">
+                  <div>
+                    <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Billed To</div>
+                    <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 4px;">${client}</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Phone Number</div>
+                    <div style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">${phone || "N/A"}</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Date</div>
+                    <div style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">${new Date().toLocaleDateString("en-IN")}</div>
+                  </div>
+                </div>
+
+                <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; margin-bottom: 24px;">
+                  <thead>
+                    <tr style="background: #0f172a; color: #ffffff;">
+                      <th style="padding: 10px 12px; text-align: left; border-radius: 10px 0 0 10px; font-size: 10px; text-transform: uppercase;">Item</th>
+                      <th style="padding: 10px 12px; text-align: center; font-size: 10px; text-transform: uppercase;">Date</th>
+                      <th style="padding: 10px 12px; text-align: center; font-size: 10px; text-transform: uppercase;">Qty</th>
+                      <th style="padding: 10px 12px; text-align: right; font-size: 10px; text-transform: uppercase;">Rate</th>
+                      <th style="padding: 10px 12px; text-align: right; border-radius: 0 10px 10px 0; font-size: 10px; text-transform: uppercase;">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+
+                <div style="display: flex; justify-content: flex-end;">
+                  <div style="min-width: 200px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">Total Due:</span>
+                      <span style="font-size: 20px; font-weight: 900; color: #047857;">₹${grand}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div style="text-align: right;">
-              <span style="font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 8px;">TAX INVOICE</span>
-              <p style="font-size: 13px; font-weight: 800; color: #0f172a; margin: 6px 0 0 0;">#${invoiceId}</p>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; background: #f8fafc; padding: 16px 20px; border-radius: 14px;">
-            <div>
-              <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Billed To</div>
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 4px;">${client}</div>
-            </div>
-            <div>
-              <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Phone Number</div>
-              <div style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">${phone || "N/A"}</div>
-            </div>
-            <div>
-              <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Date</div>
-              <div style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">${new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-          </div>
-
-          <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; margin-bottom: 24px;">
-            <thead>
-              <tr style="background: #0f172a; color: #ffffff;">
-                <th style="padding: 10px 12px; text-align: left; border-radius: 10px 0 0 10px; font-size: 10px; text-transform: uppercase;">Item</th>
-                <th style="padding: 10px 12px; text-align: center; font-size: 10px; text-transform: uppercase;">Date</th>
-                <th style="padding: 10px 12px; text-align: center; font-size: 10px; text-transform: uppercase;">Qty</th>
-                <th style="padding: 10px 12px; text-align: right; font-size: 10px; text-transform: uppercase;">Rate</th>
-                <th style="padding: 10px 12px; text-align: right; border-radius: 0 10px 10px 0; font-size: 10px; text-transform: uppercase;">Total</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-
-          <div style="display: flex; justify-content: flex-end;">
-            <div style="min-width: 200px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 20px;">
-              <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">Total Due:</span>
-                <span style="font-size: 20px; font-weight: 900; color: #047857;">₹${grand}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </body>
-    </html>
-  `;
+            </body>
+          </html>`;
 
         const pWin = window.open("", "_blank");
         pWin.document.write(html);
         pWin.document.close();
       };
+
       // ================= 6. REPORTS ENGINE =================
       window.switchReportTab = function (reportType) {
         currentReportType = reportType;
         ["kitchen", "dispatch", "finance", "credits"].forEach((t) => {
           let btn = document.getElementById("btn-report-" + t);
           if (btn) {
-            if (t === reportType) {
-              btn.className =
-                "px-3.5 py-2 bg-amber-500 text-slate-950 font-black rounded-xl text-xs uppercase shadow-sm transition cursor-pointer";
-            } else {
-              btn.className =
-                "px-3.5 py-2 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 font-bold rounded-xl text-xs uppercase transition border border-slate-400 dark:border-slate-700 cursor-pointer";
-            }
+            btn.className =
+              t === reportType
+                ? "px-3.5 py-2 bg-amber-500 text-slate-950 font-black rounded-xl text-xs uppercase shadow-sm transition cursor-pointer"
+                : "px-3.5 py-2 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 font-bold rounded-xl text-xs uppercase transition border border-slate-400 dark:border-slate-700 cursor-pointer";
           }
         });
         refreshCurrentReport();
@@ -2340,18 +2332,15 @@
         const toDate = document.getElementById("report-date-to")?.value;
 
         let filteredOrders = allFetchedOrders;
-        if (fromDate) {
+        if (fromDate)
           filteredOrders = filteredOrders.filter(
             (o) => (o.created_at || "").slice(0, 10) >= fromDate,
           );
-        }
-        if (toDate) {
+        if (toDate)
           filteredOrders = filteredOrders.filter(
             (o) => (o.created_at || "").slice(0, 10) <= toDate,
           );
-        }
 
-        // 1. Kitchen Prep
         if (currentReportType === "kitchen") {
           let itemSummary = {};
           filteredOrders.forEach((ord) => {
@@ -2373,8 +2362,7 @@
                   <td class="p-3 font-bold text-slate-900 dark:text-white">${k}</td>
                   <td class="p-3 uppercase text-[10px] text-slate-500">Live Kitchen Prep</td>
                   <td class="p-3 text-center font-black text-amber-500 text-sm">${itemSummary[k]}</td>
-                </tr>
-              `,
+                </tr>`,
                   )
                   .join("");
 
@@ -2393,12 +2381,10 @@
                   <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
                 </table>
               </div>
-            </div>
-          `;
+            </div>`;
           return;
         }
 
-        // 2. Dispatch Log
         if (currentReportType === "dispatch") {
           let rows =
             filteredOrders.length === 0
@@ -2429,8 +2415,7 @@
                     <td class="p-3 max-w-[200px] truncate" title="${itemsList}">${itemsList}</td>
                     <td class="p-3 font-black text-amber-500">₹${o.total_amount || 0}</td>
                     <td class="p-3 text-center">${statusBadge}</td>
-                  </tr>
-                `;
+                  </tr>`;
                   })
                   .join("");
 
@@ -2453,17 +2438,14 @@
                   <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
                 </table>
               </div>
-            </div>
-          `;
+            </div>`;
           return;
         }
 
-        // 3. Financial BI
         if (currentReportType === "finance") {
-          let totalSales = 0;
-          let onlineCollected = 0;
-          let payLaterPending = 0;
-
+          let totalSales = 0,
+            onlineCollected = 0,
+            payLaterPending = 0;
           filteredOrders.forEach((o) => {
             const amt = Number(o.total_amount || 0);
             totalSales += amt;
@@ -2478,7 +2460,6 @@
             filteredOrders.length > 0
               ? Math.round(totalSales / filteredOrders.length)
               : 0;
-
           let rows = filteredOrders
             .map(
               (o) => `
@@ -2487,18 +2468,9 @@
               <td class="p-3 font-bold">${o.employees?.name || "Customer"}</td>
               <td class="p-3">${o.locations?.building_name || "Desk"}</td>
               <td class="p-3 font-black text-amber-500">₹${o.total_amount || 0}</td>
-              <td class="p-3">
-                ${
-                  o.payment_mode === "pay_now"
-                    ? '<span class="text-emerald-500 font-bold">UPI / Paid Online</span>'
-                    : '<span class="text-amber-400 font-bold">Pay Later Ledger</span>'
-                }
-              </td>
-              <td class="p-3 uppercase text-[10px] font-bold ${o.payment_status === "paid" ? "text-emerald-500" : "text-rose-500"}">
-                ${o.payment_status || "credit_due"}
-              </td>
-            </tr>
-          `,
+              <td class="p-3">${o.payment_mode === "pay_now" || o.payment_status === "paid" ? '<span class="text-emerald-500 font-bold">UPI / Paid Online</span>' : '<span class="text-amber-400 font-bold">Pay Later Ledger</span>'}</td>
+              <td class="p-3 uppercase text-[10px] font-bold ${o.payment_status === "paid" ? "text-emerald-500" : "text-rose-500"}">${o.payment_status || "unpaid"}</td>
+            </tr>`,
             )
             .join("");
 
@@ -2538,12 +2510,10 @@
                   <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
                 </table>
               </div>
-            </div>
-          `;
+            </div>`;
           return;
         }
 
-        // 4. Credit Risk with One-Click Filters
         if (currentReportType === "credits") {
           let customerList = [];
           if (supabaseClient) {
@@ -2559,9 +2529,8 @@
             (a, b) => Number(b.due_amount || 0) - Number(a.due_amount || 0),
           );
 
-          let highRiskCount = 0;
-          let totalDuesVolume = 0;
-
+          let highRiskCount = 0,
+            totalDuesVolume = 0;
           customerList.forEach((emp) => {
             let limit = Number(emp.credit_limit || 500);
             let due = Number(emp.due_amount || 0);
@@ -2611,16 +2580,9 @@
                     <td class="p-3 font-black ${isOverLimit ? "text-rose-500 text-sm" : "text-amber-500"}">₹${due}</td>
                     <td class="p-3">${riskBadge}</td>
                     <td class="p-3 text-center">
-                      ${
-                        due > 0
-                          ? `<button onclick="sendDueReminderWhatsApp('${emp.phone}', '${emp.name}', ${due})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">
-                            <i class="fa-brands fa-whatsapp"></i> Remind
-                          </button>`
-                          : '<span class="text-slate-500 text-[10px]">Settled</span>'
-                      }
+                      ${due > 0 ? `<button onclick="sendDueReminderWhatsApp('${emp.phone}', '${emp.name}', ${due})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Remind</button>` : '<span class="text-slate-500 text-[10px]">Settled</span>'}
                     </td>
-                  </tr>
-                `;
+                  </tr>`;
                   })
                   .join("");
 
@@ -2664,16 +2626,13 @@
                   <tbody class="divide-y divide-slate-300 dark:divide-slate-800">${rows}</tbody>
                 </table>
               </div>
-            </div>
-          `;
+            </div>`;
         }
       };
 
       window.downloadReportPdf = function () {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          alert("⚠️ PDF engine loading. Please try again.");
-          return;
-        }
+        if (!window.jspdf || !window.jspdf.jsPDF)
+          return alert("⚠️ PDF engine loading. Please try again.");
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
         doc.setFont("helvetica", "bold");
@@ -2759,18 +2718,14 @@
               </div>
               ${document.getElementById("admin-report-content").innerHTML}
             </body>
-          </html>
-        `);
+          </html>`);
         reportWindow.document.close();
       };
 
-      // ================= 7. WHATSAPP BROADCASTS =================
       window.shareTodaysMenuViaWhatsApp = function () {
         const activeSpecials = allMenuItems.filter((m) => m.is_todays_special);
-        if (activeSpecials.length === 0) {
-          alert("⚠️ No active items assigned for today!");
-          return;
-        }
+        if (activeSpecials.length === 0)
+          return alert("⚠️ No active items assigned for today!");
         let message = `[TASTEA FRESH TODAY'S MENU]\nTastea Food & Beverage • Corporate Workplace Solutions\n\nToday's Specials:\n`;
         activeSpecials.forEach((m, idx) => {
           message += `${idx + 1}. ${m.name} - ₹${m.price}\n`;
@@ -2810,7 +2765,6 @@
         );
       };
 
-      // INITIALIZATION
       async function initAdmin() {
         await loadBuildingsForAdmin();
         await loadMenuInventory();
