@@ -1485,10 +1485,15 @@
         document.getElementById("menu-modal").classList.add("hidden");
 
       // ================= 3. CAMPUS & ROOMS SETUP =================
-      async function loadBuildingsForAdmin() {
+    async function loadBuildingsForAdmin() {
         if (!supabaseClient) return;
         try {
-          const { data } = await supabaseClient.from("locations").select("*");
+          const { data, error } = await supabaseClient.from("locations").select("*");
+          if (error) {
+            console.error("Fetch locations error:", error);
+            alert("❌ Error fetching rooms: " + error.message);
+            return;
+          }
           allRegisteredLocations = data || [];
           renderRoomStandeesList();
           let filterSelect = document.getElementById("building-filter-select");
@@ -1499,7 +1504,9 @@
             });
             filterSelect.innerHTML = sHtml;
           }
-        } catch (e) {}
+        } catch (e) {
+          console.error("Locations runner:", e);
+        }
       }
 
       window.renderRoomStandeesList = function () {
@@ -1759,19 +1766,29 @@
           discount_type,
           discount_value,
         };
-        if (supabaseClient) {
+       if (supabaseClient) {
+          let error = null;
           if (editId) {
-            await supabaseClient
+            const res = await supabaseClient
               .from("locations")
               .update(payload)
               .eq("id", editId);
+            error = res.error;
           } else {
-            await supabaseClient.from("locations").insert([payload]);
+            const res = await supabaseClient
+              .from("locations")
+              .insert([payload]);
+            error = res.error;
+          }
+
+          if (error) {
+            console.error("Supabase Save Error:", error);
+            alert("❌ Failed to save: " + error.message);
+            return;
           }
         }
-        loadBuildingsForAdmin();
+        await loadBuildingsForAdmin();
         alert("✅ Campus/Room saved!");
-      };
 
       window.deleteBuilding = async function (id) {
         if (!confirm("Delete room?")) return;
