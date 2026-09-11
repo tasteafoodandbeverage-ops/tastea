@@ -463,1251 +463,1234 @@
     </div>
 
     <script>
-      const SUPABASE_URL = "https://nqracjckmojkttgoemsl.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_66dRKnwJ75Z-U3wKOHgM2g_MfrpRcEE";
-      const supabaseClient = window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-        : null;
+       const SUPABASE_URL = "https://nqracjckmojkttgoemsl.supabase.co";
+       const SUPABASE_KEY = "sb_publishable_66dRKnwJ75Z-U3wKOHgM2g_MfrpRcEE";
+       const supabaseClient = window.supabase
+         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+         : null;
 
-      const RAZORPAY_KEY = "rzp_test_51NABCxyzTestKey";
+       const RAZORPAY_KEY = "rzp_test_51NABCxyzTestKey";
 
-      let currentLocation = null;
-      let menuItems = [];
-      let cart = {};
-      let totalVegOrderedToday = 0;
-      let totalNonVegOrderedToday = 0;
-      let currentUserDue = 0;
-      let isSubmittingOrder = false;
-      const VEG_MAX_QUOTA = 50;
-      const NONVEG_MAX_QUOTA = 50;
-      let html5CheckoutQr = null;
+       let currentLocation = null;
+       let menuItems = [];
+       let cart = {};
+       let totalVegOrderedToday = 0;
+       let totalNonVegOrderedToday = 0;
+       let currentUserDue = 0;
+       let isSubmittingOrder = false;
+       const VEG_MAX_QUOTA = 50;
+       const NONVEG_MAX_QUOTA = 50;
+       let html5CheckoutQr = null;
 
-      document.addEventListener(
-        "click",
-        function () {
-          const audio = document.getElementById("customer-audio");
-          if (audio) {
-            audio
-              .play()
-              .then(() => {
-                audio.pause();
-                audio.currentTime = 0;
-              })
-              .catch(() => {});
-          }
-        },
-        { once: true },
-      );
+       document.addEventListener(
+         "click",
+         function () {
+           const audio = document.getElementById("customer-audio");
+           if (audio) {
+             audio
+               .play()
+               .then(() => {
+                 audio.pause();
+                 audio.currentTime = 0;
+               })
+               .catch(() => {});
+           }
+         },
+         { once: true },
+       );
 
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (!window.matchMedia("(display-mode: standalone)").matches) {
-          const btn = document.getElementById("install-app-btn");
-          if (btn) {
-            btn.classList.remove("hidden");
-            btn.classList.add("inline-flex");
-          }
-        }
-      });
+       window.addEventListener("beforeinstallprompt", (e) => {
+         e.preventDefault();
+         deferredPrompt = e;
+         if (!window.matchMedia("(display-mode: standalone)").matches) {
+           const btn = document.getElementById("install-app-btn");
+           if (btn) {
+             btn.classList.remove("hidden");
+             btn.classList.add("inline-flex");
+           }
+         }
+       });
 
-      window.addEventListener("appinstalled", () => {
-        const btn = document.getElementById("install-app-btn");
-        if (btn) btn.classList.add("hidden");
-        deferredPrompt = null;
-      });
+       window.addEventListener("appinstalled", () => {
+         const btn = document.getElementById("install-app-btn");
+         if (btn) btn.classList.add("hidden");
+         deferredPrompt = null;
+       });
 
-      async function installPwaApp() {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          let { outcome } = await deferredPrompt.userChoice;
-          if (outcome === "accepted") {
-            const btn = document.getElementById("install-app-btn");
-            if (btn) btn.classList.add("hidden");
-          }
-          deferredPrompt = null;
-        } else {
-          alert(
-            'To install, open your browser menu (three dots) and select "Add to Home Screen".',
-          );
-        }
-      }
+       async function installPwaApp() {
+         if (deferredPrompt) {
+           deferredPrompt.prompt();
+           let { outcome } = await deferredPrompt.userChoice;
+           if (outcome === "accepted") {
+             const btn = document.getElementById("install-app-btn");
+             if (btn) btn.classList.add("hidden");
+           }
+           deferredPrompt = null;
+         } else {
+           alert(
+             'To install, open your browser menu (three dots) and select "Add to Home Screen".',
+           );
+         }
+       }
 
       function initiateRazorpayPayment(
-        amountInRupees,
-        customerDetails,
-        onPaymentSuccess,
-      ) {
-        if (typeof Razorpay === "undefined") {
-          alert("Payment gateway is initializing. Please try again in 2 seconds.");
-          return;
-        }
-
-        const options = {
-          key: "rzp_test_TaiRc1LKmiJB6P",
-          amount: Math.round(amountInRupees * 100),
-          currency: "INR",
-          name: "Tastea Food & Beverage",
-          description: "Office Snacks & Brews Delivery",
-          image: "/logo.png",
-          prefill: {
-            name: customerDetails.name || "",
-            contact: customerDetails.phone || "",
-          },
-          theme: {
-            color: "#f59e0b",
-          },
-          handler: async function (response) {
-            if (onPaymentSuccess) {
-              await onPaymentSuccess(response.razorpay_payment_id);
-            }
-          },
-          modal: {
-            ondismiss: function () {
-              isSubmittingOrder = false;
-            },
-          },
-        };
-
-        const rzp = new Razorpay(options);
-        rzp.on("payment.failed", function (resp) {
-          alert("❌ Payment Failed: " + resp.error.description);
-          isSubmittingOrder = false;
-        });
-        rzp.open();
-      }
-          const rzp = new Razorpay(options);
-          rzp.on("payment.failed", function (resp) {
-            alert("❌ Payment Failed: " + resp.error.description);
-            isSubmittingOrder = false;
-          });
-          rzp.open();
-        } catch (err) {
-          alert("Error launching payment: " + err.message);
-          isSubmittingOrder = false;
-        }
-      }
-      async function initCustomerPortal() {
-        if (window.matchMedia("(display-mode: standalone)").matches) {
-          const btn = document.getElementById("install-app-btn");
-          if (btn) btn.classList.add("hidden");
-        }
-
-        if (qrHash) {
-          localStorage.setItem("tastea_last_qr_hash", qrHash);
-        }
-        if (urlRoom) {
-          localStorage.setItem("tastea_last_room", urlRoom);
-          window.scannedRoomNo = decodeURIComponent(urlRoom);
-        } else if (localStorage.getItem("tastea_last_room")) {
-          window.scannedRoomNo = localStorage.getItem("tastea_last_room");
-        }
-
-        let activeQrHash =
-          qrHash || localStorage.getItem("tastea_last_qr_hash");
-        let initialCutoff = "16:00";
-
-        if (activeQrHash && supabaseClient) {
-          try {
-            const { data: locData, error } = await supabaseClient
-              .from("locations")
-              .select("*")
-              .eq("qr_code_hash", activeQrHash)
-              .maybeSingle();
-
-            if (!error && locData) {
-              currentLocation = locData;
-              currentBuildingDeliveryCharge = Number(
-                locData.delivery_charge || 0,
-              );
-              window.currentBuildingMinOrder = Number(
-                locData.min_order_value || 0,
-              );
-              window.currentBuildingDiscountType =
-                locData.discount_type || "flat";
-              window.currentBuildingDiscountValue = Number(
-                locData.discount_value || 0,
-              );
-              initialCutoff = locData.booking_cutoff_time || "16:00";
-
-              const bldgNameEl = document.getElementById("header-bldg-name");
-              const bldgLocEl = document.getElementById("header-bldg-location");
-              if (bldgNameEl)
-                bldgNameEl.innerText = locData.building_name.toUpperCase();
-              if (bldgLocEl) {
-                let roomTxt = window.scannedRoomNo
-                  ? ` • 🚪 ${window.scannedRoomNo}`
-                  : "";
-                bldgLocEl.innerText = `${locData.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${locData.delivery_charge || 0}`;
-              }
-            }
-          } catch (err) {}
-        }
-
-        renderLiveOrderView(initialCutoff);
-        checkUserSession();
-        await checkLiveCategoryStock();
-        loadCustomerMenu();
-
-        setInterval(async () => {
-          await checkLiveCategoryStock();
-          loadCustomerMenu();
-        }, 5000);
-
-        if (supabaseClient) {
-          supabaseClient
-            .channel("customer-realtime-sync")
-            .on(
-              "postgres_changes",
-              { event: "INSERT", schema: "public", table: "orders" },
-              () => {
-                checkLiveCategoryStock();
-                loadCustomerMenu();
-                playCustomerNotificationSound();
-              },
-            )
-            .subscribe();
-        }
-      }
-
-      function switchCategory(cat) {
-        activeCategory = cat;
-        ["snacks", "beverages", "food"].forEach((c) => {
-          let btn = document.getElementById("tab-btn-" + c);
-          if (btn) {
-            btn.className =
-              c === cat
-                ? "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1"
-                : "bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1";
-          }
-        });
-        loadCustomerMenu();
-      }
-
-      function setSubFilter(filter) {
-        activeSubFilter = filter;
-        ["all", "veg", "non_veg"].forEach((f) => {
-          let btn = document.getElementById("sub-btn-" + f);
-          if (btn) {
-            btn.className =
-              f === filter
-                ? "bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer"
-                : "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer";
-          }
-        });
-        loadCustomerMenu();
-      }
-
-      function playCustomerNotificationSound() {
-        try {
-          const audio = document.getElementById("customer-audio");
-          if (audio) {
-            audio.currentTime = 0;
-            audio.volume = 1.0;
-            audio.play().catch(() => {});
-          }
-        } catch (e) {}
-      }
-
-      function isKitchenOpenNow(openStr = "09:00", closeStr = "22:00") {
-        const now = new Date();
-        const curMinutes = now.getHours() * 60 + now.getMinutes();
-
-        const [oH, oM] = openStr.split(":").map(Number);
-        const [cH, cM] = closeStr.split(":").map(Number);
-
-        const openMinutes = oH * 60 + oM;
-        const closeMinutes = cH * 60 + cM;
-
-        return curMinutes >= openMinutes && curMinutes <= closeMinutes;
-      }
-
-      function isBeforeCutoff(cutoffStr = "16:00") {
-        const now = new Date();
-        const curMinutes = now.getHours() * 60 + now.getMinutes();
-        const [cH, cM] = cutoffStr.split(":").map(Number);
-        return curMinutes <= cH * 60 + cM;
-      }
-
-      function renderLiveOrderView() {
-        const container = document.getElementById("main-container");
-        if (!container) return;
-
-        const isInstant = !!currentLocation?.allows_instant_orders;
-        let statusBannerHtml = "";
-
-        if (isInstant) {
-          const openTime = currentLocation?.kitchen_open_time || "09:00";
-          const closeTime = currentLocation?.kitchen_close_time || "22:00";
-          const isOpen = isKitchenOpenNow(openTime, closeTime);
-
-          statusBannerHtml = `
-            <div class="bg-gradient-to-r ${isOpen ? "from-emerald-600 to-teal-600" : "from-rose-600 to-orange-600"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
-              <span class="flex items-center gap-1.5">
-                <span>⚡</span> ${isOpen ? "LIVE KITCHEN OPEN (Instant Delivery)" : "KITCHEN CURRENTLY CLOSED"}
-              </span>
-              <span class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">
-                ${openTime} - ${closeTime}
-              </span>
-            </div>
-          `;
-        } else {
-          const cutoff = currentLocation?.booking_cutoff_time || "16:00";
-          const slot = currentLocation?.delivery_time || "16:00 - 17:30";
-          const isOpen = isBeforeCutoff(cutoff);
-
-          statusBannerHtml = `
-            <div class="bg-gradient-to-r ${isOpen ? "from-amber-600 via-orange-600 to-rose-600 flashing-badge" : "from-slate-700 to-slate-900"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
-              <span class="flex items-center gap-1.5">
-                <span>⏰</span> ${isOpen ? `ORDER BEFORE ${cutoff} (Slot: ${slot})` : `BATCH CLOSED AT ${cutoff}`}
-              </span>
-              <span class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">
-                ${isOpen ? "Accepting Orders" : "Closed"}
-              </span>
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
-            <div class="flex justify-between items-center text-xs">
-              <span class="font-black uppercase tracking-wider text-amber-950">💳 Credit Ledger Summary</span>
-              <span class="bg-white/90 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[10px]" id="main-user-limit-badge">Limit: ₹0</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="bg-white/20 p-2 rounded-xl border border-white/20 flex items-center justify-between">
-                <div>
-                  <span class="text-[9px] uppercase font-bold text-amber-950 block">Outstanding Dues</span>
-                  <span class="font-black text-sm text-rose-950" id="main-user-due-display">₹0</span>
-                </div>
-                <button onclick="payDuesNow()" id="pay-due-btn" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
-              </div>
-              <div class="bg-white/20 p-2 rounded-xl border border-white/20">
-                <span class="text-[9px] uppercase font-bold text-amber-950 block">Available Limit</span>
-                <span class="font-black text-sm text-slate-950" id="main-user-avail-display">₹0</span>
-              </div>
-            </div>
-          </div>
-
-          ${statusBannerHtml}
-
-          <div class="bg-amber-100/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-200 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
-            <button onclick="switchCategory('snacks')" id="tab-btn-snacks" class="bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
-            <button onclick="switchCategory('beverages')" id="tab-btn-beverages" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">☕ Beverages</button>
-            <button onclick="switchCategory('food')" id="tab-btn-food" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">🍛 Food & Meals</button>
-          </div>
-
-          <div class="flex items-center justify-between px-1">
-            <div class="flex items-center gap-1.5">
-              <button onclick="setSubFilter('all')" id="sub-btn-all" class="bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer">All</button>
-              <button onclick="setSubFilter('veg')" id="sub-btn-veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🟢 Veg</button>
-              <button onclick="setSubFilter('non_veg')" id="sub-btn-non_veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🔴 Non-Veg</button>
-            </div>
-          </div>
-
-          <div id="menu-container" class="space-y-4">
-            <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading categorized menu...</div>
-          </div>
-        `;
-      }
-      function handleCheckoutClick() {
-        if (Object.keys(cart).length === 0) return;
-        const phone = localStorage.getItem("tastea_user_phone");
-        if (!phone) {
-          document.getElementById("auth-modal").classList.remove("hidden");
-          return;
-        }
-
-        let subtotal = Object.values(cart).reduce(
-          (acc, i) => acc + i.price * i.qty,
-          0,
-        );
-        let minOrder = Number(window.currentBuildingMinOrder || 0);
-
-        if (minOrder > 0 && subtotal < minOrder) {
-          alert(
-            `⚠️ Minimum order value for ${currentLocation?.building_name || "this location"} is ₹${minOrder}. Please add more items.`,
-          );
-          return;
-        }
-
-        if (!currentLocation || !currentLocation.id) {
-          document
-            .getElementById("checkout-qr-modal")
-            .classList.remove("hidden");
-        } else {
-          openCartModal();
-        }
-      }
-
-      function closeCheckoutQrModal() {
-        if (html5CheckoutQr) {
-          html5CheckoutQr.stop().catch(() => {});
-          html5CheckoutQr = null;
-        }
-        document.getElementById("checkout-qr-modal").classList.add("hidden");
-      }
-
-      function startCheckoutScanner() {
-        if (html5CheckoutQr) return;
-        html5CheckoutQr = new Html5Qrcode("checkout-reader");
-        html5CheckoutQr
-          .start(
-            { facingMode: "environment" },
-            { fps: 15, qrbox: { width: 200, height: 200 } },
-            async (decodedText) => {
-              try {
-                let parsedHash = decodedText;
-                let parsedRoom = null;
-
-                if (decodedText.includes("http")) {
-                  let urlObj = new URL(decodedText);
-                  parsedHash = urlObj.searchParams.get("qr") || decodedText;
-                  parsedRoom =
-                    urlObj.searchParams.get("room") ||
-                    urlObj.searchParams.get("table");
-                }
-
-                if (parsedRoom) {
-                  window.scannedRoomNo = decodeURIComponent(parsedRoom);
-                  localStorage.setItem(
-                    "tastea_last_room",
-                    window.scannedRoomNo,
-                  );
-                }
-
-                localStorage.setItem("tastea_last_qr_hash", parsedHash);
-                const { data: loc } = await supabaseClient
-                  .from("locations")
-                  .select("*")
-                  .eq("qr_code_hash", parsedHash)
-                  .maybeSingle();
-
-                if (loc) {
-                  currentLocation = loc;
-                  currentBuildingDeliveryCharge = Number(
-                    loc.delivery_charge || 0,
-                  );
-                  window.currentBuildingMinOrder = Number(
-                    loc.min_order_value || 0,
-                  );
-                  window.currentBuildingDiscountType =
-                    loc.discount_type || "flat";
-                  window.currentBuildingDiscountValue = Number(
-                    loc.discount_value || 0,
-                  );
-                  document.getElementById("header-bldg-name").innerText =
-                    loc.building_name.toUpperCase();
-
-                  let roomTxt = window.scannedRoomNo
-                    ? ` • 🚪 ${window.scannedRoomNo}`
-                    : "";
-                  document.getElementById("header-bldg-location").innerText =
-                    `${loc.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${loc.delivery_charge || 0}`;
-
-                  const bannerTime =
-                    document.getElementById("banner-cutoff-time");
-                  if (bannerTime && loc.booking_cutoff_time) {
-                    bannerTime.innerText = loc.booking_cutoff_time;
-                  }
-                }
-              } catch (e) {}
-
-              html5CheckoutQr
-                .stop()
-                .then(() => {
-                  html5CheckoutQr = null;
-                  document
-                    .getElementById("checkout-qr-modal")
-                    .classList.add("hidden");
-                  openCartModal();
-                })
-                .catch(() => {
-                  html5CheckoutQr = null;
-                  document
-                    .getElementById("checkout-qr-modal")
-                    .classList.add("hidden");
-                  openCartModal();
-                });
-            },
-            () => {},
-          )
-          .catch(() => {
-            alert("Camera access denied or unavailable.");
-          });
-      }
-
-      async function checkLiveCategoryStock() {
-        if (!supabaseClient) return;
-        const { data: orders } = await supabaseClient
-          .from("orders")
-          .select("items_json");
-        const { data: menu } = await supabaseClient
-          .from("menu_items")
-          .select("id, name, type");
-        let vegCount = 0,
-          nonVegCount = 0;
-        if (orders && menu) {
-          orders.forEach((ord) => {
-            if (ord.items_json) {
-              ord.items_json.forEach((i) => {
-                let itemObj = menu.find(
-                  (m) => m.name.toLowerCase() === (i.name || "").toLowerCase(),
-                );
-                let isNonVeg =
-                  (itemObj &&
-                    (itemObj.type === "non_veg" ||
-                      itemObj.type === "non-veg")) ||
-                  (i.name || "").toLowerCase().includes("chicken");
-                if (isNonVeg) nonVegCount += Number(i.qty || 1);
-                else vegCount += Number(i.qty || 1);
-              });
-            }
-          });
-        }
-        totalVegOrderedToday = vegCount;
-        totalNonVegOrderedToday = nonVegCount;
-      }
-
-      async function checkUserSession() {
-        const savedPhone = localStorage.getItem("tastea_user_phone");
-        const savedName = localStorage.getItem("tastea_user_name");
-
-        if (savedPhone && savedName) {
-          const badge = document.getElementById("user-badge");
-          const userEl = document.getElementById("logged-user-name");
-          if (badge) badge.classList.remove("hidden");
-          if (userEl) userEl.innerText = savedName;
-          await refreshUserCreditStatus(savedPhone);
-        }
-      }
-
-      async function refreshUserCreditStatus(phone) {
-        if (!supabaseClient) return;
-        let { data: emp } = await supabaseClient
-          .from("employees")
-          .select("*")
-          .eq("phone", phone)
-          .maybeSingle();
-
-        if (emp) {
-          let limit = Number(emp.credit_limit || 0);
-          let due = Number(emp.due_amount || 0);
-          currentUserDue = due;
-          let available = Math.max(0, limit - due);
-
-          document.getElementById("main-user-limit-badge").innerText =
-            `Limit: ₹${limit}`;
-          document.getElementById("main-user-due-display").innerText =
-            `₹${due}`;
-          document.getElementById("main-user-avail-display").innerText =
-            `₹${available}`;
-          document
-            .getElementById("main-credit-banner")
-            .classList.remove("hidden");
-
-          const payBtn = document.getElementById("pay-due-btn");
-          if (due > 0) payBtn.classList.remove("hidden");
-          else payBtn.classList.add("hidden");
-        }
-      }
-
-      function payDuesNow() {
-        if (currentUserDue <= 0) return;
-        const phone = localStorage.getItem("tastea_user_phone");
-        const name = localStorage.getItem("tastea_user_name") || "Guest";
-
-        initiateRazorpayPayment(
-          currentUserDue,
-          { name, phone },
-          async (paymentId) => {
-            await supabaseClient
-              .from("employees")
-              .update({ due_amount: 0 })
-              .eq("phone", phone);
-
-            const { data: emp } = await supabaseClient
-              .from("employees")
-              .select("id")
-              .eq("phone", phone)
-              .maybeSingle();
-
-            if (emp) {
-              await supabaseClient
-                .from("orders")
-                .update({ payment_status: "paid", payment_ref: paymentId })
-                .eq("employee_id", emp.id)
-                .eq("payment_status", "unpaid");
-            }
-
-            alert("🎉 Payment successful! Outstanding dues reset to ₹0.");
-            await refreshUserCreditStatus(phone);
-          },
-        );
-      }
-
-      function handleWhatsAppLogin() {
-        const customerName = document.getElementById("reg-name").value.trim();
-        const customerPhone = document.getElementById("reg-phone").value.trim();
-
-        if (!customerName) return alert("தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.");
-        if (
-          !customerPhone ||
-          customerPhone.length !== 10 ||
-          isNaN(customerPhone)
-        ) {
-          return alert("தயவுசெய்து சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்!");
-        }
-
-        let buildingName = currentLocation
-          ? currentLocation.building_name
-          : "General Office";
-        let roomNo =
-          window.scannedRoomNo ||
-          (currentLocation ? currentLocation.floor_no : "Room N/A");
-        const businessWhatsAppNumber = "919629511751";
-
-        const message = encodeURIComponent(
-          `Hi, I want to verify my Tastea account.\nName: ${customerName}\nMobile: ${customerPhone}\nBuilding: ${buildingName}\nRoom: ${roomNo}`,
-        );
-
-        localStorage.setItem("tastea_user_phone", customerPhone);
-        localStorage.setItem("tastea_user_name", customerName);
-
-        window.open(
-          `https://wa.me/${businessWhatsAppNumber}?text=${message}`,
-          "_blank",
-        );
-
-        document.getElementById("auth-modal").classList.add("hidden");
-        document.getElementById("user-badge").classList.remove("hidden");
-        document.getElementById("logged-user-name").innerText = customerName;
-
-        refreshUserCreditStatus(customerPhone);
-      }
-
-      function togglePaymentInstructions() {
-        const paymentMode = document.querySelector(
-          'input[name="payment-mode"]:checked',
-        ).value;
-        const payNowBox = document.getElementById("pay-now-box");
-        const payLaterBox = document.getElementById("pay-later-box");
-        const payNowLabel = document.getElementById("pay-now-label");
-        const payLaterLabel = document.getElementById("pay-later-label");
-
-        if (paymentMode === "pay_now") {
-          payNowBox.classList.remove("hidden");
-          payLaterBox.classList.add("hidden");
-          payNowLabel.className =
-            "border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
-          payLaterLabel.className =
-            "border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
-        } else {
-          payNowBox.classList.add("hidden");
-          payLaterBox.classList.remove("hidden");
-          payLaterLabel.className =
-            "border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
-          payNowLabel.className =
-            "border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
-        }
-      }
-
-      function calculateDiscountAmount(subtotal) {
-        let discVal = window.currentBuildingDiscountValue || 0;
-        if (discVal <= 0) return 0;
-        if (window.currentBuildingDiscountType === "percentage") {
-          return Math.round((subtotal * discVal) / 100);
-        } else {
-          return Math.min(subtotal, discVal);
-        }
-      }
-
-      async function submitOrder() {
-        if (isSubmittingOrder) return;
-        const phone = localStorage.getItem("tastea_user_phone");
-        const userName = localStorage.getItem("tastea_user_name") || "Employee";
-        if (!phone) {
-          document.getElementById("auth-modal").classList.remove("hidden");
-          return;
-        }
-
-        if (!currentLocation || !currentLocation.id) {
-          alert(
-            "⚠️ Please scan your room or pantry QR standee before placing order.",
-          );
-          document
-            .getElementById("checkout-qr-modal")
-            .classList.remove("hidden");
-          return;
-        }
-
-        const roomVal = document
-          .getElementById("customer-room-no")
-          ?.value.trim();
-        if (!roomVal) {
-          alert("⚠️ Please enter your Room / Suite / Table number!");
-          document.getElementById("customer-room-no")?.focus();
-          return;
-        }
-
-        // --- PASTE STEP 2 HERE ---
-        const isInstantBuilding = !!currentLocation?.allows_instant_orders;
-        if (isInstantBuilding) {
-          const openT = currentLocation?.kitchen_open_time || "09:00";
-          const closeT = currentLocation?.kitchen_close_time || "22:00";
-          if (!isKitchenOpenNow(openT, closeT)) {
-            alert(
-              `⛔ Instant orders are currently closed. Kitchen hours are ${openT} to ${closeT}.`,
-            );
-            return;
-          }
-        } else {
-          const cutoff = currentLocation?.booking_cutoff_time || "16:00";
-          if (!isBeforeCutoff(cutoff)) {
-            alert(
-              `⛔ The ordering cutoff (${cutoff}) for this delivery batch has passed.`,
-            );
-            return;
-          }
-        }
-        // -------------------------
-
-        isSubmittingOrder = true;
-
-        let subtotal = 0,
-          itemsArr = [];
-        Object.values(cart).forEach((i) => {
-          subtotal += i.price * i.qty;
-          itemsArr.push({ id: i.id, name: i.name, price: i.price, qty: i.qty });
-        });
-
-        let minOrder = Number(window.currentBuildingMinOrder || 0);
-        if (minOrder > 0 && subtotal < minOrder) {
-          alert(
-            `⚠️ Minimum order value for ${currentLocation.building_name} is ₹${minOrder}.`,
-          );
-          return;
-        }
-
-        isSubmittingOrder = true;
-
-        let discountAmt = calculateDiscountAmount(subtotal);
-        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
-        let cartTotal =
-          discountedSubtotal +
-          (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
-
-        let { data: existingEmp } = await supabaseClient
-          .from("employees")
-          .select("*")
-          .eq("phone", phone)
-          .maybeSingle();
-
-        let employeeId = existingEmp ? existingEmp.id : null;
-        let currentLimit = Number(existingEmp?.credit_limit || 500);
-        let currentDue = Number(existingEmp?.due_amount || 0);
-
-        const paymentMode = document.querySelector(
-          'input[name="payment-mode"]:checked',
-        ).value;
-
-        if (paymentMode === "pay_later") {
-          let { error: ordErr } = await supabaseClient.from("orders").insert([
-            {
-              employee_id: employeeId,
-              building_id: currentLocation.id,
-              room_no: roomVal,
-              order_type: currentLocation?.allows_instant_orders
-                ? "instant"
-                : "scheduled",
-              items_json: itemsArr,
-              total_amount: cartTotal,
-              payment_mode: "pay_later",
-              payment_ref: "LEDGER_CREDIT",
-              payment_status: "unpaid",
-              status: "pending",
-              is_delivered: false,
-            },
-          ]);
-          if (currentLimit <= 0 || currentDue + cartTotal > currentLimit) {
-            alert(
-              "⚠️ Credit limit exceeded. Please choose UPI / Online Payment.",
-            );
-            isSubmittingOrder = false;
-            return;
-          }
-
-          if (!existingEmp) {
-            let { data: newEmp } = await supabaseClient
-              .from("employees")
-              .insert([
-                {
-                  name: userName,
-                  phone: phone,
-                  current_building_id: currentLocation.id,
-                  credit_limit: 500.0,
-                  due_amount: cartTotal,
-                },
-              ])
-              .select()
-              .single();
-            if (newEmp) employeeId = newEmp.id;
-          } else {
-            await supabaseClient
-              .from("employees")
-              .update({ due_amount: currentDue + cartTotal })
-              .eq("id", existingEmp.id);
-          }
-
-          const { error: rzpOrdErr } = await supabaseClient
-            .from("orders")
-            .insert([
-              {
-                employee_id: employeeId,
-                building_id: currentLocation.id,
-                room_no: roomVal,
-                order_type: currentLocation?.allows_instant_orders
-                  ? "instant"
-                  : "scheduled",
-                items_json: itemsArr,
-                total_amount: cartTotal,
-                payment_mode: "pay_now",
-                payment_ref: paymentId,
-                payment_status: "paid",
-                status: "pending",
-                is_delivered: false,
-              },
-            ]);
-
-          if (rzpOrdErr) {
-            alert("Error recording order: " + rzpOrdErr.message);
-            isSubmittingOrder = false;
-            return;
-          }
-          showSuccessModal(cartTotal, "Pay Later (Credit)", roomVal);
-          cart = {};
-          updateCartUI();
-          closeCartModal();
-          await refreshUserCreditStatus(phone);
-          loadCustomerMenu();
-          isSubmittingOrder = false;
-        } else {
-          // RAZORPAY ONLINE CHECKOUT
-          initiateRazorpayPayment(
-            cartTotal,
-            { name: userName, phone: phone },
-            async (paymentId) => {
-              if (!existingEmp) {
-                let { data: newEmp } = await supabaseClient
-                  .from("employees")
-                  .insert([
-                    {
-                      name: userName,
-                      phone: phone,
-                      current_building_id: currentLocation.id,
-                      credit_limit: 500.0,
-                      due_amount: 0.0,
-                    },
-                  ])
-                  .select()
-                  .single();
-                if (newEmp) employeeId = newEmp.id;
-              }
-
-              let { error: ordErr } = await supabaseClient
-                .from("orders")
-                .insert([
-                  {
-                    employee_id: employeeId,
-                    building_id: currentLocation.id,
-                    room_no: roomVal,
-                    order_type: currentLocation?.allows_instant_orders
-                      ? "instant"
-                      : "scheduled",
-                    items_json: itemsArr,
-                    total_amount: cartTotal,
-                    payment_mode: "pay_now",
-                    payment_ref: paymentId,
-                    payment_status: "paid",
-                    status: "pending",
-                    is_delivered: false,
-                  },
-                ]);
-              if (ordErr) {
-                alert("Error recording order: " + ordErr.message);
-                isSubmittingOrder = false;
-                return;
-              }
-
-              showSuccessModal(cartTotal, "Online Paid (Razorpay)", roomVal);
-              cart = {};
-              updateCartUI();
-              closeCartModal();
-              await refreshUserCreditStatus(phone);
-              loadCustomerMenu();
-              isSubmittingOrder = false;
-            },
-          );
-        }
-      }
-
-      async function loadCustomerMenu() {
-        if (!supabaseClient) return;
-
-        const { data } = await supabaseClient
-          .from("menu_items")
-          .select("*")
-          .order("name", { ascending: true });
-        menuItems = data || [];
-
-        let discVal = window.currentBuildingDiscountValue || 0;
-        let discType = window.currentBuildingDiscountType || "flat";
-
-        function matchesCurrentFilters(m) {
-          let itemNameLower = (m.name || "").toLowerCase();
-          let itemType = (m.type || "").toLowerCase();
-
-          let isBev =
-            itemNameLower.includes("tea") ||
-            itemNameLower.includes("coffee") ||
-            itemNameLower.includes("flask") ||
-            itemNameLower.includes("beverage") ||
-            itemNameLower.includes("juice") ||
-            itemNameLower.includes("milk") ||
-            itemType === "beverages";
-          let isFood =
-            itemNameLower.includes("meal") ||
-            itemNameLower.includes("rice") ||
-            itemNameLower.includes("biryani") ||
-            itemNameLower.includes("lunch") ||
-            itemNameLower.includes("dinner") ||
-            itemNameLower.includes("food") ||
-            itemType === "food";
-          let isSnack = !isBev && !isFood;
-
-          let matchesCat =
-            (activeCategory === "snacks" && isSnack) ||
-            (activeCategory === "beverages" && isBev) ||
-            (activeCategory === "food" && isFood);
-
-          let isNonVeg =
-            itemType.includes("non") ||
-            itemNameLower.includes("chicken") ||
-            itemNameLower.includes("mutton") ||
-            itemNameLower.includes("egg");
-          let matchesSub =
-            activeSubFilter === "all" ||
-            (activeSubFilter === "non_veg" && isNonVeg) ||
-            (activeSubFilter === "veg" && !isNonVeg);
-
-          return matchesCat && matchesSub;
-        }
-
-        const activeSpecials = menuItems.filter(
-          (m) => m.is_todays_special && matchesCurrentFilters(m),
-        );
-        const catalogItems = menuItems.filter(
-          (m) => !m.is_todays_special && matchesCurrentFilters(m),
-        );
-
-        // --- 1. RENDER TODAY'S SPECIALS (ORDERABLE) ---
-        let specialsHtml = "";
-        if (activeSpecials.length > 0) {
-          activeSpecials.forEach((m) => {
-            let qty = cart[m.id] ? cart[m.id].qty : 0;
-            let isNonVeg =
-              (m.type || "").toLowerCase().includes("non") ||
-              (m.name || "").toLowerCase().includes("chicken") ||
-              (m.name || "").toLowerCase().includes("egg");
-            let currentCategoryUsed = isNonVeg
-              ? totalNonVegOrderedToday
-              : totalVegOrderedToday;
-            let maxQuota = isNonVeg ? NONVEG_MAX_QUOTA : VEG_MAX_QUOTA;
-            let isSoldOut = currentCategoryUsed >= maxQuota;
-            let slotsAvailable = Math.max(0, maxQuota - currentCategoryUsed);
-
-            let cleanName = m.name
-              .replace(/\s*\(Veg\)/gi, "")
-              .replace(/\s*\(Non-Veg\)/gi, "")
-              .trim();
-            let priceDisplayHtml = `<p class="text-base sm:text-lg font-black text-slate-900 text-left">₹${m.price}</p>`;
-
-            if (discVal > 0) {
-              let discounted =
-                discType === "percentage"
-                  ? Math.round(m.price - (m.price * discVal) / 100)
-                  : Math.max(0, m.price - discVal);
-              priceDisplayHtml = `<div class="flex items-center gap-2"><p class="text-xs text-slate-400 line-through font-bold">₹${m.price}</p><p class="text-base sm:text-lg font-black text-emerald-700 text-left">₹${discounted}</p></div>`;
-            }
-
-            let categoryBadge = isNonVeg
-              ? `<span class="bg-rose-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🔴 NON-VEG</span>`
-              : `<span class="bg-emerald-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🟢 VEG</span>`;
-
-            let borderStyle = isNonVeg
-              ? "border-rose-300 hover:border-rose-500 bg-white"
-              : "border-emerald-300 hover:border-emerald-500 bg-white";
-
-            specialsHtml += `
-              <div class="p-4 rounded-2xl shadow-sm border-2 ${borderStyle} flex items-center justify-between gap-3 transition">
-                <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                  ${m.image_url ? `<img src="${m.image_url}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-xl border border-slate-200 shadow-xs flex-shrink-0" onerror="this.src='/logo.png'"/>` : `<div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 shadow-xs flex-shrink-0 text-2xl"><i class="fa-solid fa-mug-hot"></i></div>`}
-                  <div class="space-y-1.5 min-w-0 flex-1 text-left">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      ${categoryBadge}
-                      <span class="text-[9px] font-black bg-orange-500 text-white px-2 py-0.5 rounded-lg flashing-badge shadow-xs whitespace-nowrap">⚡ ${slotsAvailable} LEFT</span>
-                    </div>
-                    <h4 class="font-black text-slate-900 text-sm sm:text-base leading-tight truncate text-left">${cleanName}</h4>
-                    ${priceDisplayHtml}
-                  </div>
-                </div>
-                <div class="flex-shrink-0 pl-1">
-                  ${isSoldOut ? `<span class="bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-[10px] uppercase">Sold Out</span>` : qty === 0 ? `<button onclick="updateCart('${m.id}', 1)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition cursor-pointer">Add +</button>` : `<div class="flex items-center gap-1.5 bg-white border border-amber-300 p-1 rounded-xl shadow-inner"><button onclick="updateCart('${m.id}', -1)" class="w-7 h-7 bg-slate-100 rounded-lg font-black flex items-center justify-center text-slate-800 cursor-pointer text-sm">-</button><span class="font-black text-xs px-1 text-slate-900">${qty}</span><button onclick="updateCart('${m.id}', 1)" class="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg font-black flex items-center justify-center cursor-pointer text-sm">+</button></div>`}
-                </div>
-              </div>`;
-          });
-        } else {
-          specialsHtml = `<div class="col-span-full p-6 bg-white rounded-2xl text-center text-slate-400 text-xs border border-amber-100">No special items active for this category right now.</div>`;
-        }
-
-        // --- 2. RENDER UNASSIGNED MENU CATALOG ---
-        let catalogHtml = "";
-        if (catalogItems.length > 0) {
-          catalogItems.forEach((item) => {
-            let isNonVeg =
-              (item.type || "").toLowerCase().includes("non") ||
-              (item.name || "").toLowerCase().includes("chicken") ||
-              (item.name || "").toLowerCase().includes("egg");
-            let cleanName = item.name
-              .replace(/\s*\(Veg\)/gi, "")
-              .replace(/\s*\(Non-Veg\)/gi, "")
-              .trim();
-
-            catalogHtml += `
-              <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center text-center space-y-2 relative overflow-hidden group">
-                <span class="absolute top-2 right-2 text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${isNonVeg ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
-                  ${isNonVeg ? "Non-Veg" : "Veg"}
-                </span>
-                <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-100 mt-1">
-                  ${item.image_url ? `<img src="${item.image_url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='/logo.png'"/>` : `<i class="fa-solid fa-utensils text-slate-300 text-xl"></i>`}
-                </div>
-                <div class="w-full">
-                  <h5 class="text-xs font-bold text-slate-800 truncate" title="${cleanName}">${cleanName}</h5>
-                  <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">₹${item.price}</p>
-                </div>
-                <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                  Rotating Daily
-                </span>
-              </div>`;
-          });
-        } else {
-          catalogHtml = `<div class="col-span-full p-4 text-center text-slate-400 text-xs">All catalog items in this category are active today!</div>`;
-        }
-
-        const menuContainer = document.getElementById("menu-container");
-        if (menuContainer) {
-          menuContainer.innerHTML = `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between px-1">
-                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                  <span>🔥</span> Today's Specials (Ready for Dispatch)
-                </h3>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${specialsHtml}
-              </div>
-            </div>
-
-            <div class="space-y-2 pt-4 border-t border-amber-200/60">
-              <div class="flex items-center justify-between px-1">
-                <div>
-                  <h3 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <span>📖</span> Tastea Kitchen Menu Catalog
-                  </h3>
-                  <p class="text-[10px] text-slate-500 font-medium">Available on upcoming rotations or advance team orders</p>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                ${catalogHtml}
-              </div>
-            </div>
-          `;
-        }
-      }
-
-      function updateCart(itemId, change) {
-        const item = menuItems.find((i) => i.id === itemId);
-        if (!item) return;
-        let cleanName = item.name
-          .replace(/\s*\(Veg\)/gi, "")
-          .replace(/\s*\(Non-Veg\)/gi, "")
-          .trim();
-
-        if (!cart[itemId]) {
-          if (change > 0)
-            cart[itemId] = {
-              id: item.id,
-              name: cleanName,
-              price: item.price,
-              type: item.type,
-              qty: 1,
-            };
-        } else {
-          cart[itemId].qty += change;
-          if (cart[itemId].qty <= 0) delete cart[itemId];
-        }
-        updateCartUI();
-        loadCustomerMenu();
-      }
-
-      function updateCartUI() {
-        let totalItems = 0,
-          subtotal = 0;
-        Object.values(cart).forEach((i) => {
-          totalItems += i.qty;
-          subtotal += i.price * i.qty;
-        });
-
-        let discountAmt = calculateDiscountAmount(subtotal);
-        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
-        let cartTotal =
-          discountedSubtotal +
-          (totalItems > 0 ? currentBuildingDeliveryCharge : 0);
-
-        document.getElementById("floating-total").innerText = `₹${cartTotal}`;
-        document.getElementById("modal-grand-total").innerText =
-          `₹${cartTotal}`;
-
-        const bar = document.getElementById("checkout-bar");
-        if (bar) {
-          if (totalItems > 0) bar.classList.remove("hidden");
-          else bar.classList.add("hidden");
-        }
-      }
-
-      function openCartModal() {
-        if (Object.keys(cart).length === 0) return;
-        let html = "";
-        let subtotal = 0;
-
-        Object.values(cart).forEach((i) => {
-          subtotal += i.price * i.qty;
-          html += `<div class="py-2 flex justify-between items-center text-xs"><div><h5 class="font-extrabold text-slate-900">${i.name}</h5><p class="text-slate-500 text-[10px]">₹${i.price} x ${i.qty}</p></div><span class="font-black text-slate-900">₹${i.price * i.qty}</span></div>`;
-        });
-
-        let discountAmt = calculateDiscountAmount(subtotal);
-        let discountedSubtotal = Math.max(0, subtotal - discountAmt);
-        let cartTotal =
-          discountedSubtotal +
-          (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
-
-        if (discountAmt > 0) {
-          let discLabel =
-            window.currentBuildingDiscountType === "percentage"
-              ? `${window.currentBuildingDiscountValue}% Off`
-              : `₹${window.currentBuildingDiscountValue} Off`;
-          html += `<div class="py-2 flex justify-between items-center text-xs text-emerald-700 font-bold border-t border-dashed"><span>Building Discount (${discLabel})</span><span>-₹${discountAmt}</span></div>`;
-        }
-
-        if (currentBuildingDeliveryCharge > 0) {
-          html += `<div class="py-2 flex justify-between items-center text-xs text-indigo-700 font-bold border-t border-dashed"><span>Delivery Charge</span><span>₹${currentBuildingDeliveryCharge}</span></div>`;
-        }
-
-        if (currentUserDue > 0) {
-          html += `<div class="py-2 flex justify-between items-center text-xs text-rose-700 font-bold border-t border-dashed"><span>Previous Ledger Due</span><span>₹${currentUserDue}</span></div>`;
-        }
-
-        document.getElementById("cart-items-list").innerHTML = html;
-        document.getElementById("modal-grand-total").innerText =
-          `₹${cartTotal}`;
-
-        const roomInput = document.getElementById("customer-room-no");
-        const roomLockTag = document.getElementById("room-lock-tag");
-        if (roomInput) {
-          if (window.scannedRoomNo) {
-            roomInput.value = window.scannedRoomNo;
-            roomInput.readOnly = true;
-            roomInput.classList.add("bg-slate-100", "text-slate-600");
-            if (roomLockTag) roomLockTag.innerText = "Locked from QR";
-          } else {
-            roomInput.readOnly = false;
-            roomInput.classList.remove("bg-slate-100", "text-slate-600");
-            if (roomLockTag) roomLockTag.innerText = "Required for Delivery";
-          }
-        }
-
-        document.getElementById("cart-modal").classList.remove("hidden");
-        updateCartUI();
-        togglePaymentInstructions();
-      }
-
-      function closeCartModal() {
-        document.getElementById("cart-modal").classList.add("hidden");
-      }
-
-      function showSuccessModal(total, mode, roomVal) {
-        let bldgText = currentLocation
-          ? `${currentLocation.building_name} [${roomVal || "Room"}]`
-          : `Office [${roomVal || "Room"}]`;
-        document.getElementById("succ-bldg").innerText = bldgText;
-        document.getElementById("succ-mode").innerText = mode;
-        document.getElementById("succ-total").innerText = "₹" + total;
-        document
-          .getElementById("order-success-modal")
-          .classList.remove("hidden");
-      }
-
-      function closeSuccessModal() {
-        document.getElementById("order-success-modal").classList.add("hidden");
-      }
-
-      async function openHistoryModal() {
-        const phone = localStorage.getItem("tastea_user_phone");
-        if (!phone) {
-          document.getElementById("auth-modal").classList.remove("hidden");
-          return;
-        }
-        document.getElementById("history-modal").classList.remove("hidden");
-
-        let { data: emp } = await supabaseClient
-          .from("employees")
-          .select("*")
-          .eq("phone", phone)
-          .maybeSingle();
-        if (!emp) return;
-
-        let { data: orders } = await supabaseClient
-          .from("orders")
-          .select("*, locations(building_name, floor_no)")
-          .eq("employee_id", emp.id)
-          .order("created_at", { ascending: false });
-
-        let historyContainer = document.getElementById("user-history-list");
-        if (orders && orders.length > 0) {
-          let html = "";
-          orders.forEach((ord) => {
-            let dateStr = new Date(ord.created_at).toLocaleString();
-            let bldg = ord.locations
-              ? `${ord.locations.building_name} [${ord.room_no || ord.locations.floor_no}]`
-              : "Office Desk";
-            let itemsStr = (ord.items_json || [])
-              .map((i) => `${i.name} (x${i.qty})`)
-              .join(", ");
-            html += `<div class="bg-slate-50 p-3 rounded-xl border space-y-1"><div class="flex justify-between text-[10px] text-slate-500 font-bold"><span>${dateStr}</span><span class="uppercase">${ord.payment_mode}</span></div><div class="font-extrabold text-xs">🏢 ${bldg}</div><div class="text-slate-600">${itemsStr}</div><div class="text-right font-black text-amber-600 text-sm">₹${ord.total_amount}</div></div>`;
-          });
-          historyContainer.innerHTML = html;
-        } else {
-          historyContainer.innerHTML = `<p class="text-center text-slate-400 py-4">No past orders found.</p>`;
-        }
-      }
-
-      function closeHistoryModal() {
-        document.getElementById("history-modal").classList.add("hidden");
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
-        initCustomerPortal();
-      });
+         amountInRupees,
+         customerDetails,
+         onPaymentSuccess,
+       ) {
+         if (typeof Razorpay === "undefined") {
+           alert("Payment gateway is initializing. Please try again in 2 seconds.");
+           return;
+         }
+
+         const options = {
+           key: "rzp_test_TaiRc1LKmiJB6P",
+           amount: Math.round(amountInRupees * 100),
+           currency: "INR",
+           name: "Tastea Food & Beverage",
+           description: "Office Snacks & Brews Delivery",
+           image: "/logo.png",
+           prefill: {
+             name: customerDetails.name || "",
+             contact: customerDetails.phone || "",
+           },
+           theme: {
+             color: "#f59e0b",
+           },
+           handler: async function (response) {
+             if (onPaymentSuccess) {
+               await onPaymentSuccess(response.razorpay_payment_id);
+             }
+           },
+           modal: {
+             ondismiss: function () {
+               isSubmittingOrder = false;
+             },
+           },
+         };
+
+         const rzp = new Razorpay(options);
+         rzp.on("payment.failed", function (resp) {
+           alert("❌ Payment Failed: " + resp.error.description);
+           isSubmittingOrder = false;
+         });
+         rzp.open();
+       }
+         if (qrHash) {
+           localStorage.setItem("tastea_last_qr_hash", qrHash);
+         }
+         if (urlRoom) {
+           localStorage.setItem("tastea_last_room", urlRoom);
+           window.scannedRoomNo = decodeURIComponent(urlRoom);
+         } else if (localStorage.getItem("tastea_last_room")) {
+           window.scannedRoomNo = localStorage.getItem("tastea_last_room");
+         }
+
+         let activeQrHash =
+           qrHash || localStorage.getItem("tastea_last_qr_hash");
+         let initialCutoff = "16:00";
+
+         if (activeQrHash && supabaseClient) {
+           try {
+             const { data: locData, error } = await supabaseClient
+               .from("locations")
+               .select("*")
+               .eq("qr_code_hash", activeQrHash)
+               .maybeSingle();
+
+             if (!error && locData) {
+               currentLocation = locData;
+               currentBuildingDeliveryCharge = Number(
+                 locData.delivery_charge || 0,
+               );
+               window.currentBuildingMinOrder = Number(
+                 locData.min_order_value || 0,
+               );
+               window.currentBuildingDiscountType =
+                 locData.discount_type || "flat";
+               window.currentBuildingDiscountValue = Number(
+                 locData.discount_value || 0,
+               );
+               initialCutoff = locData.booking_cutoff_time || "16:00";
+
+               const bldgNameEl = document.getElementById("header-bldg-name");
+               const bldgLocEl = document.getElementById("header-bldg-location");
+               if (bldgNameEl)
+                 bldgNameEl.innerText = locData.building_name.toUpperCase();
+               if (bldgLocEl) {
+                 let roomTxt = window.scannedRoomNo
+                   ? ` • 🚪 ${window.scannedRoomNo}`
+                   : "";
+                 bldgLocEl.innerText = `${locData.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${locData.delivery_charge || 0}`;
+               }
+             }
+           } catch (err) {}
+         }
+
+         renderLiveOrderView(initialCutoff);
+         checkUserSession();
+         await checkLiveCategoryStock();
+         loadCustomerMenu();
+
+         setInterval(async () => {
+           await checkLiveCategoryStock();
+           loadCustomerMenu();
+         }, 5000);
+
+         if (supabaseClient) {
+           supabaseClient
+             .channel("customer-realtime-sync")
+             .on(
+               "postgres_changes",
+               { event: "INSERT", schema: "public", table: "orders" },
+               () => {
+                 checkLiveCategoryStock();
+                 loadCustomerMenu();
+                 playCustomerNotificationSound();
+               },
+             )
+             .subscribe();
+         }
+
+
+       function switchCategory(cat) {
+         activeCategory = cat;
+         ["snacks", "beverages", "food"].forEach((c) => {
+           let btn = document.getElementById("tab-btn-" + c);
+           if (btn) {
+             btn.className =
+               c === cat
+                 ? "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1"
+                 : "bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1";
+           }
+         });
+         loadCustomerMenu();
+       }
+
+       function setSubFilter(filter) {
+         activeSubFilter = filter;
+         ["all", "veg", "non_veg"].forEach((f) => {
+           let btn = document.getElementById("sub-btn-" + f);
+           if (btn) {
+             btn.className =
+               f === filter
+                 ? "bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer"
+                 : "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer";
+           }
+         });
+         loadCustomerMenu();
+       }
+
+       function playCustomerNotificationSound() {
+         try {
+           const audio = document.getElementById("customer-audio");
+           if (audio) {
+             audio.currentTime = 0;
+             audio.volume = 1.0;
+             audio.play().catch(() => {});
+           }
+         } catch (e) {}
+       }
+
+       function isKitchenOpenNow(openStr = "09:00", closeStr = "22:00") {
+         const now = new Date();
+         const curMinutes = now.getHours() * 60 + now.getMinutes();
+
+         const [oH, oM] = openStr.split(":").map(Number);
+         const [cH, cM] = closeStr.split(":").map(Number);
+
+         const openMinutes = oH * 60 + oM;
+         const closeMinutes = cH * 60 + cM;
+
+         return curMinutes >= openMinutes && curMinutes <= closeMinutes;
+       }
+
+       function isBeforeCutoff(cutoffStr = "16:00") {
+         const now = new Date();
+         const curMinutes = now.getHours() * 60 + now.getMinutes();
+         const [cH, cM] = cutoffStr.split(":").map(Number);
+         return curMinutes <= cH * 60 + cM;
+       }
+
+       function renderLiveOrderView() {
+         const container = document.getElementById("main-container");
+         if (!container) return;
+
+         const isInstant = !!currentLocation?.allows_instant_orders;
+         let statusBannerHtml = "";
+
+         if (isInstant) {
+           const openTime = currentLocation?.kitchen_open_time || "09:00";
+           const closeTime = currentLocation?.kitchen_close_time || "22:00";
+           const isOpen = isKitchenOpenNow(openTime, closeTime);
+
+           statusBannerHtml = `
+             <div class="bg-gradient-to-r ${isOpen ? "from-emerald-600 to-teal-600" : "from-rose-600 to-orange-600"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
+               <span class="flex items-center gap-1.5">
+                 <span>⚡</span> ${isOpen ? "LIVE KITCHEN OPEN (Instant Delivery)" : "KITCHEN CURRENTLY CLOSED"}
+               </span>
+               <span class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">
+                 ${openTime} - ${closeTime}
+               </span>
+             </div>
+           `;
+         } else {
+           const cutoff = currentLocation?.booking_cutoff_time || "16:00";
+           const slot = currentLocation?.delivery_time || "16:00 - 17:30";
+           const isOpen = isBeforeCutoff(cutoff);
+
+           statusBannerHtml = `
+             <div class="bg-gradient-to-r ${isOpen ? "from-amber-600 via-orange-600 to-rose-600 flashing-badge" : "from-slate-700 to-slate-900"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
+               <span class="flex items-center gap-1.5">
+                 <span>⏰</span> ${isOpen ? `ORDER BEFORE ${cutoff} (Slot: ${slot})` : `BATCH CLOSED AT ${cutoff}`}
+               </span>
+               <span class="bg-white text-slate-950 px-2.5 py-1 rounded-xl text-xs shadow-xs">
+                 ${isOpen ? "Accepting Orders" : "Closed"}
+               </span>
+             </div>
+           `;
+         }
+
+         container.innerHTML = `
+           <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
+             <div class="flex justify-between items-center text-xs">
+               <span class="font-black uppercase tracking-wider text-amber-950">💳 Credit Ledger Summary</span>
+               <span class="bg-white/90 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[10px]" id="main-user-limit-badge">Limit: ₹0</span>
+             </div>
+             <div class="grid grid-cols-2 gap-2 text-xs">
+               <div class="bg-white/20 p-2 rounded-xl border border-white/20 flex items-center justify-between">
+                 <div>
+                   <span class="text-[9px] uppercase font-bold text-amber-950 block">Outstanding Dues</span>
+                   <span class="font-black text-sm text-rose-950" id="main-user-due-display">₹0</span>
+                 </div>
+                 <button onclick="payDuesNow()" id="pay-due-btn" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
+               </div>
+               <div class="bg-white/20 p-2 rounded-xl border border-white/20">
+                 <span class="text-[9px] uppercase font-bold text-amber-950 block">Available Limit</span>
+                 <span class="font-black text-sm text-slate-950" id="main-user-avail-display">₹0</span>
+               </div>
+             </div>
+           </div>
+
+           ${statusBannerHtml}
+
+           <div class="bg-amber-100/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-200 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
+             <button onclick="switchCategory('snacks')" id="tab-btn-snacks" class="bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
+             <button onclick="switchCategory('beverages')" id="tab-btn-beverages" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">☕ Beverages</button>
+             <button onclick="switchCategory('food')" id="tab-btn-food" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">🍛 Food & Meals</button>
+           </div>
+
+           <div class="flex items-center justify-between px-1">
+             <div class="flex items-center gap-1.5">
+               <button onclick="setSubFilter('all')" id="sub-btn-all" class="bg-slate-900 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer">All</button>
+               <button onclick="setSubFilter('veg')" id="sub-btn-veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🟢 Veg</button>
+               <button onclick="setSubFilter('non_veg')" id="sub-btn-non_veg" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">🔴 Non-Veg</button>
+             </div>
+           </div>
+
+           <div id="menu-container" class="space-y-4">
+             <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading categorized menu...</div>
+           </div>
+         `;
+       }
+       function handleCheckoutClick() {
+         if (Object.keys(cart).length === 0) return;
+         const phone = localStorage.getItem("tastea_user_phone");
+         if (!phone) {
+           document.getElementById("auth-modal").classList.remove("hidden");
+           return;
+         }
+
+         let subtotal = Object.values(cart).reduce(
+           (acc, i) => acc + i.price * i.qty,
+           0,
+         );
+         let minOrder = Number(window.currentBuildingMinOrder || 0);
+
+         if (minOrder > 0 && subtotal < minOrder) {
+           alert(
+             `⚠️ Minimum order value for ${currentLocation?.building_name || "this location"} is ₹${minOrder}. Please add more items.`,
+           );
+           return;
+         }
+
+         if (!currentLocation || !currentLocation.id) {
+           document
+             .getElementById("checkout-qr-modal")
+             .classList.remove("hidden");
+         } else {
+           openCartModal();
+         }
+       }
+
+       function closeCheckoutQrModal() {
+         if (html5CheckoutQr) {
+           html5CheckoutQr.stop().catch(() => {});
+           html5CheckoutQr = null;
+         }
+         document.getElementById("checkout-qr-modal").classList.add("hidden");
+       }
+
+       function startCheckoutScanner() {
+         if (html5CheckoutQr) return;
+         html5CheckoutQr = new Html5Qrcode("checkout-reader");
+         html5CheckoutQr
+           .start(
+             { facingMode: "environment" },
+             { fps: 15, qrbox: { width: 200, height: 200 } },
+             async (decodedText) => {
+               try {
+                 let parsedHash = decodedText;
+                 let parsedRoom = null;
+
+                 if (decodedText.includes("http")) {
+                   let urlObj = new URL(decodedText);
+                   parsedHash = urlObj.searchParams.get("qr") || decodedText;
+                   parsedRoom =
+                     urlObj.searchParams.get("room") ||
+                     urlObj.searchParams.get("table");
+                 }
+
+                 if (parsedRoom) {
+                   window.scannedRoomNo = decodeURIComponent(parsedRoom);
+                   localStorage.setItem(
+                     "tastea_last_room",
+                     window.scannedRoomNo,
+                   );
+                 }
+
+                 localStorage.setItem("tastea_last_qr_hash", parsedHash);
+                 const { data: loc } = await supabaseClient
+                   .from("locations")
+                   .select("*")
+                   .eq("qr_code_hash", parsedHash)
+                   .maybeSingle();
+
+                 if (loc) {
+                   currentLocation = loc;
+                   currentBuildingDeliveryCharge = Number(
+                     loc.delivery_charge || 0,
+                   );
+                   window.currentBuildingMinOrder = Number(
+                     loc.min_order_value || 0,
+                   );
+                   window.currentBuildingDiscountType =
+                     loc.discount_type || "flat";
+                   window.currentBuildingDiscountValue = Number(
+                     loc.discount_value || 0,
+                   );
+                   document.getElementById("header-bldg-name").innerText =
+                     loc.building_name.toUpperCase();
+
+                   let roomTxt = window.scannedRoomNo
+                     ? ` • 🚪 ${window.scannedRoomNo}`
+                     : "";
+                   document.getElementById("header-bldg-location").innerText =
+                     `${loc.floor_no || "Hotel"}${roomTxt} • Delivery: ₹${loc.delivery_charge || 0}`;
+
+                   const bannerTime =
+                     document.getElementById("banner-cutoff-time");
+                   if (bannerTime && loc.booking_cutoff_time) {
+                     bannerTime.innerText = loc.booking_cutoff_time;
+                   }
+                 }
+               } catch (e) {}
+
+               html5CheckoutQr
+                 .stop()
+                 .then(() => {
+                   html5CheckoutQr = null;
+                   document
+                     .getElementById("checkout-qr-modal")
+                     .classList.add("hidden");
+                   openCartModal();
+                 })
+                 .catch(() => {
+                   html5CheckoutQr = null;
+                   document
+                     .getElementById("checkout-qr-modal")
+                     .classList.add("hidden");
+                   openCartModal();
+                 });
+             },
+             () => {},
+           )
+           .catch(() => {
+             alert("Camera access denied or unavailable.");
+           });
+       }
+
+       async function checkLiveCategoryStock() {
+         if (!supabaseClient) return;
+         const { data: orders } = await supabaseClient
+           .from("orders")
+           .select("items_json");
+         const { data: menu } = await supabaseClient
+           .from("menu_items")
+           .select("id, name, type");
+         let vegCount = 0,
+           nonVegCount = 0;
+         if (orders && menu) {
+           orders.forEach((ord) => {
+             if (ord.items_json) {
+               ord.items_json.forEach((i) => {
+                 let itemObj = menu.find(
+                   (m) => m.name.toLowerCase() === (i.name || "").toLowerCase(),
+                 );
+                 let isNonVeg =
+                   (itemObj &&
+                     (itemObj.type === "non_veg" ||
+                       itemObj.type === "non-veg")) ||
+                   (i.name || "").toLowerCase().includes("chicken");
+                 if (isNonVeg) nonVegCount += Number(i.qty || 1);
+                 else vegCount += Number(i.qty || 1);
+               });
+             }
+           });
+         }
+         totalVegOrderedToday = vegCount;
+         totalNonVegOrderedToday = nonVegCount;
+       }
+
+       async function checkUserSession() {
+         const savedPhone = localStorage.getItem("tastea_user_phone");
+         const savedName = localStorage.getItem("tastea_user_name");
+
+         if (savedPhone && savedName) {
+           const badge = document.getElementById("user-badge");
+           const userEl = document.getElementById("logged-user-name");
+           if (badge) badge.classList.remove("hidden");
+           if (userEl) userEl.innerText = savedName;
+           await refreshUserCreditStatus(savedPhone);
+         }
+       }
+
+       async function refreshUserCreditStatus(phone) {
+         if (!supabaseClient) return;
+         let { data: emp } = await supabaseClient
+           .from("employees")
+           .select("*")
+           .eq("phone", phone)
+           .maybeSingle();
+
+         if (emp) {
+           let limit = Number(emp.credit_limit || 0);
+           let due = Number(emp.due_amount || 0);
+           currentUserDue = due;
+           let available = Math.max(0, limit - due);
+
+           document.getElementById("main-user-limit-badge").innerText =
+             `Limit: ₹${limit}`;
+           document.getElementById("main-user-due-display").innerText =
+             `₹${due}`;
+           document.getElementById("main-user-avail-display").innerText =
+             `₹${available}`;
+           document
+             .getElementById("main-credit-banner")
+             .classList.remove("hidden");
+
+           const payBtn = document.getElementById("pay-due-btn");
+           if (due > 0) payBtn.classList.remove("hidden");
+           else payBtn.classList.add("hidden");
+         }
+       }
+
+       function payDuesNow() {
+         if (currentUserDue <= 0) return;
+         const phone = localStorage.getItem("tastea_user_phone");
+         const name = localStorage.getItem("tastea_user_name") || "Guest";
+
+         initiateRazorpayPayment(
+           currentUserDue,
+           { name, phone },
+           async (paymentId) => {
+             await supabaseClient
+               .from("employees")
+               .update({ due_amount: 0 })
+               .eq("phone", phone);
+
+             const { data: emp } = await supabaseClient
+               .from("employees")
+               .select("id")
+               .eq("phone", phone)
+               .maybeSingle();
+
+             if (emp) {
+               await supabaseClient
+                 .from("orders")
+                 .update({ payment_status: "paid", payment_ref: paymentId })
+                 .eq("employee_id", emp.id)
+                 .eq("payment_status", "unpaid");
+             }
+
+             alert("🎉 Payment successful! Outstanding dues reset to ₹0.");
+             await refreshUserCreditStatus(phone);
+           },
+         );
+       }
+
+       function handleWhatsAppLogin() {
+         const customerName = document.getElementById("reg-name").value.trim();
+         const customerPhone = document.getElementById("reg-phone").value.trim();
+
+         if (!customerName) return alert("தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.");
+         if (
+           !customerPhone ||
+           customerPhone.length !== 10 ||
+           isNaN(customerPhone)
+         ) {
+           return alert("தயவுசெய்து சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்!");
+         }
+
+         let buildingName = currentLocation
+           ? currentLocation.building_name
+           : "General Office";
+         let roomNo =
+           window.scannedRoomNo ||
+           (currentLocation ? currentLocation.floor_no : "Room N/A");
+         const businessWhatsAppNumber = "919629511751";
+
+         const message = encodeURIComponent(
+           `Hi, I want to verify my Tastea account.\nName: ${customerName}\nMobile: ${customerPhone}\nBuilding: ${buildingName}\nRoom: ${roomNo}`,
+         );
+
+         localStorage.setItem("tastea_user_phone", customerPhone);
+         localStorage.setItem("tastea_user_name", customerName);
+
+         window.open(
+           `https://wa.me/${businessWhatsAppNumber}?text=${message}`,
+           "_blank",
+         );
+
+         document.getElementById("auth-modal").classList.add("hidden");
+         document.getElementById("user-badge").classList.remove("hidden");
+         document.getElementById("logged-user-name").innerText = customerName;
+
+         refreshUserCreditStatus(customerPhone);
+       }
+
+       function togglePaymentInstructions() {
+         const paymentMode = document.querySelector(
+           'input[name="payment-mode"]:checked',
+         ).value;
+         const payNowBox = document.getElementById("pay-now-box");
+         const payLaterBox = document.getElementById("pay-later-box");
+         const payNowLabel = document.getElementById("pay-now-label");
+         const payLaterLabel = document.getElementById("pay-later-label");
+
+         if (paymentMode === "pay_now") {
+           payNowBox.classList.remove("hidden");
+           payLaterBox.classList.add("hidden");
+           payNowLabel.className =
+             "border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
+           payLaterLabel.className =
+             "border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
+         } else {
+           payNowBox.classList.add("hidden");
+           payLaterBox.classList.remove("hidden");
+           payLaterLabel.className =
+             "border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
+           payNowLabel.className =
+             "border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
+         }
+       }
+
+       function calculateDiscountAmount(subtotal) {
+         let discVal = window.currentBuildingDiscountValue || 0;
+         if (discVal <= 0) return 0;
+         if (window.currentBuildingDiscountType === "percentage") {
+           return Math.round((subtotal * discVal) / 100);
+         } else {
+           return Math.min(subtotal, discVal);
+         }
+       }
+
+       async function submitOrder() {
+         if (isSubmittingOrder) return;
+         const phone = localStorage.getItem("tastea_user_phone");
+         const userName = localStorage.getItem("tastea_user_name") || "Employee";
+         if (!phone) {
+           document.getElementById("auth-modal").classList.remove("hidden");
+           return;
+         }
+
+         if (!currentLocation || !currentLocation.id) {
+           alert(
+             "⚠️ Please scan your room or pantry QR standee before placing order.",
+           );
+           document
+             .getElementById("checkout-qr-modal")
+             .classList.remove("hidden");
+           return;
+         }
+
+         const roomVal = document
+           .getElementById("customer-room-no")
+           ?.value.trim();
+         if (!roomVal) {
+           alert("⚠️ Please enter your Room / Suite / Table number!");
+           document.getElementById("customer-room-no")?.focus();
+           return;
+         }
+
+         // --- PASTE STEP 2 HERE ---
+         const isInstantBuilding = !!currentLocation?.allows_instant_orders;
+         if (isInstantBuilding) {
+           const openT = currentLocation?.kitchen_open_time || "09:00";
+           const closeT = currentLocation?.kitchen_close_time || "22:00";
+           if (!isKitchenOpenNow(openT, closeT)) {
+             alert(
+               `⛔ Instant orders are currently closed. Kitchen hours are ${openT} to ${closeT}.`,
+             );
+             return;
+           }
+         } else {
+           const cutoff = currentLocation?.booking_cutoff_time || "16:00";
+           if (!isBeforeCutoff(cutoff)) {
+             alert(
+               `⛔ The ordering cutoff (${cutoff}) for this delivery batch has passed.`,
+             );
+             return;
+           }
+         }
+         // -------------------------
+
+         isSubmittingOrder = true;
+
+         let subtotal = 0,
+           itemsArr = [];
+         Object.values(cart).forEach((i) => {
+           subtotal += i.price * i.qty;
+           itemsArr.push({ id: i.id, name: i.name, price: i.price, qty: i.qty });
+         });
+
+         let minOrder = Number(window.currentBuildingMinOrder || 0);
+         if (minOrder > 0 && subtotal < minOrder) {
+           alert(
+             `⚠️ Minimum order value for ${currentLocation.building_name} is ₹${minOrder}.`,
+           );
+           return;
+         }
+
+         isSubmittingOrder = true;
+
+         let discountAmt = calculateDiscountAmount(subtotal);
+         let discountedSubtotal = Math.max(0, subtotal - discountAmt);
+         let cartTotal =
+           discountedSubtotal +
+           (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
+
+         let { data: existingEmp } = await supabaseClient
+           .from("employees")
+           .select("*")
+           .eq("phone", phone)
+           .maybeSingle();
+
+         let employeeId = existingEmp ? existingEmp.id : null;
+         let currentLimit = Number(existingEmp?.credit_limit || 500);
+         let currentDue = Number(existingEmp?.due_amount || 0);
+
+         const paymentMode = document.querySelector(
+           'input[name="payment-mode"]:checked',
+         ).value;
+
+         if (paymentMode === "pay_later") {
+           let { error: ordErr } = await supabaseClient.from("orders").insert([
+             {
+               employee_id: employeeId,
+               building_id: currentLocation.id,
+               room_no: roomVal,
+               order_type: currentLocation?.allows_instant_orders
+                 ? "instant"
+                 : "scheduled",
+               items_json: itemsArr,
+               total_amount: cartTotal,
+               payment_mode: "pay_later",
+               payment_ref: "LEDGER_CREDIT",
+               payment_status: "unpaid",
+               status: "pending",
+               is_delivered: false,
+             },
+           ]);
+           if (currentLimit <= 0 || currentDue + cartTotal > currentLimit) {
+             alert(
+               "⚠️ Credit limit exceeded. Please choose UPI / Online Payment.",
+             );
+             isSubmittingOrder = false;
+             return;
+           }
+
+           if (!existingEmp) {
+             let { data: newEmp } = await supabaseClient
+               .from("employees")
+               .insert([
+                 {
+                   name: userName,
+                   phone: phone,
+                   current_building_id: currentLocation.id,
+                   credit_limit: 500.0,
+                   due_amount: cartTotal,
+                 },
+               ])
+               .select()
+               .single();
+             if (newEmp) employeeId = newEmp.id;
+           } else {
+             await supabaseClient
+               .from("employees")
+               .update({ due_amount: currentDue + cartTotal })
+               .eq("id", existingEmp.id);
+           }
+
+           const { error: rzpOrdErr } = await supabaseClient
+             .from("orders")
+             .insert([
+               {
+                 employee_id: employeeId,
+                 building_id: currentLocation.id,
+                 room_no: roomVal,
+                 order_type: currentLocation?.allows_instant_orders
+                   ? "instant"
+                   : "scheduled",
+                 items_json: itemsArr,
+                 total_amount: cartTotal,
+                 payment_mode: "pay_now",
+                 payment_ref: paymentId,
+                 payment_status: "paid",
+                 status: "pending",
+                 is_delivered: false,
+               },
+             ]);
+
+           if (rzpOrdErr) {
+             alert("Error recording order: " + rzpOrdErr.message);
+             isSubmittingOrder = false;
+             return;
+           }
+           showSuccessModal(cartTotal, "Pay Later (Credit)", roomVal);
+           cart = {};
+           updateCartUI();
+           closeCartModal();
+           await refreshUserCreditStatus(phone);
+           loadCustomerMenu();
+           isSubmittingOrder = false;
+         } else {
+           // RAZORPAY ONLINE CHECKOUT
+           initiateRazorpayPayment(
+             cartTotal,
+             { name: userName, phone: phone },
+             async (paymentId) => {
+               if (!existingEmp) {
+                 let { data: newEmp } = await supabaseClient
+                   .from("employees")
+                   .insert([
+                     {
+                       name: userName,
+                       phone: phone,
+                       current_building_id: currentLocation.id,
+                       credit_limit: 500.0,
+                       due_amount: 0.0,
+                     },
+                   ])
+                   .select()
+                   .single();
+                 if (newEmp) employeeId = newEmp.id;
+               }
+
+               let { error: ordErr } = await supabaseClient
+                 .from("orders")
+                 .insert([
+                   {
+                     employee_id: employeeId,
+                     building_id: currentLocation.id,
+                     room_no: roomVal,
+                     order_type: currentLocation?.allows_instant_orders
+                       ? "instant"
+                       : "scheduled",
+                     items_json: itemsArr,
+                     total_amount: cartTotal,
+                     payment_mode: "pay_now",
+                     payment_ref: paymentId,
+                     payment_status: "paid",
+                     status: "pending",
+                     is_delivered: false,
+                   },
+                 ]);
+               if (ordErr) {
+                 alert("Error recording order: " + ordErr.message);
+                 isSubmittingOrder = false;
+                 return;
+               }
+
+               showSuccessModal(cartTotal, "Online Paid (Razorpay)", roomVal);
+               cart = {};
+               updateCartUI();
+               closeCartModal();
+               await refreshUserCreditStatus(phone);
+               loadCustomerMenu();
+               isSubmittingOrder = false;
+             },
+           );
+         }
+       }
+
+       async function loadCustomerMenu() {
+         if (!supabaseClient) return;
+
+         const { data } = await supabaseClient
+           .from("menu_items")
+           .select("*")
+           .order("name", { ascending: true });
+         menuItems = data || [];
+
+         let discVal = window.currentBuildingDiscountValue || 0;
+         let discType = window.currentBuildingDiscountType || "flat";
+
+         function matchesCurrentFilters(m) {
+           let itemNameLower = (m.name || "").toLowerCase();
+           let itemType = (m.type || "").toLowerCase();
+
+           let isBev =
+             itemNameLower.includes("tea") ||
+             itemNameLower.includes("coffee") ||
+             itemNameLower.includes("flask") ||
+             itemNameLower.includes("beverage") ||
+             itemNameLower.includes("juice") ||
+             itemNameLower.includes("milk") ||
+             itemType === "beverages";
+           let isFood =
+             itemNameLower.includes("meal") ||
+             itemNameLower.includes("rice") ||
+             itemNameLower.includes("biryani") ||
+             itemNameLower.includes("lunch") ||
+             itemNameLower.includes("dinner") ||
+             itemNameLower.includes("food") ||
+             itemType === "food";
+           let isSnack = !isBev && !isFood;
+
+           let matchesCat =
+             (activeCategory === "snacks" && isSnack) ||
+             (activeCategory === "beverages" && isBev) ||
+             (activeCategory === "food" && isFood);
+
+           let isNonVeg =
+             itemType.includes("non") ||
+             itemNameLower.includes("chicken") ||
+             itemNameLower.includes("mutton") ||
+             itemNameLower.includes("egg");
+           let matchesSub =
+             activeSubFilter === "all" ||
+             (activeSubFilter === "non_veg" && isNonVeg) ||
+             (activeSubFilter === "veg" && !isNonVeg);
+
+           return matchesCat && matchesSub;
+         }
+
+         const activeSpecials = menuItems.filter(
+           (m) => m.is_todays_special && matchesCurrentFilters(m),
+         );
+         const catalogItems = menuItems.filter(
+           (m) => !m.is_todays_special && matchesCurrentFilters(m),
+         );
+
+         // --- 1. RENDER TODAY'S SPECIALS (ORDERABLE) ---
+         let specialsHtml = "";
+         if (activeSpecials.length > 0) {
+           activeSpecials.forEach((m) => {
+             let qty = cart[m.id] ? cart[m.id].qty : 0;
+             let isNonVeg =
+               (m.type || "").toLowerCase().includes("non") ||
+               (m.name || "").toLowerCase().includes("chicken") ||
+               (m.name || "").toLowerCase().includes("egg");
+             let currentCategoryUsed = isNonVeg
+               ? totalNonVegOrderedToday
+               : totalVegOrderedToday;
+             let maxQuota = isNonVeg ? NONVEG_MAX_QUOTA : VEG_MAX_QUOTA;
+             let isSoldOut = currentCategoryUsed >= maxQuota;
+             let slotsAvailable = Math.max(0, maxQuota - currentCategoryUsed);
+
+             let cleanName = m.name
+               .replace(/\s*\(Veg\)/gi, "")
+               .replace(/\s*\(Non-Veg\)/gi, "")
+               .trim();
+             let priceDisplayHtml = `<p class="text-base sm:text-lg font-black text-slate-900 text-left">₹${m.price}</p>`;
+
+             if (discVal > 0) {
+               let discounted =
+                 discType === "percentage"
+                   ? Math.round(m.price - (m.price * discVal) / 100)
+                   : Math.max(0, m.price - discVal);
+               priceDisplayHtml = `<div class="flex items-center gap-2"><p class="text-xs text-slate-400 line-through font-bold">₹${m.price}</p><p class="text-base sm:text-lg font-black text-emerald-700 text-left">₹${discounted}</p></div>`;
+             }
+
+             let categoryBadge = isNonVeg
+               ? `<span class="bg-rose-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🔴 NON-VEG</span>`
+               : `<span class="bg-emerald-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">🟢 VEG</span>`;
+
+             let borderStyle = isNonVeg
+               ? "border-rose-300 hover:border-rose-500 bg-white"
+               : "border-emerald-300 hover:border-emerald-500 bg-white";
+
+             specialsHtml += `
+               <div class="p-4 rounded-2xl shadow-sm border-2 ${borderStyle} flex items-center justify-between gap-3 transition">
+                 <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                   ${m.image_url ? `<img src="${m.image_url}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-xl border border-slate-200 shadow-xs flex-shrink-0" onerror="this.src='/logo.png'"/>` : `<div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 shadow-xs flex-shrink-0 text-2xl"><i class="fa-solid fa-mug-hot"></i></div>`}
+                   <div class="space-y-1.5 min-w-0 flex-1 text-left">
+                     <div class="flex items-center gap-1.5 flex-wrap">
+                       ${categoryBadge}
+                       <span class="text-[9px] font-black bg-orange-500 text-white px-2 py-0.5 rounded-lg flashing-badge shadow-xs whitespace-nowrap">⚡ ${slotsAvailable} LEFT</span>
+                     </div>
+                     <h4 class="font-black text-slate-900 text-sm sm:text-base leading-tight truncate text-left">${cleanName}</h4>
+                     ${priceDisplayHtml}
+                   </div>
+                 </div>
+                 <div class="flex-shrink-0 pl-1">
+                   ${isSoldOut ? `<span class="bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-[10px] uppercase">Sold Out</span>` : qty === 0 ? `<button onclick="updateCart('${m.id}', 1)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition cursor-pointer">Add +</button>` : `<div class="flex items-center gap-1.5 bg-white border border-amber-300 p-1 rounded-xl shadow-inner"><button onclick="updateCart('${m.id}', -1)" class="w-7 h-7 bg-slate-100 rounded-lg font-black flex items-center justify-center text-slate-800 cursor-pointer text-sm">-</button><span class="font-black text-xs px-1 text-slate-900">${qty}</span><button onclick="updateCart('${m.id}', 1)" class="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg font-black flex items-center justify-center cursor-pointer text-sm">+</button></div>`}
+                 </div>
+               </div>`;
+           });
+         } else {
+           specialsHtml = `<div class="col-span-full p-6 bg-white rounded-2xl text-center text-slate-400 text-xs border border-amber-100">No special items active for this category right now.</div>`;
+         }
+
+         // --- 2. RENDER UNASSIGNED MENU CATALOG ---
+         let catalogHtml = "";
+         if (catalogItems.length > 0) {
+           catalogItems.forEach((item) => {
+             let isNonVeg =
+               (item.type || "").toLowerCase().includes("non") ||
+               (item.name || "").toLowerCase().includes("chicken") ||
+               (item.name || "").toLowerCase().includes("egg");
+             let cleanName = item.name
+               .replace(/\s*\(Veg\)/gi, "")
+               .replace(/\s*\(Non-Veg\)/gi, "")
+               .trim();
+
+             catalogHtml += `
+               <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center text-center space-y-2 relative overflow-hidden group">
+                 <span class="absolute top-2 right-2 text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${isNonVeg ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
+                   ${isNonVeg ? "Non-Veg" : "Veg"}
+                 </span>
+                 <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-100 mt-1">
+                   ${item.image_url ? `<img src="${item.image_url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='/logo.png'"/>` : `<i class="fa-solid fa-utensils text-slate-300 text-xl"></i>`}
+                 </div>
+                 <div class="w-full">
+                   <h5 class="text-xs font-bold text-slate-800 truncate" title="${cleanName}">${cleanName}</h5>
+                   <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">₹${item.price}</p>
+                 </div>
+                 <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                   Rotating Daily
+                 </span>
+               </div>`;
+           });
+         } else {
+           catalogHtml = `<div class="col-span-full p-4 text-center text-slate-400 text-xs">All catalog items in this category are active today!</div>`;
+         }
+
+         const menuContainer = document.getElementById("menu-container");
+         if (menuContainer) {
+           menuContainer.innerHTML = `
+             <div class="space-y-2">
+               <div class="flex items-center justify-between px-1">
+                 <h3 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                   <span>🔥</span> Today's Specials (Ready for Dispatch)
+                 </h3>
+               </div>
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                 ${specialsHtml}
+               </div>
+             </div>
+
+             <div class="space-y-2 pt-4 border-t border-amber-200/60">
+               <div class="flex items-center justify-between px-1">
+                 <div>
+                   <h3 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                     <span>📖</span> Tastea Kitchen Menu Catalog
+                   </h3>
+                   <p class="text-[10px] text-slate-500 font-medium">Available on upcoming rotations or advance team orders</p>
+                 </div>
+               </div>
+               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                 ${catalogHtml}
+               </div>
+             </div>
+           `;
+         }
+       }
+
+       function updateCart(itemId, change) {
+         const item = menuItems.find((i) => i.id === itemId);
+         if (!item) return;
+         let cleanName = item.name
+           .replace(/\s*\(Veg\)/gi, "")
+           .replace(/\s*\(Non-Veg\)/gi, "")
+           .trim();
+
+         if (!cart[itemId]) {
+           if (change > 0)
+             cart[itemId] = {
+               id: item.id,
+               name: cleanName,
+               price: item.price,
+               type: item.type,
+               qty: 1,
+             };
+         } else {
+           cart[itemId].qty += change;
+           if (cart[itemId].qty <= 0) delete cart[itemId];
+         }
+         updateCartUI();
+         loadCustomerMenu();
+       }
+
+       function updateCartUI() {
+         let totalItems = 0,
+           subtotal = 0;
+         Object.values(cart).forEach((i) => {
+           totalItems += i.qty;
+           subtotal += i.price * i.qty;
+         });
+
+         let discountAmt = calculateDiscountAmount(subtotal);
+         let discountedSubtotal = Math.max(0, subtotal - discountAmt);
+         let cartTotal =
+           discountedSubtotal +
+           (totalItems > 0 ? currentBuildingDeliveryCharge : 0);
+
+         document.getElementById("floating-total").innerText = `₹${cartTotal}`;
+         document.getElementById("modal-grand-total").innerText =
+           `₹${cartTotal}`;
+
+         const bar = document.getElementById("checkout-bar");
+         if (bar) {
+           if (totalItems > 0) bar.classList.remove("hidden");
+           else bar.classList.add("hidden");
+         }
+       }
+
+       function openCartModal() {
+         if (Object.keys(cart).length === 0) return;
+         let html = "";
+         let subtotal = 0;
+
+         Object.values(cart).forEach((i) => {
+           subtotal += i.price * i.qty;
+           html += `<div class="py-2 flex justify-between items-center text-xs"><div><h5 class="font-extrabold text-slate-900">${i.name}</h5><p class="text-slate-500 text-[10px]">₹${i.price} x ${i.qty}</p></div><span class="font-black text-slate-900">₹${i.price * i.qty}</span></div>`;
+         });
+
+         let discountAmt = calculateDiscountAmount(subtotal);
+         let discountedSubtotal = Math.max(0, subtotal - discountAmt);
+         let cartTotal =
+           discountedSubtotal +
+           (Object.keys(cart).length > 0 ? currentBuildingDeliveryCharge : 0);
+
+         if (discountAmt > 0) {
+           let discLabel =
+             window.currentBuildingDiscountType === "percentage"
+               ? `${window.currentBuildingDiscountValue}% Off`
+               : `₹${window.currentBuildingDiscountValue} Off`;
+           html += `<div class="py-2 flex justify-between items-center text-xs text-emerald-700 font-bold border-t border-dashed"><span>Building Discount (${discLabel})</span><span>-₹${discountAmt}</span></div>`;
+         }
+
+         if (currentBuildingDeliveryCharge > 0) {
+           html += `<div class="py-2 flex justify-between items-center text-xs text-indigo-700 font-bold border-t border-dashed"><span>Delivery Charge</span><span>₹${currentBuildingDeliveryCharge}</span></div>`;
+         }
+
+         if (currentUserDue > 0) {
+           html += `<div class="py-2 flex justify-between items-center text-xs text-rose-700 font-bold border-t border-dashed"><span>Previous Ledger Due</span><span>₹${currentUserDue}</span></div>`;
+         }
+
+         document.getElementById("cart-items-list").innerHTML = html;
+         document.getElementById("modal-grand-total").innerText =
+           `₹${cartTotal}`;
+
+         const roomInput = document.getElementById("customer-room-no");
+         const roomLockTag = document.getElementById("room-lock-tag");
+         if (roomInput) {
+           if (window.scannedRoomNo) {
+             roomInput.value = window.scannedRoomNo;
+             roomInput.readOnly = true;
+             roomInput.classList.add("bg-slate-100", "text-slate-600");
+             if (roomLockTag) roomLockTag.innerText = "Locked from QR";
+           } else {
+             roomInput.readOnly = false;
+             roomInput.classList.remove("bg-slate-100", "text-slate-600");
+             if (roomLockTag) roomLockTag.innerText = "Required for Delivery";
+           }
+         }
+
+         document.getElementById("cart-modal").classList.remove("hidden");
+         updateCartUI();
+         togglePaymentInstructions();
+       }
+
+       function closeCartModal() {
+         document.getElementById("cart-modal").classList.add("hidden");
+       }
+
+       function showSuccessModal(total, mode, roomVal) {
+         let bldgText = currentLocation
+           ? `${currentLocation.building_name} [${roomVal || "Room"}]`
+           : `Office [${roomVal || "Room"}]`;
+         document.getElementById("succ-bldg").innerText = bldgText;
+         document.getElementById("succ-mode").innerText = mode;
+         document.getElementById("succ-total").innerText = "₹" + total;
+         document
+           .getElementById("order-success-modal")
+           .classList.remove("hidden");
+       }
+
+       function closeSuccessModal() {
+         document.getElementById("order-success-modal").classList.add("hidden");
+       }
+
+       async function openHistoryModal() {
+         const phone = localStorage.getItem("tastea_user_phone");
+         if (!phone) {
+           document.getElementById("auth-modal").classList.remove("hidden");
+           return;
+         }
+         document.getElementById("history-modal").classList.remove("hidden");
+
+         let { data: emp } = await supabaseClient
+           .from("employees")
+           .select("*")
+           .eq("phone", phone)
+           .maybeSingle();
+         if (!emp) return;
+
+         let { data: orders } = await supabaseClient
+           .from("orders")
+           .select("*, locations(building_name, floor_no)")
+           .eq("employee_id", emp.id)
+           .order("created_at", { ascending: false });
+
+         let historyContainer = document.getElementById("user-history-list");
+         if (orders && orders.length > 0) {
+           let html = "";
+           orders.forEach((ord) => {
+             let dateStr = new Date(ord.created_at).toLocaleString();
+             let bldg = ord.locations
+               ? `${ord.locations.building_name} [${ord.room_no || ord.locations.floor_no}]`
+               : "Office Desk";
+             let itemsStr = (ord.items_json || [])
+               .map((i) => `${i.name} (x${i.qty})`)
+               .join(", ");
+             html += `<div class="bg-slate-50 p-3 rounded-xl border space-y-1"><div class="flex justify-between text-[10px] text-slate-500 font-bold"><span>${dateStr}</span><span class="uppercase">${ord.payment_mode}</span></div><div class="font-extrabold text-xs">🏢 ${bldg}</div><div class="text-slate-600">${itemsStr}</div><div class="text-right font-black text-amber-600 text-sm">₹${ord.total_amount}</div></div>`;
+           });
+           historyContainer.innerHTML = html;
+         } else {
+           historyContainer.innerHTML = `<p class="text-center text-slate-400 py-4">No past orders found.</p>`;
+         }
+       }
+
+       function closeHistoryModal() {
+         document.getElementById("history-modal").classList.add("hidden");
+       }
+
+       document.addEventListener("DOMContentLoaded", () => {
+         initCustomerPortal();
+       });
     </script>
   </body>
 </html>
