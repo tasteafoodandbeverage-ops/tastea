@@ -1299,27 +1299,31 @@
               .eq("id", existingEmp.id);
           }
 
-          let { error: ordErr } = await supabaseClient.from("orders").insert([
-            {
-              employee_id: employeeId,
-              building_id: currentLocation.id,
-              room_no: roomVal,
-              items_json: itemsArr,
-              total_amount: cartTotal,
-              payment_mode: "pay_later",
-              payment_ref: "LEDGER_CREDIT",
-              payment_status: "unpaid",
-              status: "pending",
-              is_delivered: false,
-            },
-          ]);
+          const { error: rzpOrdErr } = await supabaseClient
+            .from("orders")
+            .insert([
+              {
+                employee_id: employeeId,
+                building_id: currentLocation.id,
+                room_no: roomVal,
+                order_type: currentLocation?.allows_instant_orders
+                  ? "instant"
+                  : "scheduled",
+                items_json: itemsArr,
+                total_amount: cartTotal,
+                payment_mode: "pay_now",
+                payment_ref: paymentId,
+                payment_status: "paid",
+                status: "pending",
+                is_delivered: false,
+              },
+            ]);
 
-          if (ordErr) {
-            alert("Error placing order: " + ordErr.message);
+          if (rzpOrdErr) {
+            alert("Error recording order: " + rzpOrdErr.message);
             isSubmittingOrder = false;
             return;
           }
-
           showSuccessModal(cartTotal, "Pay Later (Credit)", roomVal);
           cart = {};
           updateCartUI();
