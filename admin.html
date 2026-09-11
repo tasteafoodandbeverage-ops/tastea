@@ -15,6 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -359,7 +360,7 @@
                 class="uppercase text-[9px] tracking-wider sticky top-0 bg-slate-200 dark:bg-slate-900 text-slate-800 dark:text-amber-400 border-b border-slate-300 dark:border-slate-800 font-bold"
               >
                 <tr>
-                  <th class="p-3">Time</th>
+                  <th class="p-3">Time (IST)</th>
                   <th class="p-3">Building / Spot</th>
                   <th class="p-3">Guest / Staff</th>
                   <th class="p-3">Phone</th>
@@ -1373,8 +1374,12 @@
         tableBody.innerHTML = filtered
           .map((o) => {
             let timeStr = o.created_at
-              ? o.created_at.split("T")[1]?.substring(0, 5)
-              : "";
+              ? new Date(o.created_at).toLocaleTimeString("en-IN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                })
+              : "--:--";
 
             let roomBadge = o.room_no
               ? `<span class="bg-amber-500/20 text-amber-400 font-black px-1.5 py-0.5 rounded text-[10px] border border-amber-500/30">🚪 ${o.room_no}</span>`
@@ -1406,7 +1411,7 @@
 
             return `
               <tr class="border-b border-slate-300 dark:border-slate-800">
-                <td class="p-3 font-mono">${timeStr}</td>
+                <td class="p-3 font-mono font-bold text-amber-400">${timeStr}</td>
                 <td class="p-3">${locStr}</td>
                 <td class="p-3 font-bold">${guestName}</td>
                 <td class="p-3 font-mono">${phone}</td>
@@ -2174,10 +2179,18 @@
                 dues > limit
                   ? "text-rose-600 font-black"
                   : "text-slate-700 dark:text-slate-300";
+
+              let realOrderCount = allFetchedOrders.filter(
+                (o) =>
+                  String(o.employee_id) === String(emp.id) ||
+                  (o.employees?.phone &&
+                    String(o.employees.phone) === String(phone)),
+              ).length;
+
               let reminderBtn =
                 dues > 0
-                  ? `<button onclick="sendDueReminderWhatsApp('${phone}', '${name}', ${dues})" class="bg-emerald-600 text-white px-2 py-1 rounded-xl font-bold text-[10px] cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Remind</button>`
-                  : `<span class="opacity-40 text-[10px]">No Dues</span>`;
+                  ? `<button onclick="sendDueReminderWhatsApp('${phone}', '${name}', ${dues})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-xl font-bold text-[10px] cursor-pointer shadow-xs"><i class="fa-brands fa-whatsapp"></i> Remind (₹${dues})</button>`
+                  : `<span class="opacity-40 text-[10px] font-bold">No Dues (Paid)</span>`;
 
               return `
                 <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
@@ -2190,7 +2203,7 @@
                   </td>
                   <td class="p-3 font-mono ${dueColor}">₹${dues}</td>
                   <td class="p-3 font-mono text-emerald-600 font-bold">₹${spendAvailable}</td>
-                  <td class="p-3 font-mono">${emp.total_orders || 0} orders</td>
+                  <td class="p-3 font-mono font-bold text-amber-500">${realOrderCount} orders</td>
                   <td class="p-3">${reminderBtn}</td>
                 </tr>`;
             })
@@ -2744,7 +2757,11 @@
               : filteredOrders
                   .map((o) => {
                     let time = o.created_at
-                      ? o.created_at.slice(11, 16)
+                      ? new Date(o.created_at).toLocaleTimeString("en-IN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        })
                       : "--:--";
                     let loc = o.locations
                       ? `${o.locations.building_name} [${o.room_no || o.locations.floor_no || "Room"}]`
@@ -2760,7 +2777,7 @@
 
                     return `
                   <tr class="border-b border-slate-300 dark:border-slate-800 text-xs">
-                    <td class="p-3 font-mono">${time}</td>
+                    <td class="p-3 font-mono font-bold text-amber-400">${time}</td>
                     <td class="p-3 font-bold">${loc}</td>
                     <td class="p-3">${o.employees?.name || "Guest"}</td>
                     <td class="p-3 font-mono">${o.employees?.phone || "N/A"}</td>
@@ -2932,7 +2949,7 @@
                     <td class="p-3 font-black ${isOverLimit ? "text-rose-500 text-sm" : "text-amber-500"}">₹${due}</td>
                     <td class="p-3">${riskBadge}</td>
                     <td class="p-3 text-center">
-                      ${due > 0 ? `<button onclick="sendDueReminderWhatsApp('${emp.phone}', '${emp.name}', ${due})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Remind</button>` : '<span class="text-slate-500 text-[10px]">Settled</span>'}
+                      ${due > 0 ? `<button onclick="sendDueReminderWhatsApp('${emp.phone}', '${emp.name}', ${due})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer shadow-xs"><i class="fa-brands fa-whatsapp"></i> Remind (₹${due})</button>` : '<span class="text-slate-500 text-[10px]">Settled</span>'}
                     </td>
                   </tr>`;
                   })
@@ -2996,7 +3013,7 @@
         );
         doc.setFont("helvetica", "normal");
         doc.setFontSize(10);
-        doc.text("Generated: " + new Date().toLocaleString(), 14, 28);
+        doc.text("Generated: " + new Date().toLocaleString("en-IN"), 14, 28);
 
         const tableElem = document.querySelector("#admin-report-content table");
         if (tableElem && doc.autoTable) {
@@ -3040,24 +3057,43 @@
       };
 
       window.printDailyOperationsReport = function () {
+        const content = document.getElementById(
+          "admin-report-content",
+        )?.innerHTML;
+        if (!content || content.trim() === "") {
+          alert("Please select a report category first.");
+          return;
+        }
+
         const totalSales = allFetchedOrders.reduce(
           (sum, o) => sum + Number(o.total_amount || 0),
           0,
         );
-        const reportWindow = window.open("", "_blank");
-        reportWindow.document.write(`
+
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+          alert(
+            "Please allow popups in your browser to print the official report.",
+          );
+          return;
+        }
+
+        printWindow.document.write(`
+          <!DOCTYPE html>
           <html>
             <head>
               <title>Tastea Operations Audit Report</title>
+              <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
               <style>
-                body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 24px; color: #0f172a; }
+                body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 24px; color: #0f172a; margin: 0; }
                 .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; }
                 table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 11px; }
                 th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
-                th { background: #f8fafc; font-weight: bold; text-transform: uppercase; }
+                th { background: #f8fafc; font-weight: bold; text-transform: uppercase; color: #0f172a; }
+                button { display: none !important; }
               </style>
             </head>
-            <body onload="window.print(); window.close();">
+            <body>
               <div class="header">
                 <div>
                   <h2 style="margin:0; text-transform: uppercase;">Tastea Food & Beverage</h2>
@@ -3068,10 +3104,16 @@
                   <p style="margin:2px 0 0 0; font-size: 12px; color: #047857; font-weight: 900;">Total Orders: ₹${totalSales}</p>
                 </div>
               </div>
-              ${document.getElementById("admin-report-content").innerHTML}
+              <div>${content}</div>
+              <script>
+                window.onload = function() {
+                  window.focus();
+                  setTimeout(function() { window.print(); }, 400);
+                };
+              <\/script>
             </body>
           </html>`);
-        reportWindow.document.close();
+        printWindow.document.close();
       };
 
       window.shareTodaysMenuViaWhatsApp = function () {
