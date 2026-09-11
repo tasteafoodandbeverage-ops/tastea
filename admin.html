@@ -1540,28 +1540,48 @@
       };
 
       window.saveMenuItem = async function () {
-        const name = document.getElementById("m-name").value.trim();
-        const price = Number(document.getElementById("m-price").value || 0);
-        const category = document.getElementById("m-category").value;
-        const diet = document.getElementById("m-diet").value;
-        const image_url = document.getElementById("m-image").value.trim();
-        if (!name || price <= 0) return alert("Enter valid name and price.");
+        const name = document.getElementById("m-name")?.value.trim();
+        const price = Number(document.getElementById("m-price")?.value || 0);
+        const category = document.getElementById("m-category")?.value;
+        const diet = document.getElementById("m-diet")?.value;
+        const image_url = document.getElementById("m-image")?.value.trim();
+
+        if (!name || price <= 0) {
+          alert("⚠️ Please enter a valid Item Name and Price!");
+          return;
+        }
+
         const formattedName =
           diet === "non_veg" ? `${name} (Non-Veg)` : `${name} (Veg)`;
-        if (supabaseClient) {
-          await supabaseClient.from("menu_items").insert([
-            {
-              name: formattedName,
-              price,
-              type: category,
-              image_url,
-              is_todays_special: false,
-            },
-          ]);
-        }
-        loadMenuInventory();
-      };
 
+        if (!supabaseClient) {
+          alert("❌ Database client not initialized.");
+          return;
+        }
+
+        const { error } = await supabaseClient.from("menu_items").insert([
+          {
+            name: formattedName,
+            price: price,
+            type: category,
+            image_url: image_url || "/logo.png",
+            is_todays_special: false,
+          },
+        ]);
+
+        if (error) {
+          console.error("Supabase Menu Insert Error:", error);
+          alert("❌ Failed to add item: " + error.message);
+          return;
+        }
+
+        alert("✅ Menu item saved to master catalog!");
+        document.getElementById("m-name").value = "";
+        document.getElementById("m-price").value = "";
+        document.getElementById("m-image").value = "";
+        closeMenuModal();
+        await loadMenuInventory();
+      };
       window.deleteMenu = async function (id) {
         if (!confirm("Delete item?")) return;
         if (supabaseClient) {
