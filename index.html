@@ -8,7 +8,12 @@
     <title>Tastea - Corporate Snack & Flask Delivery</title>
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
     />
     <link rel="icon" type="image/png" href="/logo.png" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -23,10 +28,40 @@
       rel="stylesheet"
     />
     <style>
-      body {
-        overscroll-behavior-y: contain;
-        background: #fffbeb;
+      :root {
+        --sat: env(safe-area-inset-top);
+        --sab: env(safe-area-inset-bottom);
       }
+
+      * {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
+      }
+
+      input,
+      textarea {
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      body {
+        overscroll-behavior-y: none;
+        background: #fffbeb;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .native-tap {
+        transition:
+          transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.12s ease;
+      }
+      .native-tap:active {
+        transform: scale(0.96);
+        opacity: 0.88;
+      }
+
       @keyframes pulse-fast {
         0%,
         100% {
@@ -34,17 +69,32 @@
           transform: scale(1);
         }
         50% {
-          opacity: 0.4;
-          transform: scale(1.05);
+          opacity: 0.45;
+          transform: scale(1.03);
         }
       }
       .flashing-badge {
         animation: pulse-fast 1s infinite ease-in-out;
       }
-      @keyframes pop-in {
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+          opacity: 0.5;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .sheet-slide-up {
+        animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes popIn {
         0% {
           opacity: 0;
-          transform: scale(0.9) translateY(20px);
+          transform: scale(0.88) translateY(16px);
         }
         100% {
           opacity: 1;
@@ -52,7 +102,7 @@
         }
       }
       .animate-pop-in {
-        animation: pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
     </style>
   </head>
@@ -113,14 +163,20 @@
         <div class="flex items-center gap-2 min-w-0">
           <button
             id="install-app-btn"
-            onclick="installPwaApp()"
-            class="bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-black items-center gap-1 cursor-pointer whitespace-nowrap shadow-md hidden"
+            onclick="
+              triggerHaptic('light');
+              installPwaApp();
+            "
+            class="native-tap bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-black items-center gap-1 cursor-pointer whitespace-nowrap shadow-md hidden"
           >
             <i class="fa-solid fa-bolt"></i> 50% Off App
           </button>
           <button
-            onclick="openHistoryModal()"
-            class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs"
+            onclick="
+              triggerHaptic('light');
+              openHistoryModal();
+            "
+            class="native-tap bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs"
           >
             📜 History
           </button>
@@ -146,10 +202,10 @@
       </div>
     </main>
 
-    <!-- FLOATING CHECKOUT BAR -->
+    <!-- FLOATING NATIVE CHECKOUT BAR -->
     <div
       id="checkout-bar"
-      class="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-amber-500/30 p-3.5 shadow-2xl z-40 hidden"
+      class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-amber-500/30 p-3.5 shadow-2xl z-40 hidden"
     >
       <div
         class="max-w-4xl mx-auto flex justify-between items-center text-white"
@@ -165,8 +221,11 @@
           </p>
         </div>
         <button
-          onclick="handleCheckoutClick()"
-          class="bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black px-5 py-3 rounded-xl text-xs transition shadow-lg cursor-pointer transform hover:scale-105"
+          onclick="
+            triggerHaptic('medium');
+            handleCheckoutClick();
+          "
+          class="native-tap bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black px-6 py-3 rounded-2xl text-xs transition shadow-lg cursor-pointer"
         >
           Order 🚀
         </button>
@@ -176,7 +235,7 @@
     <!-- FLASH 50% DISCOUNT & INSTALL PROMO POPUP -->
     <div
       id="flash-promo-modal"
-      class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
     >
       <div
         class="bg-gradient-to-b from-amber-400 via-orange-400 to-amber-500 rounded-3xl p-1 shadow-2xl max-w-sm w-full animate-pop-in"
@@ -186,8 +245,11 @@
         >
           <button
             type="button"
-            onclick="closeFlashPromo()"
-            class="absolute top-3 right-3 text-slate-400 hover:text-white w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center font-bold text-xs cursor-pointer"
+            onclick="
+              triggerHaptic('light');
+              closeFlashPromo();
+            "
+            class="native-tap absolute top-3 right-3 text-slate-400 hover:text-white w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center font-bold text-xs cursor-pointer"
           >
             ✕
           </button>
@@ -230,15 +292,21 @@
           <div class="space-y-2 pt-1">
             <button
               type="button"
-              onclick="claimInstallOffer()"
-              class="w-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-black py-3 rounded-xl text-xs uppercase shadow-lg cursor-pointer tracking-wider flex items-center justify-center gap-2 transform hover:scale-[1.02] transition"
+              onclick="
+                triggerHaptic('success');
+                claimInstallOffer();
+              "
+              class="native-tap w-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase shadow-lg cursor-pointer tracking-wider flex items-center justify-center gap-2"
             >
               <i class="fa-solid fa-download"></i> Install App & Claim 50% 🚀
             </button>
             <button
               type="button"
-              onclick="closeFlashPromo()"
-              class="text-[11px] text-slate-400 hover:text-slate-200 font-semibold cursor-pointer underline"
+              onclick="
+                triggerHaptic('light');
+                closeFlashPromo();
+              "
+              class="text-[11px] text-slate-400 hover:text-slate-200 font-semibold cursor-pointer underline block w-full py-1"
             >
               Continue to menu first
             </button>
@@ -250,11 +318,14 @@
     <!-- DAILY PANTRY / FLOOR QR SCAN MODAL -->
     <div
       id="checkout-qr-modal"
-      class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
     >
       <div
-        class="bg-white w-full max-w-md rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-amber-200"
+        class="bg-white w-full max-w-md rounded-t-[32px] sm:rounded-3xl p-6 text-center space-y-4 shadow-2xl border-t sm:border border-amber-200 sheet-slide-up"
       >
+        <div
+          class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-1 sm:hidden"
+        ></div>
         <div class="flex justify-between items-center border-b pb-2">
           <h3
             class="font-black text-slate-900 text-sm uppercase tracking-wider text-amber-700"
@@ -262,8 +333,11 @@
             📍 Scan Campus / Room Standee QR
           </h3>
           <button
-            onclick="closeCheckoutQrModal()"
-            class="text-slate-400 hover:text-slate-700 font-bold text-xs cursor-pointer"
+            onclick="
+              triggerHaptic('light');
+              closeCheckoutQrModal();
+            "
+            class="native-tap text-slate-400 hover:text-slate-700 font-bold text-xs cursor-pointer p-1"
           >
             ✕ Close
           </button>
@@ -277,22 +351,28 @@
           class="w-full rounded-2xl overflow-hidden bg-slate-100 border min-h-[220px]"
         ></div>
         <button
-          onclick="startCheckoutScanner()"
-          class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase shadow-md cursor-pointer flex items-center justify-center gap-2"
+          onclick="
+            triggerHaptic('light');
+            startCheckoutScanner();
+          "
+          class="native-tap w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase shadow-md cursor-pointer flex items-center justify-center gap-2"
         >
           <i class="fa-solid fa-camera"></i> Start Scanner 📸
         </button>
       </div>
     </div>
 
-    <!-- PARTY & CELEBRATION CATERING MODAL -->
+    <!-- PARTY & CELEBRATION CATERING BOTTOM SHEET -->
     <div
       id="bulk-enquiry-modal"
-      class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
     >
       <div
-        class="bg-white w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl border-2 border-amber-400 text-left my-auto max-h-[92vh] overflow-y-auto"
+        class="bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl border-t sm:border-2 border-amber-400 text-left my-auto max-h-[92vh] overflow-y-auto sheet-slide-up"
       >
+        <div
+          class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-1 sm:hidden"
+        ></div>
         <div
           class="flex justify-between items-start border-b border-amber-100 pb-3"
         >
@@ -314,8 +394,11 @@
           </div>
           <button
             type="button"
-            onclick="closeBulkEnquiryModal()"
-            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 font-bold flex items-center justify-center cursor-pointer transition"
+            onclick="
+              triggerHaptic('light');
+              closeBulkEnquiryModal();
+            "
+            class="native-tap w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 font-bold flex items-center justify-center cursor-pointer transition"
           >
             ✕
           </button>
@@ -331,29 +414,41 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               type="button"
-              onclick="selectPartyType(this, 'Office Birthday / Farewell')"
-              class="party-type-btn border-2 border-amber-400 bg-amber-50 text-slate-900 p-2 rounded-2xl text-center cursor-pointer font-extrabold text-[11px] shadow-xs"
+              onclick="
+                triggerHaptic('light');
+                selectPartyType(this, 'Office Birthday / Farewell');
+              "
+              class="native-tap party-type-btn border-2 border-amber-400 bg-amber-50 text-slate-900 p-2 rounded-2xl text-center cursor-pointer font-extrabold text-[11px] shadow-xs"
             >
               🎂 Birthday / Farewell
             </button>
             <button
               type="button"
-              onclick="selectPartyType(this, 'Team Milestone & Win')"
-              class="party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs"
+              onclick="
+                triggerHaptic('light');
+                selectPartyType(this, 'Team Milestone & Win');
+              "
+              class="native-tap party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs"
             >
               🏆 Team Win / Bash
             </button>
             <button
               type="button"
-              onclick="selectPartyType(this, 'Executive High-Tea')"
-              class="party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs"
+              onclick="
+                triggerHaptic('light');
+                selectPartyType(this, 'Executive High-Tea');
+              "
+              class="native-tap party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs"
             >
               ☕ Executive High-Tea
             </button>
             <button
               type="button"
-              onclick="selectPartyType(this, 'Custom Feast')"
-              class="party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs"
+              onclick="
+                triggerHaptic('light');
+                selectPartyType(this, 'Custom Feast');
+              "
+              class="native-tap party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs"
             >
               ✨ Custom Feast
             </button>
@@ -466,7 +561,7 @@
           </div>
         </div>
 
-        <!-- 3. Whole Master Catalog Checkbox List (Names only, no price) -->
+        <!-- 3. Whole Master Catalog Checkbox List -->
         <div class="space-y-1.5 pt-1">
           <div class="flex justify-between items-center">
             <label
@@ -491,7 +586,7 @@
           <textarea
             id="party-notes"
             rows="2"
-            placeholder="Special instructions? (e.g. 2 Tea Flasks + 1 Coffee Flask, spicy samosas, branded paper cups)"
+            placeholder="Special instructions? (e.g. 2 Tea Flasks + 1 Coffee Flask, spicy samosas, paper cups)"
             class="w-full bg-slate-50 border p-2 rounded-xl font-medium text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none mt-1"
           ></textarea>
         </div>
@@ -500,8 +595,11 @@
         <div class="pt-1">
           <button
             type="button"
-            onclick="submitPartyCateringEnquiry()"
-            class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black py-3.5 rounded-2xl text-xs sm:text-sm cursor-pointer shadow-lg flex items-center justify-center gap-2 uppercase tracking-wider transform hover:scale-[1.01] transition active:scale-98"
+            onclick="
+              triggerHaptic('success');
+              submitPartyCateringEnquiry();
+            "
+            class="native-tap w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black py-3.5 rounded-2xl text-xs sm:text-sm cursor-pointer shadow-lg flex items-center justify-center gap-2 uppercase tracking-wider"
           >
             <i class="fa-brands fa-whatsapp text-base"></i> Enquiry for Special
             Price in WhatsApp 🚀
@@ -513,11 +611,14 @@
     <!-- MANDATORY AUTH LOGIN MODAL -->
     <div
       id="auth-modal"
-      class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden"
+      class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
     >
       <div
-        class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl border border-amber-100"
+        class="bg-white w-full max-w-md rounded-t-[32px] sm:rounded-3xl p-6 space-y-4 shadow-2xl border-t sm:border border-amber-100 sheet-slide-up"
       >
+        <div
+          class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-1 sm:hidden"
+        ></div>
         <div class="text-center space-y-1">
           <span class="text-3xl">☕</span>
           <h3
@@ -555,8 +656,11 @@
           </div>
           <button
             type="button"
-            onclick="handleWhatsAppLogin()"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-2xl text-xs cursor-pointer shadow-md mt-2 flex items-center justify-center gap-2"
+            onclick="
+              triggerHaptic('success');
+              handleWhatsAppLogin();
+            "
+            class="native-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-2xl text-xs cursor-pointer shadow-md mt-2 flex items-center justify-center gap-2"
           >
             <i class="fa-brands fa-whatsapp text-sm"></i> Verify via WhatsApp 🚀
           </button>
@@ -570,7 +674,7 @@
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden"
     >
       <div
-        class="bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-amber-200"
+        class="bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-amber-200 animate-pop-in"
       >
         <div
           class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner"
@@ -604,8 +708,11 @@
           </div>
         </div>
         <button
-          onclick="closeSuccessModal()"
-          class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-black py-3 rounded-2xl text-xs cursor-pointer shadow-md uppercase tracking-wider"
+          onclick="
+            triggerHaptic('light');
+            closeSuccessModal();
+          "
+          class="native-tap w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-black py-3 rounded-2xl text-xs cursor-pointer shadow-md uppercase tracking-wider"
         >
           Got It, Thanks! 🚀
         </button>
@@ -615,11 +722,14 @@
     <!-- HISTORY MODAL -->
     <div
       id="history-modal"
-      class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
     >
       <div
-        class="bg-white w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto border border-amber-100"
+        class="bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-3xl p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto border-t sm:border border-amber-100 sheet-slide-up"
       >
+        <div
+          class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-1 sm:hidden"
+        ></div>
         <div class="flex justify-between items-center border-b pb-3">
           <h3
             class="font-black text-slate-900 text-sm uppercase tracking-wider"
@@ -627,8 +737,11 @@
             📜 My Order History
           </h3>
           <button
-            onclick="closeHistoryModal()"
-            class="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer"
+            onclick="
+              triggerHaptic('light');
+              closeHistoryModal();
+            "
+            class="native-tap text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer p-1"
           >
             ✕ Close
           </button>
@@ -639,14 +752,17 @@
       </div>
     </div>
 
-    <!-- CART MODAL -->
+    <!-- NATIVE CART BOTTOM SHEET -->
     <div
       id="cart-modal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
     >
       <div
-        class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-amber-100"
+        class="bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-3xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto border-t sm:border border-amber-100 sheet-slide-up"
       >
+        <div
+          class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-1 sm:hidden"
+        ></div>
         <div
           class="flex justify-between items-center border-b border-slate-100 pb-3"
         >
@@ -656,8 +772,11 @@
             🛒 Your Order Summary
           </h3>
           <button
-            onclick="closeCartModal()"
-            class="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer"
+            onclick="
+              triggerHaptic('light');
+              closeCartModal();
+            "
+            class="native-tap text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer p-1"
           >
             ✕ Close
           </button>
@@ -699,27 +818,33 @@
           <div class="grid grid-cols-2 gap-3 text-xs">
             <label
               id="pay-now-label"
-              class="border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition"
+              class="native-tap border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition"
             >
               <input
                 type="radio"
                 name="payment-mode"
                 value="pay_now"
                 checked
-                onchange="togglePaymentInstructions()"
+                onchange="
+                  triggerHaptic('light');
+                  togglePaymentInstructions();
+                "
                 class="text-amber-600 focus:ring-amber-500"
               />
               <span>UPI / Online (Razorpay)</span>
             </label>
             <label
               id="pay-later-label"
-              class="border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition"
+              class="native-tap border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition"
             >
               <input
                 type="radio"
                 name="payment-mode"
                 value="pay_later"
-                onchange="togglePaymentInstructions()"
+                onchange="
+                  triggerHaptic('light');
+                  togglePaymentInstructions();
+                "
                 class="text-amber-600 focus:ring-amber-500"
               />
               <span>Pay Later (Credit)</span>
@@ -766,8 +891,11 @@
             >
           </div>
           <button
-            onclick="submitOrder()"
-            class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black px-6 py-3.5 rounded-2xl text-xs transition shadow-lg cursor-pointer"
+            onclick="
+              triggerHaptic('medium');
+              submitOrder();
+            "
+            class="native-tap bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black px-6 py-3.5 rounded-2xl text-xs transition shadow-lg cursor-pointer"
           >
             Confirm & Place Order ✨
           </button>
@@ -775,7 +903,7 @@
       </div>
     </div>
 
-    <!-- MAIN JAVASCRIPT ENGINE -->
+    <!-- MAIN APP JAVASCRIPT ENGINE -->
     <script>
       const SUPABASE_URL = "https://nqracjckmojkttgoemsl.supabase.co";
       const SUPABASE_KEY = "sb_publishable_66dRKnwJ75Z-U3wKOHgM2g_MfrpRcEE";
@@ -793,6 +921,18 @@
       const VEG_MAX_QUOTA = 50;
       const NONVEG_MAX_QUOTA = 50;
       let html5CheckoutQr = null;
+
+      // NATIVE HAPTIC FEEDBACK ENGINE
+      function triggerHaptic(style = "light") {
+        if ("vibrate" in navigator) {
+          try {
+            if (style === "light") navigator.vibrate(10);
+            else if (style === "medium") navigator.vibrate(20);
+            else if (style === "success") navigator.vibrate([15, 40, 25]);
+            else if (style === "warning") navigator.vibrate([30, 40, 30]);
+          } catch (e) {}
+        }
+      }
 
       document.addEventListener(
         "click",
@@ -913,7 +1053,6 @@
       }
 
       async function initCustomerPortal() {
-        let initialCutoff = "16:00";
         if (qrHash) {
           localStorage.setItem("tastea_last_qr_hash", qrHash);
         }
@@ -938,7 +1077,6 @@
               window.currentBuildingDiscountValue = Number(
                 locData.discount_value || 0,
               );
-              initialCutoff = locData.booking_cutoff_time || "16:00";
 
               const bldgNameEl = document.getElementById("header-bldg-name");
               const bldgLocEl = document.getElementById("header-bldg-location");
@@ -971,11 +1109,10 @@
         await checkLiveCategoryStock();
         loadCustomerMenu();
 
-        setInterval(async () => {
-          renderLiveOrderView();
-          await checkLiveCategoryStock();
-          loadCustomerMenu();
-        }, 10000);
+        // Silent interval only checks cutoff hours; leaves menu steady
+        setInterval(() => {
+          updateCutoffBanner();
+        }, 20000);
 
         if (supabaseClient) {
           supabaseClient
@@ -1000,8 +1137,8 @@
           if (btn) {
             btn.className =
               c === cat
-                ? "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1"
-                : "bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1";
+                ? "native-tap bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1"
+                : "native-tap bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1";
           }
         });
         loadCustomerMenu();
@@ -1038,19 +1175,19 @@
         return curMinutes <= cH * 60 + cM;
       }
 
-      function renderLiveOrderView() {
-        const container = document.getElementById("main-container");
-        if (!container) return;
+      function updateCutoffBanner() {
+        const bannerContainer = document.getElementById(
+          "cutoff-banner-container",
+        );
+        if (!bannerContainer) return;
 
         const isInstant = !!currentLocation?.allows_instant_orders;
-        let statusBannerHtml = "";
-
         if (isInstant) {
           const openTime = currentLocation?.kitchen_open_time || "09:00";
           const closeTime = currentLocation?.kitchen_close_time || "22:00";
           const isOpen = isKitchenOpenNow(openTime, closeTime);
 
-          statusBannerHtml = `
+          bannerContainer.innerHTML = `
             <div class="bg-gradient-to-r ${isOpen ? "from-emerald-600 to-teal-600" : "from-rose-600 to-orange-600"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
               <span class="flex items-center gap-1.5">
                 <span>⚡</span> ${isOpen ? "LIVE KITCHEN OPEN (Instant Delivery)" : "KITCHEN CURRENTLY CLOSED"}
@@ -1065,7 +1202,7 @@
           const slot = currentLocation?.delivery_time || "16:00 - 17:30";
           const isOpen = isBeforeCutoff(cutoff);
 
-          statusBannerHtml = `
+          bannerContainer.innerHTML = `
             <div class="bg-gradient-to-r ${isOpen ? "from-amber-600 via-orange-600 to-rose-600 flashing-badge" : "from-slate-700 to-slate-900"} text-white p-3 rounded-2xl shadow-md flex items-center justify-between text-xs font-black">
               <span class="flex items-center gap-1.5">
                 <span>⏰</span> ${isOpen ? `ORDER BEFORE ${cutoff} (Slot: ${slot})` : `BATCH CLOSED AT ${cutoff}`}
@@ -1076,6 +1213,11 @@
             </div>
           `;
         }
+      }
+
+      function renderLiveOrderView() {
+        const container = document.getElementById("main-container");
+        if (!container) return;
 
         container.innerHTML = `
           <div id="main-credit-banner" class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-slate-950 p-3.5 rounded-2xl shadow-md space-y-2 hidden">
@@ -1089,7 +1231,7 @@
                   <span class="text-[9px] uppercase font-bold text-amber-950 block">Outstanding Dues</span>
                   <span class="font-black text-sm text-rose-950" id="main-user-due-display">₹0</span>
                 </div>
-                <button onclick="payDuesNow()" id="pay-due-btn" class="bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
+                <button onclick="triggerHaptic('light'); payDuesNow();" id="pay-due-btn" class="native-tap bg-slate-900 text-amber-300 hover:bg-slate-800 font-black px-2.5 py-1 rounded-lg text-[10px] shadow-xs cursor-pointer uppercase hidden">Pay ⚡</button>
               </div>
               <div class="bg-white/20 p-2 rounded-xl border border-white/20">
                 <span class="text-[9px] uppercase font-bold text-amber-950 block">Available Limit</span>
@@ -1098,19 +1240,19 @@
             </div>
           </div>
 
-          ${statusBannerHtml}
+          <div id="cutoff-banner-container"></div>
 
           <!-- CATEGORY SELECTOR TABS -->
           <div class="bg-amber-100/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-200 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
-            <button onclick="switchCategory('snacks')" id="tab-btn-snacks" class="bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
-            <button onclick="switchCategory('beverages')" id="tab-btn-beverages" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">☕ Beverages</button>
-            <button onclick="switchCategory('food')" id="tab-btn-food" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">🍛 Food & Meals</button>
+            <button onclick="triggerHaptic('light'); switchCategory('snacks');" id="tab-btn-snacks" class="native-tap bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-md whitespace-nowrap cursor-pointer flex-1">🥨 Snacks</button>
+            <button onclick="triggerHaptic('light'); switchCategory('beverages');" id="tab-btn-beverages" class="native-tap bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">☕ Beverages</button>
+            <button onclick="triggerHaptic('light'); switchCategory('food');" id="tab-btn-food" class="native-tap bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap cursor-pointer flex-1">🍛 Food & Meals</button>
           </div>
 
-          <div id="menu-container" class="space-y-4">
-            <div class="p-6 bg-white rounded-2xl shadow-sm text-center text-slate-400 text-xs border border-amber-200">Loading categorized menu...</div>
-          </div>
+          <div id="menu-container" class="space-y-4"></div>
         `;
+
+        updateCutoffBanner();
       }
 
       function handleCheckoutClick() {
@@ -1211,12 +1353,6 @@
                     window.scannedRoomNo || loc.floor_no || "Floor 1";
                   document.getElementById("header-bldg-location").innerText =
                     `${displayFloor} • Delivery: ₹${loc.delivery_charge || 0}`;
-
-                  const bannerTime =
-                    document.getElementById("banner-cutoff-time");
-                  if (bannerTime && loc.booking_cutoff_time) {
-                    bannerTime.innerText = loc.booking_cutoff_time;
-                  }
                 }
               } catch (e) {
                 console.warn("QR Scan Parse Error:", e);
@@ -1458,16 +1594,16 @@
           payNowBox.classList.remove("hidden");
           payLaterBox.classList.add("hidden");
           payNowLabel.className =
-            "border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
+            "native-tap border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
           payLaterLabel.className =
-            "border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
+            "native-tap border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
         } else {
           payNowBox.classList.add("hidden");
           payLaterBox.classList.remove("hidden");
           payLaterLabel.className =
-            "border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
+            "native-tap border-2 border-amber-300 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-amber-50 font-bold transition";
           payNowLabel.className =
-            "border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
+            "native-tap border-2 border-slate-200 p-3.5 rounded-2xl flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 font-bold transition";
         }
       }
 
@@ -1621,6 +1757,7 @@
             return;
           }
 
+          triggerHaptic("success");
           showSuccessModal(cartTotal, "Pay Later (Credit)", roomVal);
           cart = {};
           localStorage.removeItem("tastea_saved_cart");
@@ -1678,6 +1815,7 @@
                 return;
               }
 
+              triggerHaptic("success");
               showSuccessModal(cartTotal, "Online Paid (Razorpay)", roomVal);
               cart = {};
               localStorage.removeItem("tastea_saved_cart");
@@ -1804,8 +1942,8 @@
                       : isSoldOut
                         ? `<span class="bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-[10px] uppercase">Sold Out</span>`
                         : qty === 0
-                          ? `<button onclick="updateCart('${m.id}', 1)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition cursor-pointer">Add +</button>`
-                          : `<div class="flex items-center gap-1.5 bg-white border border-amber-300 p-1 rounded-xl shadow-inner"><button onclick="updateCart('${m.id}', -1)" class="w-7 h-7 bg-slate-100 rounded-lg font-black flex items-center justify-center text-slate-800 cursor-pointer text-sm">-</button><span class="font-black text-xs px-1 text-slate-900">${qty}</span><button onclick="updateCart('${m.id}', 1)" class="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg font-black flex items-center justify-center cursor-pointer text-sm">+</button></div>`
+                          ? `<button onclick="triggerHaptic('light'); updateCart('${m.id}', 1);" class="native-tap bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition cursor-pointer">Add +</button>`
+                          : `<div class="flex items-center gap-1.5 bg-white border border-amber-300 p-1 rounded-xl shadow-inner"><button onclick="triggerHaptic('light'); updateCart('${m.id}', -1);" class="native-tap w-7 h-7 bg-slate-100 rounded-lg font-black flex items-center justify-center text-slate-800 cursor-pointer text-sm">-</button><span class="font-black text-xs px-1 text-slate-900">${qty}</span><button onclick="triggerHaptic('light'); updateCart('${m.id}', 1);" class="native-tap w-7 h-7 bg-amber-400 text-slate-950 rounded-lg font-black flex items-center justify-center cursor-pointer text-sm">+</button></div>`
                   }
                 </div>
               </div>`;
@@ -1864,8 +2002,8 @@
 
             <!-- 2. HIGH IMPACT PARTY ENQUIRY SPOT (BETWEEN SPECIALS & CATALOG) -->
             <div 
-              onclick="openBulkEnquiryModal()"
-              class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl p-4 text-slate-950 flex items-center justify-between shadow-lg cursor-pointer transform hover:scale-[1.01] transition active:scale-98 border border-amber-400"
+              onclick="triggerHaptic('light'); openBulkEnquiryModal();"
+              class="native-tap bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl p-4 text-slate-950 flex items-center justify-between shadow-lg cursor-pointer border border-amber-400"
             >
               <div class="flex items-center gap-3">
                 <span class="text-3xl">🎉</span>
@@ -2078,10 +2216,10 @@
       function selectPartyType(btn, typeName) {
         document.querySelectorAll(".party-type-btn").forEach((b) => {
           b.className =
-            "party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs";
+            "native-tap party-type-btn border-2 border-slate-200 bg-white text-slate-700 p-2 rounded-2xl text-center cursor-pointer font-bold text-[11px] shadow-xs";
         });
         btn.className =
-          "party-type-btn border-2 border-amber-400 bg-amber-50 text-slate-900 p-2 rounded-2xl text-center cursor-pointer font-extrabold text-[11px] shadow-xs";
+          "native-tap party-type-btn border-2 border-amber-400 bg-amber-50 text-slate-900 p-2 rounded-2xl text-center cursor-pointer font-extrabold text-[11px] shadow-xs";
         document.getElementById("party-selected-type").value = typeName;
       }
 
@@ -2149,9 +2287,9 @@
               : `<span class="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">Veg</span>`;
 
             return `
-              <label class="flex items-center justify-between py-2 px-1 cursor-pointer hover:bg-amber-50/60 rounded-lg transition">
+              <label class="native-tap flex items-center justify-between py-2 px-1 cursor-pointer hover:bg-amber-50/60 rounded-lg transition">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <input type="checkbox" value="${cleanName}" class="party-item-checkbox w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+                  <input type="checkbox" value="${cleanName}" onchange="triggerHaptic('light')" class="party-item-checkbox w-4 h-4 accent-amber-500 rounded cursor-pointer" />
                   <span class="font-bold text-slate-800 text-xs truncate">${cleanName}</span>
                 </div>
                 <div class="shrink-0">
