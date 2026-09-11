@@ -533,7 +533,7 @@
                }
              }
 
-           function initiateRazorpayPayment(
+        function initiateRazorpayPayment(
         amountInRupees,
         customerDetails,
         onPaymentSuccess,
@@ -557,9 +557,9 @@
           theme: {
             color: "#f59e0b",
           },
-          handler: async function (response) {
+          handler: function (response) {
             if (onPaymentSuccess) {
-              await onPaymentSuccess(response.razorpay_payment_id);
+              onPaymentSuccess(response.razorpay_payment_id);
             }
           },
           modal: {
@@ -576,33 +576,6 @@
         });
         rzp.open();
       }
-               if (qrHash) {
-                 localStorage.setItem("tastea_last_qr_hash", qrHash);
-               }
-               if (urlRoom) {
-                 localStorage.setItem("tastea_last_room", urlRoom);
-                 window.scannedRoomNo = decodeURIComponent(urlRoom);
-               } else if (localStorage.getItem("tastea_last_room")) {
-                 window.scannedRoomNo = localStorage.getItem("tastea_last_room");
-               }
-
-               let activeQrHash =
-                 qrHash || localStorage.getItem("tastea_last_qr_hash");
-               let initialCutoff = "16:00";
-
-               if (activeQrHash && supabaseClient) {
-                 try {
-                   const { data: locData, error } = await supabaseClient
-                     .from("locations")
-                     .select("*")
-                     .eq("qr_code_hash", activeQrHash)
-                     .maybeSingle();
-
-                   if (!error && locData) {
-                     currentLocation = locData;
-                     currentBuildingDeliveryCharge = Number(
-                       locData.delivery_charge || 0,
-                     );
                      window.currentBuildingMinOrder = Number(
                        locData.min_order_value || 0,
                      );
