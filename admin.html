@@ -79,6 +79,18 @@
         body * {
           visibility: hidden !important;
         }
+        #printable-manifest-area,
+        #printable-manifest-area * {
+          visibility: visible !important;
+        }
+        #printable-manifest-area {
+          position: absolute !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 100% !important;
+          background: white !important;
+          color: black !important;
+        }
         #printable-standee-card,
         #printable-standee-card * {
           visibility: visible !important;
@@ -95,8 +107,6 @@
           box-shadow: none !important;
           background: white !important;
           color: black !important;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
         }
       }
     </style>
@@ -343,7 +353,7 @@
         </div>
       </div>
 
-      <!-- KITCHEN -->
+      <!-- KITCHEN & BATCHES -->
       <div id="tab-kitchen" class="space-y-6 hidden">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div
@@ -435,9 +445,26 @@
       <!-- DISPATCH & BILLS -->
       <div id="tab-dispatch" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
-          <h3 class="font-black text-sm uppercase text-amber-500">
-            📋 Dispatch Slips & Building Delivery Bills
-          </h3>
+          <div class="flex justify-between items-center flex-wrap gap-3">
+            <h3 class="font-black text-sm uppercase text-amber-500">
+              📋 Dispatch Slips & Building Delivery Bills
+            </h3>
+            <div class="flex gap-2 flex-wrap">
+              <select
+                id="dispatch-building-filter"
+                onchange="loadDispatchBilling()"
+                class="input-theme border rounded-xl p-2 text-xs font-bold"
+              >
+                <option value="all">All Buildings</option>
+              </select>
+              <button
+                onclick="window.print()"
+                class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow"
+              >
+                🖨️ Print Manifest
+              </button>
+            </div>
+          </div>
           <div
             id="printable-manifest-area"
             class="grid grid-cols-1 lg:grid-cols-2 gap-6"
@@ -509,7 +536,7 @@
         </div>
       </div>
 
-      <!-- CRM & DUES (WITH ENROLLED DATE, EDIT & DELETE) -->
+      <!-- CRM & DUES -->
       <div id="tab-crm" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
           <h3 class="font-black text-sm uppercase text-amber-500">
@@ -557,7 +584,7 @@
                   <th class="p-3">Customer</th>
                   <th class="p-3">Location</th>
                   <th class="p-3">Mode</th>
-                  <th class="p-3">Status</th>
+                  <th class="p-3">Payment Status</th>
                   <th class="p-3">Total</th>
                 </tr>
               </thead>
@@ -1022,6 +1049,8 @@
         if (tabId === "revenue") loadRevenueData();
         if (tabId === "dispatch") loadDispatchBilling();
         if (tabId === "menu") loadCatalogGrid();
+        if (tabId === "reports") loadReportsData();
+        if (tabId === "kitchen") loadKitchenData();
       }
 
       async function loadGlobalSettings() {
@@ -1134,6 +1163,143 @@
           document.getElementById("scheduled-orders-table-body").innerHTML =
             scheduledHtml ||
             `<tr><td colspan="7" class="p-6 text-center opacity-60">No orders found.</td></tr>`;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function loadKitchenData() {
+        try {
+          const ordersSnap = await db
+            .collection("orders_rows")
+            .where("status", "!=", "delivered")
+            .get();
+          let instantTotals = {},
+            scheduledTotals = {};
+
+          ordersSnap.forEach((doc) => {
+            const o = doc.data();
+            let itemsArr = [];
+            if (Array.isArray(o.items_json)) itemsArr = o.items_json;
+            else if (typeof o.items_json === "string") {
+              try {
+                itemsArr = JSON.parse(o.items_json);
+              } catch (e) {}
+            }
+
+            itemsArr.forEach((i) => {
+              if (o.order_mode === "instant") {
+                instantTotals[i.name] =
+                  (instantTotals[i.name] || 0) + Number(i.qty || 1);
+              } else {
+                scheduledTotals[i.name] =
+                  (scheduledTotals[i.name] || 0) + Number(i.qty || 1);
+              }
+            });
+          });
+
+          let instHtml = "";
+          Object.keys(instantTotals).forEach((name) => {
+            instHtml += `<div class="p-3 rounded-2xl panel-card flex justify-between items-center text-xs"><span class="font-bold">${name}</span><span class="bg-amber-500 text-slate-950 font-black px-3 py-1 rounded-xl">Qty: ${instantTotals[name]}</span></div>`;
+          });
+          document.getElementById("instant-kitchen-prep-content").innerHTML =
+            instHtml ||
+            "<p class='text-xs opacity-60'>No active instant prep items.</p>";
+
+          let schedHtml = "";
+          Object.keys(scheduledTotals).forEach((name) => {
+            schedHtml += `<div class="p-3 rounded-2xl panel-card flex justify-between items-center text-xs"><span class="font-bold">${name}</span><span class="bg-indigo-600 text-white font-black px-3 py-1 rounded-xl">Batch Total: ${scheduledTotals[name]}</span></div>`;
+          });
+          document.getElementById("scheduled-kitchen-prep-content").innerHTML =
+            schedHtml ||
+            "<p class='text-xs opacity-60'>No upcoming corporate batches.</p>";
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function loadReportsData() {
+        try {
+          const snap = await db.collection("orders_rows").get();
+          let html = "";
+          snap.forEach((doc) => {
+            const o = doc.data();
+            const timeStr = o.created_at
+              ? new Date(o.created_at).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : "N/A";
+            const locationStr = [
+              o.buildingName,
+              o.blockNo ? `Block ${o.blockNo}` : "",
+              o.floorNo ? `Floor ${o.floorNo}` : "",
+              o.roomNumber ? `Room ${o.roomNumber}` : "",
+            ]
+              .filter(Boolean)
+              .join(" • ");
+            html += `
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-3 font-mono text-[10px]">${timeStr}</td>
+                <td class="p-3 font-bold">${o.guestName || "Guest"}</td>
+                <td class="p-3">${locationStr}</td>
+                <td class="p-3 uppercase text-[10px] font-bold">${o.payment_mode || "UPI"}</td>
+                <td class="p-3 text-emerald-400 font-bold">${o.payment_status || "Paid"}</td>
+                <td class="p-3 font-black text-amber-500">₹${o.total_amount || 0}</td>
+              </tr>`;
+          });
+          document.getElementById("reports-table-body").innerHTML =
+            html ||
+            "<tr><td colspan='6' class='p-4 text-center opacity-60'>No reports found.</td></tr>";
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function loadDispatchBilling() {
+        try {
+          const ordersSnap = await db.collection("orders_rows").get();
+          const bldgSnap = await db.collection("buildings_rows").get();
+          let bldgSelectHtml = '<option value="all">All Buildings</option>';
+          bldgSnap.forEach((doc) => {
+            bldgSelectHtml += `<option value="${doc.data().name}">${doc.data().name}</option>`;
+          });
+          document.getElementById("dispatch-building-filter").innerHTML =
+            bldgSelectHtml;
+
+          let selectedBldg = document.getElementById(
+            "dispatch-building-filter",
+          ).value;
+          let schedHtml = "",
+            instHtml = "";
+
+          ordersSnap.forEach((doc) => {
+            const o = doc.data();
+            if (selectedBldg !== "all" && o.buildingName !== selectedBldg)
+              return;
+
+            let itemsStr = "Items";
+            if (Array.isArray(o.items_json))
+              itemsStr = o.items_json
+                .map((i) => `${i.name} (x${i.qty})`)
+                .join(", ");
+
+            const card = `
+              <div class="p-3 rounded-2xl panel-card space-y-1 text-xs border border-slate-700/30">
+                <div class="flex justify-between font-bold"><span class="text-amber-500">${o.buildingName || "Workspace"}</span><span>₹${o.total_amount || 0}</span></div>
+                <p class="opacity-75">${o.guestName || "Guest"} • Room/Floor: ${o.roomNumber || "N/A"}</p>
+                <p class="text-[11px] font-semibold">${itemsStr}</p>
+              </div>`;
+
+            if (o.order_mode === "scheduled") schedHtml += card;
+            else instHtml += card;
+          });
+
+          document.getElementById("dispatch-scheduled-container").innerHTML =
+            schedHtml ||
+            "<p class='text-xs opacity-60'>No scheduled bills.</p>";
+          document.getElementById("dispatch-instant-container").innerHTML =
+            instHtml || "<p class='text-xs opacity-60'>No instant bills.</p>";
         } catch (e) {
           console.error(e);
         }
@@ -1445,7 +1611,6 @@
         }
       }
 
-      async function loadDispatchBilling() {}
       async function openMenuItemModal(
         id = "",
         name = "",
