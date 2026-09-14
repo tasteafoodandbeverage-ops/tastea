@@ -1371,6 +1371,7 @@
     </div>
 
     <!-- FIREBASE ADMIN SCRIPT ENGINE -->
+    <!-- FIREBASE ADMIN SCRIPT ENGINE -->
     <script>
       const firebaseConfig = {
         apiKey: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
@@ -1415,23 +1416,21 @@
           const contentEl = document.getElementById(`tab-${t}`);
           const btnEl = document.getElementById(`btn-tab-${t}`);
           if (contentEl) contentEl.classList.toggle("hidden", t !== tabId);
-          if (btnEl)
+          if (btnEl) {
             btnEl.className =
               t === tabId
                 ? "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl transition cursor-pointer shadow-md text-xs flex items-center gap-1.5"
                 : "font-bold px-4 py-2.5 rounded-xl transition cursor-pointer text-xs opacity-80 hover:opacity-100 flex items-center gap-1.5";
+          }
         });
-      if (tabId === "dashboard" || tabId === "kitchen") {
+        if (tabId === "dashboard" || tabId === "kitchen")
           loadAdminDashboardData();
-        } else if (tabId === "menu") {
-          loadMasterCatalog();
-        } else if (tabId === "pricing") {
+        else if (tabId === "menu") loadMasterCatalog();
+        else if (tabId === "pricing") {
           loadBuildingsData().then(() => populatePricingDropdowns());
-        } else if (tabId === "buildings") {
-          loadBuildingsData();
-        } else if (tabId === "crm") {
-          loadCrmData();
-        }
+        } else if (tabId === "buildings") loadBuildingsData();
+        else if (tabId === "crm") loadCrmData();
+      }
 
       function setTodayDateFilter() {
         const todayStr = new Date().toISOString().split("T")[0];
@@ -1454,15 +1453,15 @@
           snapshot.forEach((doc) => {
             liveOrdersCache.push({ id: doc.id, ...doc.data() });
           });
-
           updateDashboardMetrics();
           renderFilteredOrders();
           updateKitchenRoster();
         } catch (error) {
-          console.error("Error fetching orders from Firestore: ", error);
+          console.error("Error fetching orders:", error);
           showToast("Failed to fetch orders data.", "error");
         }
       }
+
       async function updateOrderStatus(orderId, newStatus) {
         try {
           await db.collection("orders").doc(orderId).update({
@@ -1472,7 +1471,6 @@
           showToast(`Order status updated to ${newStatus}`, "success");
           loadAdminDashboardData();
         } catch (error) {
-          console.error("Error updating order status:", error);
           showToast("Could not update order status.", "error");
         }
       }
@@ -1517,12 +1515,16 @@
             });
           }
         });
-        document.getElementById("admin-realtime-orders-count").innerText =
-          totalOrders;
-        document.getElementById("dash-veg-count").innerText = vegCount;
-        document.getElementById("dash-nonveg-count").innerText = nonVegCount;
-        document.getElementById("dash-buildings-count").innerText =
-          buildingsCache.length;
+        if (document.getElementById("admin-realtime-orders-count"))
+          document.getElementById("admin-realtime-orders-count").innerText =
+            totalOrders;
+        if (document.getElementById("dash-veg-count"))
+          document.getElementById("dash-veg-count").innerText = vegCount;
+        if (document.getElementById("dash-nonveg-count"))
+          document.getElementById("dash-nonveg-count").innerText = nonVegCount;
+        if (document.getElementById("dash-buildings-count"))
+          document.getElementById("dash-buildings-count").innerText =
+            buildingsCache.length;
       }
 
       function setOrderTypeFilter(type) {
@@ -1673,7 +1675,7 @@
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="generateQRCodeForLocation('${h.id}', '${h.name}')" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2 rounded-xl text-xs cursor-pointer shadow" title="Generate QR">📱</button>
               <button onclick="editBuildingLocation('${h.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-2 rounded-xl text-xs cursor-pointer">Edit</button>
-              <button onclick="deleteBuildingLocation('${h.id}')" class="bg-rose-500/20 text-rose-400 px-2 py-2 rounded-xl text-xs cursor-pointer">🗑️</button>
+              <button onclick="deleteBuildingLocation('${h.id}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 px-2 py-2 rounded-xl text-xs cursor-pointer">🗑️</button>
             </div>
           </div>`,
               )
@@ -1692,7 +1694,7 @@
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="generateQRCodeForLocation('${c.id}', '${c.name}')" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2 rounded-xl text-xs cursor-pointer shadow" title="Generate QR">📱</button>
               <button onclick="editBuildingLocation('${c.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-2 rounded-xl text-xs cursor-pointer">Edit</button>
-              <button onclick="deleteBuildingLocation('${c.id}')" class="bg-rose-500/20 text-rose-400 px-2 py-2 rounded-xl text-xs cursor-pointer">🗑️</button>
+              <button onclick="deleteBuildingLocation('${c.id}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 px-2 py-2 rounded-xl text-xs cursor-pointer">🗑️</button>
             </div>
           </div>`,
               )
@@ -1793,30 +1795,34 @@
           (o) => o.serviceType === "scheduled",
         );
 
-        document.getElementById("kitchen-instant-count").innerText =
-          `${instantOrders.length} Orders`;
-        document.getElementById("kitchen-scheduled-count").innerText =
-          `${scheduledOrders.length} Orders`;
+        if (document.getElementById("kitchen-instant-count"))
+          document.getElementById("kitchen-instant-count").innerText =
+            `${instantOrders.length} Orders`;
+        if (document.getElementById("kitchen-scheduled-count"))
+          document.getElementById("kitchen-scheduled-count").innerText =
+            `${scheduledOrders.length} Orders`;
 
-        document.getElementById("kitchen-instant-items-list").innerHTML =
-          instantOrders.length
-            ? instantOrders
-                .map(
-                  (o) =>
-                    `<div class="p-2 rounded bg-slate-900/60 flex justify-between items-center text-[11px]"><span>Room ${o.roomNumber}: ${o.items ? o.items.map((i) => `${i.name} (x${i.qty})`).join(", ") : ""}</span><span class="text-amber-400 font-bold">${o.time || ""}</span></div>`,
-                )
-                .join("")
-            : '<p class="opacity-60 text-[11px]">No active instant kitchen orders.</p>';
+        if (document.getElementById("kitchen-instant-items-list"))
+          document.getElementById("kitchen-instant-items-list").innerHTML =
+            instantOrders.length
+              ? instantOrders
+                  .map(
+                    (o) =>
+                      `<div class="p-2 rounded bg-slate-900/60 flex justify-between items-center text-[11px]"><span>Room ${o.roomNumber}: ${o.items ? o.items.map((i) => `${i.name} (x${i.qty})`).join(", ") : ""}</span><span class="text-amber-400 font-bold">${o.time || ""}</span></div>`,
+                  )
+                  .join("")
+              : '<p class="opacity-60 text-[11px]">No active instant kitchen orders.</p>';
 
-        document.getElementById("kitchen-scheduled-items-list").innerHTML =
-          scheduledOrders.length
-            ? scheduledOrders
-                .map(
-                  (o) =>
-                    `<div class="p-2 rounded bg-slate-900/60 flex justify-between items-center text-[11px]"><span>${o.buildingName}: ${o.items ? o.items.map((i) => `${i.name} (x${i.qty})`).join(", ") : ""}</span><span class="text-indigo-400 font-bold">${o.time || ""}</span></div>`,
-                )
-                .join("")
-            : '<p class="opacity-60 text-[11px]">No active scheduled corporate orders.</p>';
+        if (document.getElementById("kitchen-scheduled-items-list"))
+          document.getElementById("kitchen-scheduled-items-list").innerHTML =
+            scheduledOrders.length
+              ? scheduledOrders
+                  .map(
+                    (o) =>
+                      `<div class="p-2 rounded bg-slate-900/60 flex justify-between items-center text-[11px]"><span>${o.buildingName}: ${o.items ? o.items.map((i) => `${i.name} (x${i.qty})`).join(", ") : ""}</span><span class="text-indigo-400 font-bold">${o.time || ""}</span></div>`,
+                  )
+                  .join("")
+              : '<p class="opacity-60 text-[11px]">No active scheduled corporate orders.</p>';
 
         const totals = {};
         liveOrdersCache.forEach((o) => {
