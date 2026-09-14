@@ -1801,7 +1801,8 @@
         if (feeEl) feeEl.innerText = `₹${deliveryCharge || 0}`;
 
         // Change index.html to menu.html so scanning goes directly to the user menu interface
-        const activeQrLocationUrl = `https://tasteasnacks.in/menu.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
+        // Use index.html as the base URL so it loads your ordering web application directly with the location parameters
+        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
         if (qrContainer) {
           qrContainer.innerHTML = "";
           new QRCode(qrContainer, {
