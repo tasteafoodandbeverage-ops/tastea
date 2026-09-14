@@ -146,9 +146,39 @@
     </div>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="max-w-md mx-auto w-full p-4 space-y-6 flex-1">
-      <!-- 3 CATEGORY CARDS (SNACK, BEVERAGE, FOOD) -->
-      <div class="space-y-3">
+    <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
+      <!-- DELIVERY MODE TOGGLE (INSTANT VS SCHEDULED) -->
+      <div class="space-y-2">
+        <div class="flex justify-between items-center px-1">
+          <h2
+            class="text-xs font-extrabold uppercase tracking-widest opacity-60"
+          >
+            Delivery Mode
+          </h2>
+          <span class="text-[10px] text-amber-500 dark:text-amber-400 font-bold"
+            >Choose timing ⏱️</span
+          >
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            onclick="setOrderMode('instant')"
+            id="mode-btn-instant"
+            class="glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold border border-amber-500/50 bg-amber-500/10 transition cursor-pointer"
+          >
+            <span>⚡ Instant Delivery</span>
+          </button>
+          <button
+            onclick="setOrderMode('scheduled')"
+            id="mode-btn-scheduled"
+            class="glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold transition cursor-pointer opacity-75 hover:opacity-100"
+          >
+            <span>⏰ Scheduled Batch</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 CATEGORY CARDS WITH IMAGES -->
+      <div class="space-y-2">
         <div class="flex justify-between items-center px-1">
           <h2
             class="text-xs font-extrabold uppercase tracking-widest opacity-60"
@@ -160,29 +190,20 @@
           >
         </div>
         <div class="grid grid-cols-3 gap-3">
-          <!-- All Items -->
-          <button
-            onclick="filterCategory('all')"
-            id="cat-btn-all"
-            class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/40 bg-amber-500/10"
-          >
-            <div
-              class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg font-black shadow-lg shadow-amber-500/20"
-            >
-              ⚡
-            </div>
-            <span class="text-xs font-extrabold">All Items</span>
-          </button>
           <!-- Snack -->
           <button
             onclick="filterCategory('Snack')"
             id="cat-btn-Snack"
-            class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40"
+            class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg"
           >
             <div
-              class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-400 text-slate-950 flex items-center justify-center text-lg font-black shadow-lg shadow-orange-500/20"
+              class="w-14 h-14 rounded-2xl overflow-hidden shadow-md border border-amber-500/30"
             >
-              🥟
+              <img
+                src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"
+                alt="Snacks"
+                class="w-full h-full object-cover"
+              />
             </div>
             <span class="text-xs font-extrabold">Snack</span>
           </button>
@@ -190,12 +211,16 @@
           <button
             onclick="filterCategory('Beverage')"
             id="cat-btn-Beverage"
-            class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40"
+            class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75"
           >
             <div
-              class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-yellow-500 text-slate-950 flex items-center justify-center text-lg font-black shadow-lg shadow-amber-600/20"
+              class="w-14 h-14 rounded-2xl overflow-hidden shadow-md border border-amber-500/30"
             >
-              ☕
+              <img
+                src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=150&auto=format&fit=crop&q=80"
+                alt="Beverage"
+                class="w-full h-full object-cover"
+              />
             </div>
             <span class="text-xs font-extrabold">Beverage</span>
           </button>
@@ -203,14 +228,18 @@
           <button
             onclick="filterCategory('Food')"
             id="cat-btn-Food"
-            class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 col-span-3"
+            class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75"
           >
             <div
-              class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 flex items-center justify-center text-lg font-black shadow-lg shadow-emerald-500/20"
+              class="w-14 h-14 rounded-2xl overflow-hidden shadow-md border border-amber-500/30"
             >
-              🍲
+              <img
+                src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=150&auto=format&fit=crop&q=80"
+                alt="Food"
+                class="w-full h-full object-cover"
+              />
             </div>
-            <span class="text-xs font-extrabold">Full Meal & Food</span>
+            <span class="text-xs font-extrabold">Food</span>
           </button>
         </div>
       </div>
@@ -448,7 +477,8 @@
 
       let menuItemsCache = [];
       let cart = {};
-      let activeCategory = "all";
+      let activeCategory = "Snack";
+      let orderMode = "instant";
 
       window.addEventListener("DOMContentLoaded", () => {
         document.getElementById("header-location-label").innerText =
@@ -466,6 +496,24 @@
         loadStorefrontMenu();
         checkSavedUser();
       });
+
+      function setOrderMode(mode) {
+        orderMode = mode;
+        const instBtn = document.getElementById("mode-btn-instant");
+        const schBtn = document.getElementById("mode-btn-scheduled");
+
+        if (mode === "instant") {
+          instBtn.className =
+            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold border border-amber-500/50 bg-amber-500/10 transition cursor-pointer";
+          schBtn.className =
+            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold transition cursor-pointer opacity-75 hover:opacity-100";
+        } else {
+          schBtn.className =
+            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold border border-amber-500/50 bg-amber-500/10 transition cursor-pointer";
+          instBtn.className =
+            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold transition cursor-pointer opacity-75 hover:opacity-100";
+        }
+      }
 
       function toggleTheme() {
         const root = document.getElementById("html-root");
@@ -487,13 +535,18 @@
 
       async function loadStorefrontMenu() {
         try {
-          const snap = await db.collection("menu_items_rows").get();
+          let snap = await db.collection("menu_items_rows").get();
+          if (snap.empty) {
+            snap = await db.collection("menu_items").get();
+          }
+
           menuItemsCache = [];
           snap.forEach((doc) => {
             menuItemsCache.push({ id: doc.id, ...doc.data() });
           });
           renderMenuGrid();
         } catch (e) {
+          console.error("Error loading menu:", e);
           document.getElementById("storefront-menu-grid").innerHTML =
             `<div class="glass-card p-6 rounded-3xl text-center text-rose-400 text-xs">Could not load menu items.</div>`;
         }
@@ -501,15 +554,15 @@
 
       function filterCategory(cat) {
         activeCategory = cat;
-        ["all", "Snack", "Beverage", "Food"].forEach((c) => {
+        ["Snack", "Beverage", "Food"].forEach((c) => {
           const btn = document.getElementById(`cat-btn-${c}`);
           if (btn) {
             if (c === cat) {
               btn.className =
-                "cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg";
+                "cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg";
             } else {
               btn.className =
-                "cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75";
+                "cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75";
             }
           }
         });
@@ -521,19 +574,20 @@
         let html = "";
 
         const filtered = menuItemsCache.filter((i) => {
-          if (activeCategory === "all") return true;
-          const itemCat = (i.category || i.name || "").toLowerCase();
+          const itemCat = (i.category || i.type || i.name || "").toLowerCase();
           return itemCat.includes(activeCategory.toLowerCase());
         });
 
-        filtered.forEach((item) => {
+        const itemsToDisplay = filtered.length > 0 ? filtered : menuItemsCache;
+
+        itemsToDisplay.forEach((item) => {
           const price = item.price || item.basePrice || 40;
           const qtyInCart = cart[item.id] ? cart[item.id].qty : 0;
 
           html += `
             <div class="glass-card p-4 rounded-3xl flex justify-between items-center gap-4 transition hover:border-amber-500/40">
               <div class="space-y-1 flex-1">
-                <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || "Fresh Item"}</span>
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
                 <h3 class="font-extrabold text-sm">${item.name}</h3>
                 <p class="text-xs font-black text-amber-600 dark:text-amber-300">₹${price}</p>
               </div>
@@ -559,7 +613,7 @@
 
         container.innerHTML =
           html ||
-          `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No items found in this category. (Try clicking 'All Items')</div>`;
+          `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No items found in database. Add items via Admin Hub.</div>`;
       }
 
       function addToCart(id, name, price) {
@@ -718,6 +772,7 @@
             payment_id: paymentId || null,
             payment_status: paymentStatus,
             order_type: qrType,
+            order_mode: orderMode,
             status: "pending",
             created_at: new Date().toISOString(),
           });
