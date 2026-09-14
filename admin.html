@@ -1476,93 +1476,71 @@
       async function loadCatalogGrid() {
         try {
           const snap = await db.collection("menu_items_rows").get();
-          let menuHtml = `
-            <div class="overflow-x-auto w-full rounded-2xl border border-slate-700/30">
-              <table class="w-full text-left text-xs">
-                <thead class="uppercase text-[9px] bg-slate-900/40 text-amber-400 border-b border-slate-700/30 font-bold">
-                  <tr><th class="p-3">Image</th><th class="p-3">Item Name</th><th class="p-3">Category</th><th class="p-3">Dietary</th><th class="p-3">Base Price</th><th class="p-3 text-center">Actions</th></tr>
-                </thead>
-                <tbody class="divide-y divide-slate-700/30 text-[11px]">`;
+          let vegRows = "";
+          let nonVegRows = "";
 
           snap.forEach((doc) => {
             const item = doc.data();
             const itemId = doc.id;
-            const dietaryClass = (item.dietary || "Veg")
+            const isNonVeg = (item.dietary || "Veg")
               .toLowerCase()
-              .includes("non")
+              .includes("non");
+            const dietaryClass = isNonVeg
               ? "text-rose-400 bg-rose-500/10"
               : "text-emerald-400 bg-emerald-500/10";
 
-            menuHtml += `
+            const rowHtml = `
               <tr class="hover:bg-slate-800/40">
-                <td class="p-2"><img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-10 h-10 rounded-xl object-cover border border-slate-700/30" /></td>
+                <td class="p-2"><img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-9 h-9 rounded-xl object-cover border border-slate-700/30" /></td>
                 <td class="p-3 font-bold">${item.name}</td>
-                <td class="p-3 uppercase text-[10px] opacity-75">${item.category || "Snack"}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${dietaryClass}">${item.dietary || "Veg"}</span></td>
                 <td class="p-3 font-black text-amber-500">₹${item.basePrice || item.price || 30}</td>
-                <td class="p-3 text-center flex items-center justify-center gap-2">
-                  <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
-                  <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
+                <td class="p-3 text-center flex items-center justify-center gap-1.5">
+                  <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-2.5 py-1 rounded-md text-xs cursor-pointer">Edit</button>
+                  <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-2.5 py-1 rounded-md text-xs cursor-pointer">Delete</button>
                 </td>
               </tr>`;
+
+            if (isNonVeg) {
+              nonVegRows += rowHtml;
+            } else {
+              vegRows += rowHtml;
+            }
           });
 
-          menuHtml += `</tbody></table></div>`;
+          const splitColumnsHtml = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- COLUMN 1: VEG & JAIN ITEMS -->
+              <div class="panel-card p-4 rounded-3xl space-y-3 border-t-4 border-t-emerald-500">
+                <h4 class="font-extrabold text-xs uppercase text-emerald-400">🥗 Vegetarian & Jain Catalog Items</h4>
+                <div class="overflow-x-auto w-full rounded-2xl border border-slate-700/30">
+                  <table class="w-full text-left text-xs">
+                    <thead class="uppercase text-[9px] bg-slate-900/40 text-emerald-400 border-b border-slate-700/30 font-bold">
+                      <tr><th class="p-2">Image</th><th class="p-3">Item Name</th><th class="p-3">Dietary</th><th class="p-3">Price</th><th class="p-3 text-center">Actions</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/30 text-[11px]">${vegRows || '<tr><td colspan="5" class="p-4 text-center opacity-60">No veg items found.</td></tr>'}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- COLUMN 2: NON-VEG & SPECIAL ITEMS -->
+              <div class="panel-card p-4 rounded-3xl space-y-3 border-t-4 border-t-rose-500">
+                <h4 class="font-extrabold text-xs uppercase text-rose-400">🍗 Non-Veg & Special Catalog Items</h4>
+                <div class="overflow-x-auto w-full rounded-2xl border border-slate-700/30">
+                  <table class="w-full text-left text-xs">
+                    <thead class="uppercase text-[9px] bg-slate-900/40 text-rose-400 border-b border-slate-700/30 font-bold">
+                      <tr><th class="p-2">Image</th><th class="p-3">Item Name</th><th class="p-3">Dietary</th><th class="p-3">Price</th><th class="p-3 text-center">Actions</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/30 text-[11px]">${nonVegRows || '<tr><td colspan="5" class="p-4 text-center opacity-60">No non-veg items found.</td></tr>'}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>`;
+
           document.getElementById("master-menu-grid").innerHTML =
-            menuHtml ||
-            "<p class='text-xs opacity-60'>No catalog items found.</p>";
+            splitColumnsHtml;
         } catch (e) {
-          console.error("Error loading catalog list:", e);
-        }
-      }
-
-      function openMenuItemModal(
-        id = "",
-        name = "",
-        price = 30,
-        dietary = "Veg",
-        image = "",
-        category = "Snack",
-      ) {
-        document.getElementById("edit-item-id").value = id;
-        document.getElementById("item-name-input").value = name;
-        document.getElementById("item-price-input").value = price;
-        document.getElementById("item-dietary-input").value = dietary;
-        document.getElementById("item-image-input").value = image;
-        document.getElementById("item-category-input").value = category;
-        document.getElementById("menu-modal-title").innerText = id
-          ? "🍲 Edit Catalog Item"
-          : "🍲 Add New Catalog Item";
-        document.getElementById("menuItemModal").classList.remove("hidden");
-      }
-      async function loadMasterBuildings() {
-        try {
-          const snap = await db.collection("buildings_rows").get();
-          let html = "";
-          snap.forEach((doc) => {
-            const b = doc.data();
-            const bId = doc.id;
-            html += `
-              <div class="p-4 rounded-2xl panel-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2">
-                    <h4 class="font-extrabold text-sm text-amber-500">${b.name}</h4>
-                    <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${b.mode === "instant" ? "Instant Hotel (Rooms/Floors)" : "Scheduled Corporate (Blocks/Floors)"}</span>
-                  </div>
-                  <p class="text-[11px] opacity-75">Structure: ${b.structure || "Blocks/Floors/Rooms"} | Timings: ${b.closedTime || "N/A"} - ${b.deliveryTime || "N/A"} | Fee: ₹${b.deliveryCharge || 0} | Specials: ${(b.assigned_items || []).length}</p>
-                </div>
-                <div class="flex gap-2 flex-wrap">
-                  <button onclick="openBuildingModal('${bId}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Edit</button>
-                  <button onclick="generateBuildingBulkQR('${b.name}', '${b.structure}', '${b.mode}', '${b.closedTime}', '${b.deliveryTime}', '${b.deliveryCharge}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">📱 6x4 Standee QR</button>
-                  <button onclick="deleteMasterBuilding('${bId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Delete</button>
-                </div>
-              </div>`;
-          });
-          document.getElementById("buildings-list-grid").innerHTML =
-            html ||
-            "<p class='text-xs opacity-60'>No master buildings configured yet.</p>";
-        } catch (e) {
-          console.error(e);
+          console.error("Error loading split catalog:", e);
         }
       }
 
@@ -1575,74 +1553,92 @@
         document.getElementById("b-delivery-time").value = "10:30";
         document.getElementById("b-delivery-charge").value = "0";
 
-        // Update modal timing labels dynamically based on mode selection
-        const modeSelect = document.getElementById("b-mode-input");
-        modeSelect.onchange = function () {
-          if (this.value === "instant") {
-            document.getElementById("label-time-modal-1").innerText =
-              "Kitchen Open Time";
-            document.getElementById("label-time-modal-2").innerText =
-              "Kitchen Close Time";
-          } else {
-            document.getElementById("label-time-modal-1").innerText =
-              "Order Closed Time";
-            document.getElementById("label-time-modal-2").innerText =
-              "Delivery Time";
-          }
-        };
-        modeSelect.onchange();
-
         let container = document.getElementById(
           "building-items-assignment-container",
         );
-        let itemsHtml = "";
-        globalCatalogCache.forEach((item) => {
-          itemsHtml += `
-            <div class="flex items-center justify-between gap-2 bg-slate-900/30 p-2 rounded-xl">
-              <span class="font-bold">${item.name} (Base: ₹${item.basePrice || item.price || 30})</span>
-              <input type="number" placeholder="Special Offer Price (₹)" id="offer-price-${item.id}" class="w-32 input-theme border rounded-lg p-1 text-xs font-bold" />
-            </div>`;
-        });
-        container.innerHTML =
-          itemsHtml ||
-          "<p class='text-xs opacity-60'>No master items available. Add items in catalog first.</p>";
+        let itemsHtml =
+          "<p class='text-xs opacity-60'>Loading assignable items...</p>";
+        container.innerHTML = itemsHtml;
 
-        if (id) {
-          document.getElementById("building-modal-title").innerText =
-            "🏢 Edit Master Building";
-          db.collection("buildings_rows")
-            .doc(id)
-            .get()
-            .then((doc) => {
-              if (doc.exists) {
-                const b = doc.data();
-                document.getElementById("b-name-input").value = b.name || "";
-                document.getElementById("b-structure-input").value =
-                  b.structure || "";
-                document.getElementById("b-mode-input").value =
-                  b.mode || "scheduled";
-                document.getElementById("b-closed-time").value =
-                  b.closedTime || "";
-                document.getElementById("b-delivery-time").value =
-                  b.deliveryTime || "";
-                document.getElementById("b-delivery-charge").value =
-                  b.deliveryCharge || 0;
-                document.getElementById("b-mode-input").onchange();
-                if (b.assigned_items) {
-                  b.assigned_items.forEach((ai) => {
-                    const input = document.getElementById(
-                      `offer-price-${ai.id}`,
-                    );
-                    if (input) input.value = ai.offerPrice;
-                  });
-                }
-              }
+        // 1-Click Assignment Checkbox List with Offer Price Inputs
+        db.collection("menu_items_rows")
+          .get()
+          .then((snap) => {
+            let checkboxListHtml = "";
+            snap.forEach((doc) => {
+              const item = doc.data();
+              const itemId = doc.id;
+              checkboxListHtml += `
+              <div class="flex items-center justify-between gap-3 bg-slate-900/30 p-2.5 rounded-xl border border-slate-700/30">
+                <label class="flex items-center gap-2 cursor-pointer flex-1">
+                  <input type="checkbox" id="chk-item-${itemId}" value="${itemId}" onchange="toggleOfferInput('${itemId}')" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+                  <span class="font-bold text-xs">${item.name} <span class="opacity-60 text-[10px]">(Base: ₹${item.basePrice || item.price || 30})</span></span>
+                </label>
+                <input type="number" placeholder="Offer Price (₹)" id="offer-input-${itemId}" disabled value="${item.basePrice || item.price || 30}" class="w-28 input-theme border rounded-lg p-1.5 text-xs font-bold opacity-50" />
+              </div>`;
             });
-        } else {
-          document.getElementById("building-modal-title").innerText =
-            "🏢 Add Master Building";
-        }
+            container.innerHTML =
+              checkboxListHtml ||
+              "<p class='text-xs opacity-60'>No master items available.</p>";
+
+            if (id) {
+              document.getElementById("building-modal-title").innerText =
+                "🏢 Edit Master Building";
+              db.collection("buildings_rows")
+                .doc(id)
+                .get()
+                .then((docDoc) => {
+                  if (docDoc.exists) {
+                    const b = docDoc.data();
+                    document.getElementById("b-name-input").value =
+                      b.name || "";
+                    document.getElementById("b-structure-input").value =
+                      b.structure || "";
+                    document.getElementById("b-mode-input").value =
+                      b.mode || "scheduled";
+                    document.getElementById("b-closed-time").value =
+                      b.closedTime || "";
+                    document.getElementById("b-delivery-time").value =
+                      b.deliveryTime || "";
+                    document.getElementById("b-delivery-charge").value =
+                      b.deliveryCharge || 0;
+                    if (b.assigned_items) {
+                      b.assigned_items.forEach((ai) => {
+                        const chk = document.getElementById(
+                          `chk-item-${ai.id}`,
+                        );
+                        const inp = document.getElementById(
+                          `offer-input-${ai.id}`,
+                        );
+                        if (chk && inp) {
+                          chk.checked = true;
+                          inp.disabled = false;
+                          inp.value = ai.offerPrice;
+                          inp.classList.remove("opacity-50");
+                        }
+                      });
+                    }
+                  }
+                });
+            } else {
+              document.getElementById("building-modal-title").innerText =
+                "🏢 Add Master Building";
+            }
+          });
+
         document.getElementById("buildingModal").classList.remove("hidden");
+      }
+
+      function toggleOfferInput(itemId) {
+        const chk = document.getElementById(`chk-item-${itemId}`);
+        const inp = document.getElementById(`offer-input-${itemId}`);
+        if (chk.checked) {
+          inp.disabled = false;
+          inp.classList.remove("opacity-50");
+        } else {
+          inp.disabled = true;
+          inp.classList.add("opacity-50");
+        }
       }
 
       async function saveMasterBuilding() {
@@ -1664,14 +1660,18 @@
         }
 
         let assigned_items = [];
-        globalCatalogCache.forEach((item) => {
-          const input = document.getElementById(`offer-price-${item.id}`);
-          if (input && input.value !== "") {
+        const catalogSnap = await db.collection("menu_items_rows").get();
+        catalogSnap.forEach((doc) => {
+          const itemId = doc.id;
+          const item = doc.data();
+          const chk = document.getElementById(`chk-item-${itemId}`);
+          const inp = document.getElementById(`offer-input-${itemId}`);
+          if (chk && chk.checked) {
             assigned_items.push({
-              id: item.id,
+              id: itemId,
               name: item.name,
-              basePrice: item.basePrice || item.price || 30,
-              offerPrice: Number(input.value),
+              basePrice: Number(item.basePrice || item.price || 30),
+              offerPrice: Number(inp.value || item.basePrice || 30),
             });
           }
         });
@@ -1693,13 +1693,14 @@
             await db.collection("buildings_rows").add(payload);
           }
           document.getElementById("buildingModal").classList.add("hidden");
-          alert("Master building and Today's Specials saved successfully!");
+          alert(
+            "Master building and assigned Today's Specials saved successfully!",
+          );
           loadMasterBuildings();
         } catch (e) {
           alert("Error saving building: " + e.message);
         }
       }
-
       async function deleteMasterBuilding(id) {
         if (!confirm("Are you sure you want to delete this master building?"))
           return;
