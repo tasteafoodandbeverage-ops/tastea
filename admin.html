@@ -1476,41 +1476,65 @@
       async function loadCatalogGrid() {
         try {
           const snap = await db.collection("menu_items_rows").get();
-          let menuHtml = "";
+          let menuHtml = `
+            <div class="overflow-x-auto w-full rounded-2xl border border-slate-700/30">
+              <table class="w-full text-left text-xs">
+                <thead class="uppercase text-[9px] bg-slate-900/40 text-amber-400 border-b border-slate-700/30 font-bold">
+                  <tr><th class="p-3">Image</th><th class="p-3">Item Name</th><th class="p-3">Category</th><th class="p-3">Dietary</th><th class="p-3">Base Price</th><th class="p-3 text-center">Actions</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/30 text-[11px]">`;
+
           snap.forEach((doc) => {
             const item = doc.data();
+            const itemId = doc.id;
             const dietaryClass = (item.dietary || "Veg")
               .toLowerCase()
               .includes("non")
               ? "text-rose-400 bg-rose-500/10"
               : "text-emerald-400 bg-emerald-500/10";
+
             menuHtml += `
-              <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs">
-                <div class="flex items-center gap-3">
-                  <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || "Veg"}</span>
-                      <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || "Snack"}</span>
-                    </div>
-                    <h5 class="font-extrabold text-sm mt-0.5">${item.name}</h5>
-                    <p class="text-amber-500 font-black">₹${item.basePrice || item.price || 30}</p>
-                  </div>
-                </div>
-                <div class="flex gap-2 pt-2 border-t border-slate-700/30">
-                  <button onclick="openMenuItemModal('${doc.id}', '${item.name}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
-                  <button onclick="deleteCatalogItem('${doc.id}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
-                </div>
-              </div>`;
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2"><img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-10 h-10 rounded-xl object-cover border border-slate-700/30" /></td>
+                <td class="p-3 font-bold">${item.name}</td>
+                <td class="p-3 uppercase text-[10px] opacity-75">${item.category || "Snack"}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${dietaryClass}">${item.dietary || "Veg"}</span></td>
+                <td class="p-3 font-black text-amber-500">₹${item.basePrice || item.price || 30}</td>
+                <td class="p-3 text-center flex items-center justify-center gap-2">
+                  <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
+                  <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
+                </td>
+              </tr>`;
           });
+
+          menuHtml += `</tbody></table></div>`;
           document.getElementById("master-menu-grid").innerHTML =
             menuHtml ||
             "<p class='text-xs opacity-60'>No catalog items found.</p>";
         } catch (e) {
-          console.error(e);
+          console.error("Error loading catalog list:", e);
         }
       }
 
+      function openMenuItemModal(
+        id = "",
+        name = "",
+        price = 30,
+        dietary = "Veg",
+        image = "",
+        category = "Snack",
+      ) {
+        document.getElementById("edit-item-id").value = id;
+        document.getElementById("item-name-input").value = name;
+        document.getElementById("item-price-input").value = price;
+        document.getElementById("item-dietary-input").value = dietary;
+        document.getElementById("item-image-input").value = image;
+        document.getElementById("item-category-input").value = category;
+        document.getElementById("menu-modal-title").innerText = id
+          ? "🍲 Edit Catalog Item"
+          : "🍲 Add New Catalog Item";
+        document.getElementById("menuItemModal").classList.remove("hidden");
+      }
       async function loadMasterBuildings() {
         try {
           const snap = await db.collection("buildings_rows").get();
