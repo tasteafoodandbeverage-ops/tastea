@@ -402,31 +402,30 @@
 
         // Render full storefront UI with flashing available slots and Ledger button
         document.getElementById("app-wrapper").innerHTML = `
-          <header class="glass-header sticky top-0 z-40 px-4 py-3.5">
+         <header class="glass-header sticky top-0 z-40 px-3 py-3">
             <div class="max-w-md mx-auto flex justify-between items-center">
-              <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-amber-500/20 text-lg">T</div>
+              <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center font-black text-slate-950 shadow-md text-base">T</div>
                 <div>
-                  <h1 class="font-extrabold text-sm tracking-tight flex items-center gap-1.5">
-                    Tastea <span id="mode-badge-label" class="text-[10px] bg-amber-500/20 text-amber-500 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">${qrMode.toUpperCase()}</span>
+                  <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
+                    Tastea <span id="mode-badge-label" class="text-[9px] bg-amber-500/20 text-amber-500 dark:text-amber-400 px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider">${qrMode.toUpperCase()}</span>
                   </h1>
-                  <p id="header-location-label" class="text-[11px] text-amber-600 dark:text-amber-400/90 font-medium truncate max-w-[160px]">${activeBuilding} • ${qrFloor}</p>
+                  <p id="header-location-label" class="text-[10px] text-amber-600 dark:text-amber-400/90 font-medium truncate max-w-[130px]">${activeBuilding} • ${qrFloor}</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="openLedgerModal()" class="glass-card px-2.5 py-2 rounded-2xl text-[11px] font-bold text-amber-500 dark:text-amber-400 flex items-center gap-1 cursor-pointer" title="My Ledger">
-                  <i class="fa-solid fa-file-invoice-dollar"></i> Ledger
+              <div class="flex items-center gap-1.5">
+                <button onclick="openLedgerModal()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-amber-500 dark:text-amber-400 text-xs cursor-pointer shadow-inner" title="My Ledger">
+                  <i class="fa-solid fa-file-invoice-dollar"></i>
                 </button>
-                <button onclick="toggleTheme()" class="w-9 h-9 rounded-2xl glass-card flex items-center justify-center text-amber-500 dark:text-amber-400 text-xs cursor-pointer shadow-inner" title="Toggle Theme">
+                <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-amber-500 dark:text-amber-400 text-xs cursor-pointer shadow-inner" title="Toggle Theme">
                   <i id="theme-icon" class="fa-solid fa-moon"></i>
                 </button>
-                <button onclick="openAuthModal()" id="auth-btn-label" class="glass-card px-3 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                <button onclick="openAuthModal()" id="auth-btn-label" class="glass-card px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer">
                   <i class="fa-solid fa-user-circle text-amber-500 dark:text-amber-400"></i> <span id="user-display-name">Sign In</span>
                 </button>
               </div>
             </div>
           </header>
-
           <div class="max-w-md mx-auto w-full px-4 pt-4">
             <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold border-l-4 border-l-amber-500">
               <span class="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1.5">
