@@ -348,14 +348,15 @@
         </div>
       </div>
 
-      <!-- TAB 5: CRM & CREDIT -->
+      <!-- TAB 5: CRM & CREDIT LIMITS -->
       <div id="tab-crm" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <h3 class="font-black text-sm uppercase text-amber-400">
-            👥 CRM & Global Credit Limit Settings
+            👥 CRM & Financial Health Credit Control
           </h3>
           <p class="text-xs text-slate-400">
-            Configure global 1-tap Pay Later credit limits for new users.
+            Configure global default limits for new users and assign customized
+            credit tiers for established corporate clients.
           </p>
 
           <div
@@ -364,7 +365,7 @@
             <div>
               <label
                 class="block text-[10px] font-bold uppercase text-slate-400 mb-1"
-                >Corporate (Scheduled) Initial Credit Limit (₹)</label
+                >Global New User Corporate Limit (₹)</label
               >
               <input
                 type="number"
@@ -376,7 +377,7 @@
             <div>
               <label
                 class="block text-[10px] font-bold uppercase text-slate-400 mb-1"
-                >Hotel (Instant) Initial Credit Limit (₹)</label
+                >Global New User Hotel Limit (₹)</label
               >
               <input
                 type="number"
@@ -390,13 +391,38 @@
                 onclick="saveGlobalCreditSettings()"
                 class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer"
               >
-                Save Global Credit Limits
+                Save Global Defaults
               </button>
             </div>
           </div>
+
+          <!-- CUSTOMER CREDIT TIERS TABLE -->
+          <div class="overflow-x-auto pt-4">
+            <h4 class="font-bold text-xs uppercase text-amber-400 mb-2">
+              Customer Credit Health & Tiers
+            </h4>
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-slate-900 text-amber-400 border-b border-slate-800 uppercase text-[10px]"
+              >
+                <tr>
+                  <th class="p-3">Customer Name</th>
+                  <th class="p-3">Phone</th>
+                  <th class="p-3">Custom Credit Limit (₹)</th>
+                  <th class="p-3 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="crm-table-body" class="divide-y divide-slate-800">
+                <tr>
+                  <td colspan="4" class="p-4 text-center text-slate-500">
+                    Loading CRM data...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-
       <!-- TAB 6: REPORTS -->
       <div id="tab-reports" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
@@ -604,7 +630,127 @@
           alert("Error saving: " + e.message);
         }
       }
+      // Real-time Firestore listener for live audio & visual kitchen alerts
+      let previousOrdersCount = null;
 
+      db.collection("orders_rows").onSnapshot((snapshot) => {
+        let currentCount = snapshot.size;
+        if (
+          previousOrdersCount !== null &&
+          currentCount > previousOrdersCount
+        ) {
+          playKitchenAlertSound();
+          showVisualNotificationToast("🔥 New Room/Desk Order Received!");
+          loadAdminData();
+        }
+        previousOrdersCount = currentCount;
+      });
+
+      function playKitchenAlertSound() {
+        try {
+          const audioCtx = new (
+            window.AudioContext || window.webkitAudioContext
+          )();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5 note
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(
+            0.00001,
+            audioCtx.currentTime + 0.8,
+          );
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.8);
+        } catch (e) {
+          console.log("Audio context blocked until user interaction.");
+        }
+      }
+
+      function showVisualNotificationToast(msg) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const toast = document.createElement("div");
+        toast.className =
+          "bg-amber-500 text-slate-950 font-black px-4 py-3 rounded-2xl shadow-2xl text-xs flex items-center gap-2 animate-bounce";
+        toast.innerHTML = `<span>${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+      }
+      async function loadCRMData() {
+        try {
+          const snap = await db.collection("orders_rows").get();
+          let customers = {};
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d.phone && d.guestName) {
+              customers[d.phone] = { name: d.guestName, phone: d.phone };
+            }
+          });
+
+          // Fetch explicit customer custom limits if stored
+          const custSnap = await db.collection("customers_rows").get();
+          let customLimits = {};
+          custSnap.forEach((doc) => {
+            const c = doc.data();
+            if (c.phone) customLimits[c.phone] = c.custom_credit_limit || 500;
+          });
+
+          let crmHtml = "";
+          Object.values(customers).forEach((c) => {
+            const limit =
+              customLimits[c.phone] !== undefined ? customLimits[c.phone] : 500;
+            crmHtml += `
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-3 font-bold">${c.name}</td>
+                <td class="p-3 font-mono">${c.phone}</td>
+                <td class="p-3">
+                  <input type="number" id="cust-limit-${c.phone}" value="${limit}" class="w-28 bg-slate-950 border border-slate-700 rounded-lg p-1.5 font-bold text-xs" />
+                </td>
+                <td class="p-3 text-center">
+                  <button onclick="saveCustomerCreditLimit('${c.phone}', '${c.name}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Update Limit</button>
+                </td>
+              </tr>`;
+          });
+          document.getElementById("crm-table-body").innerHTML =
+            crmHtml ||
+            `<tr><td colspan="4" class="p-4 text-center text-slate-500">No customers recorded yet.</td></tr>`;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function saveCustomerCreditLimit(phone, name) {
+        const val = Number(
+          document.getElementById(`cust-limit-${phone}`).value,
+        );
+        try {
+          // Save in customers_rows collection keyed by phone
+          const query = await db
+            .collection("customers_rows")
+            .where("phone", "==", phone)
+            .get();
+          if (!query.empty) {
+            await db
+              .collection("customers_rows")
+              .doc(query.docs[0].id)
+              .update({ custom_credit_limit: val });
+          } else {
+            await db.collection("customers_rows").add({
+              phone,
+              name,
+              custom_credit_limit: val,
+              created_at: new Date().toISOString(),
+            });
+          }
+          alert(`Credit limit updated to ₹${val} for ${name}!`);
+          loadCRMData();
+        } catch (e) {
+          alert("Error updating credit limit: " + e.message);
+        }
+      }
       async function loadAdminData() {
         try {
           const ordersSnap = await db.collection("orders_rows").get();
