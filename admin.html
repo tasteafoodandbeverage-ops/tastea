@@ -1940,6 +1940,41 @@
           "_blank",
         );
       }
+      function generateBuildingBulkQR(
+        name,
+        mode,
+        closedTime,
+        deliveryTime,
+        deliveryCharge,
+      ) {
+        const block =
+          prompt("Enter Block Number (leave blank if none):", "Block A") || "";
+        const floor = prompt("Enter Floor Number:", "Floor 1") || "";
+        const room = prompt("Enter Room / Desk Number:", "Room 101") || "";
+
+        const modal = document.getElementById("qrModal");
+        const qrContainer = document.getElementById("qrcodeContainer");
+
+        document.getElementById("qr-standee-title").innerText = name;
+        document.getElementById("qr-standee-details").innerText =
+          `${mode === "instant" ? "☕ TASTEA ROOM SERVICE - SNACKS & FOOD" : "☕ CORPORATE SNACKPASS"} | Closed: ${closedTime} | Delivery: ${deliveryTime}`;
+        document.getElementById("qr-standee-room").innerText =
+          `${block ? block + " • " : ""}${floor} • ${room}`;
+
+        // Encodes exact location parameters into the QR code URL
+        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
+
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, {
+          text: activeQrLocationUrl,
+          width: 160,
+          height: 160,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+        modal.classList.remove("hidden");
+      }
 
       async function settleCustomerDues(phone, name) {
         if (
