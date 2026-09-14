@@ -62,7 +62,7 @@
                 TASTEA ADMIN HUB - புத்துணர்ச்சி மையம்
               </h1>
               <p class="text-[11px] opacity-75 font-semibold">
-                Corporate Workplace, Hotel Room Solutions & Healthy Snacks Desk
+                Corporate Workspace, Hotel Room Solutions & Healthy Snacks Desk
               </p>
             </div>
           </div>
@@ -109,7 +109,7 @@
               id="btn-tab-menu"
               class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
             >
-              🍲 Master Catalog & Slots
+              🍲 Master Catalog & Pricing
             </button>
             <button
               type="button"
@@ -126,14 +126,6 @@
               class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
             >
               👥 CRM & Credit
-            </button>
-            <button
-              type="button"
-              onclick="switchTab('billing')"
-              id="btn-tab-billing"
-              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
-            >
-              🧾 Billing
             </button>
             <button
               type="button"
@@ -247,13 +239,12 @@
             <button
               onclick="
                 generateDynamicStandeeQR(
-                  'Grand Residency',
+                  'Building 1',
                   'Block A',
                   'Floor 2',
                   'Room 204',
-                  'hotel',
-                  '',
-                  '20',
+                  'scheduled',
+                  '0',
                 )
               "
               class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow"
@@ -272,6 +263,7 @@
                   <th class="p-3">Building / Room</th>
                   <th class="p-3">Customer / Phone</th>
                   <th class="p-3">Items Summary</th>
+                  <th class="p-3">Mode</th>
                   <th class="p-3">Total</th>
                   <th class="p-3">Status</th>
                   <th class="p-3 text-center">Action</th>
@@ -282,7 +274,7 @@
                 class="divide-y divide-slate-800 text-[11px]"
               >
                 <tr>
-                  <td colspan="6" class="p-6 text-center text-slate-500">
+                  <td colspan="7" class="p-6 text-center text-slate-500">
                     Loading orders...
                   </td>
                 </tr>
@@ -315,32 +307,23 @@
         </div>
       </div>
 
-      <!-- TAB 3: MASTER CATALOG & SLOTS -->
+      <!-- TAB 3: MASTER CATALOG & PRICING -->
       <div id="tab-menu" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <div class="flex justify-between items-center">
             <h3 class="font-black text-sm uppercase text-amber-400">
-              🍲 Master Menu & Slot Management
+              🍲 Master Catalog & Building-Specific Pricing
             </h3>
-            <button
-              onclick="alert('Use Add Item modal')"
-              class="bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs"
-            >
-              + Add Item
-            </button>
           </div>
           <p class="text-xs text-slate-400">
-            Manage item pricing, categories, and batch/delivery slot limits
-            across locations.
+            Set base prices and customize building prices (e.g., Building 1:
+            ₹10, Building 2: ₹20, Building 3: ₹30).
           </p>
-          <div
-            id="master-menu-grid"
-            class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2"
-          >
+          <div id="master-menu-grid" class="grid grid-cols-1 gap-4 pt-2">
             <div
               class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400"
             >
-              Loading master catalog & slots...
+              Loading catalog...
             </div>
           </div>
         </div>
@@ -353,7 +336,7 @@
             🏢 Campus & Hotel Locations
           </h3>
           <p class="text-xs text-slate-400">
-            Manage blocks, rooms, cut-off times, and standalone QR codes.
+            Manage buildings, delivery modes, and printable QR codes.
           </p>
           <div id="locations-list-container" class="space-y-2">
             <div
@@ -365,103 +348,61 @@
         </div>
       </div>
 
-      <!-- TAB 5: CRM & CREDIT LIMITS -->
+      <!-- TAB 5: CRM & CREDIT -->
       <div id="tab-crm" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <h3 class="font-black text-sm uppercase text-amber-400">
-            👥 CRM & Credit Limits
+            👥 CRM & Global Credit Limit Settings
           </h3>
           <p class="text-xs text-slate-400">
-            Manage corporate workspace user accounts and Pay Later ledger dues.
+            Configure global 1-tap Pay Later credit limits for new users.
           </p>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead
-                class="bg-slate-900 text-amber-400 border-b border-slate-800 uppercase text-[10px]"
-              >
-                <tr>
-                  <th class="p-3">Customer Name</th>
-                  <th class="p-3">Phone</th>
-                  <th class="p-3">Credit Limit</th>
-                  <th class="p-3">Ledger Dues</th>
-                </tr>
-              </thead>
-              <tbody id="crm-table-body" class="divide-y divide-slate-800">
-                <tr>
-                  <td colspan="4" class="p-4 text-center text-slate-500">
-                    Loading CRM data...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
 
-      <!-- TAB 6: BILLING & INVOICES -->
-      <div id="tab-billing" class="space-y-6 hidden">
-        <div class="panel-card p-6 rounded-3xl space-y-4">
-          <h3 class="font-black text-sm uppercase text-amber-400">
-            🧾 Billing & Invoicing Desk
-          </h3>
-          <p class="text-xs text-slate-400">
-            Generate corporate invoices, delivery challan slips, and financial
-            statements.
-          </p>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            <div
-              class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2"
-            >
-              <h4 class="font-bold text-xs text-amber-400">
-                📄 Corporate Monthly Invoice
-              </h4>
-              <button
-                onclick="alert('Invoice compiled successfully')"
-                class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl text-xs"
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800"
+          >
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase text-slate-400 mb-1"
+                >Corporate (Scheduled) Initial Credit Limit (₹)</label
               >
-                Generate
-              </button>
+              <input
+                type="number"
+                id="setting-corp-credit"
+                value="500"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold"
+              />
             </div>
-            <div
-              class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2"
-            >
-              <h4 class="font-bold text-xs text-amber-400">
-                📦 Delivery Challan Slip
-              </h4>
-              <button
-                onclick="window.print()"
-                class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl text-xs"
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase text-slate-400 mb-1"
+                >Hotel (Instant) Initial Credit Limit (₹)</label
               >
-                Print Slip
-              </button>
+              <input
+                type="number"
+                id="setting-hotel-credit"
+                value="500"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold"
+              />
             </div>
-            <div
-              class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2"
-            >
-              <h4 class="font-bold text-xs text-amber-400">
-                📊 Sales Summary Report
-              </h4>
+            <div class="sm:col-span-2">
               <button
-                onclick="alert('Exported successfully')"
-                class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl text-xs"
+                onclick="saveGlobalCreditSettings()"
+                class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer"
               >
-                Export CSV
+                Save Global Credit Limits
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 7: REPORTS -->
+      <!-- TAB 6: REPORTS -->
       <div id="tab-reports" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <h3 class="font-black text-sm uppercase text-amber-400">
             📈 Sales & Performance Analytics
           </h3>
-          <p class="text-xs text-slate-400">
-            Comprehensive revenue tracking, order volume by building, and
-            payment mode breakdown.
-          </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
             <div
               class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-1"
@@ -506,16 +447,12 @@
         </div>
       </div>
 
-      <!-- TAB 8: SETTINGS -->
+      <!-- TAB 7: SETTINGS -->
       <div id="tab-settings" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <h3 class="font-black text-sm uppercase text-amber-400">
             ⚙️ System Configuration
           </h3>
-          <p class="text-xs text-slate-400">
-            Manage dark mode appearance, notification preferences, and Firebase
-            Firestore credentials.
-          </p>
           <button
             onclick="toggleThemeMode()"
             class="bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs"
@@ -568,7 +505,7 @@
           <p
             class="text-[9px] font-semibold text-slate-600 uppercase tracking-tight"
           >
-            SCAN WITH PHONE CAMERA TO ORDER
+            SCAN TO 1-TAP ORDER
           </p>
         </div>
         <div class="flex gap-2 pt-2">
@@ -601,10 +538,9 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
 
-      let activeQrLocationUrl = "";
-
       window.addEventListener("DOMContentLoaded", () => {
         loadAdminData();
+        loadGlobalSettings();
       });
 
       function switchTab(tabId) {
@@ -614,7 +550,6 @@
           "menu",
           "buildings",
           "crm",
-          "billing",
           "reports",
           "settings",
         ];
@@ -630,6 +565,44 @@
                 : "font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white";
           }
         });
+      }
+
+      async function loadGlobalSettings() {
+        try {
+          const doc = await db.collection("settings").doc("global").get();
+          if (doc.exists) {
+            const data = doc.data();
+            if (data.corporate_credit_limit)
+              document.getElementById("setting-corp-credit").value =
+                data.corporate_credit_limit;
+            if (data.hotel_credit_limit)
+              document.getElementById("setting-hotel-credit").value =
+                data.hotel_credit_limit;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function saveGlobalCreditSettings() {
+        const corp = document.getElementById("setting-corp-credit").value;
+        const hotel = document.getElementById("setting-hotel-credit").value;
+        try {
+          await db
+            .collection("settings")
+            .doc("global")
+            .set(
+              {
+                corporate_credit_limit: Number(corp),
+                hotel_credit_limit: Number(hotel),
+                updated_at: new Date().toISOString(),
+              },
+              { merge: true },
+            );
+          alert("Global credit limits saved successfully!");
+        } catch (e) {
+          alert("Error saving: " + e.message);
+        }
       }
 
       async function loadAdminData() {
@@ -648,16 +621,16 @@
             const phone = o.phone || "";
             const guest = o.guestName || "Guest";
             const bldg = o.buildingName || "Workspace";
-            const room = o.roomNumber || o.room_no || "N/A";
+            const room = o.roomNumber || "N/A";
             const total = Number(o.total_amount || 0);
             const status = o.status || "pending";
             const mode = o.payment_mode || "UPI";
+            const orderMode = o.order_mode || "instant";
 
             totalRev += total;
             if (mode === "UPI") upiCount++;
             else ledgerCount++;
 
-            // Robust array type safety check for items_json
             let itemsArr = [];
             if (Array.isArray(o.items_json)) {
               itemsArr = o.items_json;
@@ -677,26 +650,29 @@
             const itemsSummary =
               itemsArr.map((i) => `${i.name} (x${i.qty})`).join(", ") ||
               "Standard Items";
+            const modeBadge =
+              orderMode === "scheduled"
+                ? '<span class="bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded text-[10px] font-bold">⏰ Scheduled</span>'
+                : '<span class="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-[10px] font-bold">⚡ Instant</span>';
 
             ordersHtml += `
               <tr class="hover:bg-slate-800/40">
                 <td class="p-3 font-bold">${bldg}<br/><span class="text-[10px] text-slate-400">Room: ${room}</span></td>
                 <td class="p-3">${guest}<br/><span class="text-[10px] font-mono text-slate-400">${phone}</span></td>
                 <td class="p-3 max-w-xs truncate">${itemsSummary}</td>
+                <td class="p-3">${modeBadge}</td>
                 <td class="p-3 font-black text-amber-400">₹${total}</td>
                 <td class="p-3"><span class="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-[10px] font-bold">${status}</span></td>
                 <td class="p-3 text-center flex items-center justify-center gap-1.5">
                   <button onclick="updateOrderStatus('${doc.id}', '${status === "delivered" ? "pending" : "delivered"}', '${phone}', '${guest}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Toggle</button>
                   ${phone ? `<button onclick="sendWhatsAppOrderAlert('${phone}', '${guest}', '${doc.id}', '${status}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="Send WhatsApp">💬</button>` : ""}
-                  <button onclick="printKitchenOrderTicket('${doc.id}', '${bldg}', '${room}', '${guest}', ${JSON.stringify(itemsArr).replace(/"/g, "&quot;")}, ${total})" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="Print KOT">🖨️</button>
                 </td>
               </tr>`;
           });
           document.getElementById("admin-orders-table-body").innerHTML =
             ordersHtml ||
-            `<tr><td colspan="6" class="p-6 text-center text-slate-500">No orders found.</td></tr>`;
+            `<tr><td colspan="7" class="p-6 text-center text-slate-500">No orders found.</td></tr>`;
 
-          // Reports update
           document.getElementById("report-total-revenue").innerText =
             `₹${totalRev}`;
           document.getElementById("report-upi-count").innerText =
@@ -704,7 +680,6 @@
           document.getElementById("report-ledger-count").innerText =
             `${ledgerCount} Orders`;
 
-          // Kitchen Roster update
           let kitchenHtml = "";
           Object.keys(productTotals).forEach((prod) => {
             kitchenHtml += `<div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex justify-between items-center text-xs"><span class="font-bold">${prod}</span><span class="bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-xl">Total: ${productTotals[prod]}</span></div>`;
@@ -713,27 +688,34 @@
             kitchenHtml ||
             "<p class='text-xs text-slate-500'>No active preparation items.</p>";
 
-          // Master Catalog & Slots update
           const menuSnap = await db.collection("menu_items_rows").get();
           document.getElementById("stat-menu").innerText = menuSnap.size;
           let menuHtml = "";
           menuSnap.forEach((doc) => {
             const m = doc.data();
-            const slotLimit =
-              m.available_slots !== undefined ? m.available_slots : 50;
+            const basePrice = m.basePrice || m.price || 30;
+            const bPrices = m.building_prices || {};
             menuHtml += `
-              <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col gap-2 text-xs">
+              <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col gap-3 text-xs">
                 <div class="flex justify-between items-center">
-                  <h5 class="font-bold text-white">${m.name}</h5>
-                  <span class="text-amber-400 font-black">₹${m.price || m.basePrice || 0}</span>
+                  <h5 class="font-extrabold text-white text-sm">${m.name}</h5>
+                  <span class="text-amber-400 font-black text-sm">Base: ₹${basePrice}</span>
                 </div>
-                <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-                  <span class="text-[10px] text-slate-400 font-bold uppercase">Batch Slot Limit:</span>
-                  <div class="flex items-center gap-1.5">
-                    <input type="number" id="slot-input-${doc.id}" value="${slotLimit}" class="w-16 bg-slate-950 border border-slate-700 text-center rounded-lg p-1 font-bold text-xs" />
-                    <button onclick="updateItemSlotLimit('${doc.id}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">Save</button>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+                  <div>
+                    <label class="block text-[9px] uppercase font-bold text-slate-400">Building 1 Price (₹)</label>
+                    <input type="number" id="bp-${doc.id}-Building 1" value="${bPrices["Building 1"] !== undefined ? bPrices["Building 1"] : basePrice}" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 font-bold text-xs mt-1" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] uppercase font-bold text-slate-400">Building 2 Price (₹)</label>
+                    <input type="number" id="bp-${doc.id}-Building 2" value="${bPrices["Building 2"] !== undefined ? bPrices["Building 2"] : basePrice}" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 font-bold text-xs mt-1" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] uppercase font-bold text-slate-400">Building 3 Price (₹)</label>
+                    <input type="number" id="bp-${doc.id}-Building 3" value="${bPrices["Building 3"] !== undefined ? bPrices["Building 3"] : basePrice}" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 font-bold text-xs mt-1" />
                   </div>
                 </div>
+                <button onclick="saveBuildingPrices('${doc.id}')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs cursor-pointer shadow">Save Building Prices</button>
               </div>`;
           });
           document.getElementById("master-menu-grid").innerHTML =
@@ -745,8 +727,9 @@
           let locHtml = "";
           locSnap.forEach((doc) => {
             const l = doc.data();
-            const bName = l.building_name || l.name || "Building";
-            locHtml += `<div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800 flex justify-between items-center text-xs"><span>🏢 ${bName}</span><button onclick="generateDynamicStandeeQR('${bName}', 'Block A', 'All Floors', 'Room 101', 'hotel', '', '0')" class="bg-indigo-600 text-white px-3 py-1.5 rounded-xl font-bold">📱 Standee QR</button></div>`;
+            const bName = l.building_name || l.name || "Building 1";
+            const mode = l.mode || "scheduled";
+            locHtml += `<div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800 flex justify-between items-center text-xs"><span>🏢 ${bName} (${mode.toUpperCase()})</span><button onclick="generateDynamicStandeeQR('${bName}', 'Block A', 'Floor 1', 'Room 101', '${mode}', '0')" class="bg-indigo-600 text-white px-3 py-1.5 rounded-xl font-bold">📱 Standee QR</button></div>`;
           });
           document.getElementById("locations-list-container").innerHTML =
             locHtml || "<p class='text-xs text-slate-500'>No locations.</p>";
@@ -755,20 +738,36 @@
         }
       }
 
-      async function updateItemSlotLimit(itemId) {
-        const val = document.getElementById(`slot-input-${itemId}`).value;
+      async function saveBuildingPrices(itemId) {
+        const b1 = Number(
+          document.getElementById(`bp-${itemId}-Building 1`).value,
+        );
+        const b2 = Number(
+          document.getElementById(`bp-${itemId}-Building 2`).value,
+        );
+        const b3 = Number(
+          document.getElementById(`bp-${itemId}-Building 3`).value,
+        );
+
         try {
           await db
             .collection("menu_items_rows")
             .doc(itemId)
-            .update({
-              available_slots: Number(val),
-              updated_at: new Date().toISOString(),
-            });
-          alert("Slot limit updated successfully!");
+            .set(
+              {
+                building_prices: {
+                  "Building 1": b1,
+                  "Building 2": b2,
+                  "Building 3": b3,
+                },
+                updated_at: new Date().toISOString(),
+              },
+              { merge: true },
+            );
+          alert("Building-specific prices saved successfully!");
           loadAdminData();
         } catch (e) {
-          alert("Failed to update slot limit: " + e.message);
+          alert("Error saving prices: " + e.message);
         }
       }
 
@@ -791,57 +790,12 @@
         const cleanPhone = phone.replace(/\D/g, "");
         const message =
           status === "delivered"
-            ? `Hello ${guestName}, your Tastea order has been successfully delivered! Thank you for choosing Tastea - புத்துணர்ச்சி மையம். 🚀`
-            : `Hello ${guestName}, your Tastea order #${orderId.substring(0, 6)} is confirmed and being prepared in the kitchen. 🍳`;
+            ? `Hello ${guestName}, your Tastea order has been successfully delivered! Thank you. 🚀`
+            : `Hello ${guestName}, your Tastea order is confirmed and being prepared. 🍳`;
         window.open(
           `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(message)}`,
           "_blank",
         );
-      }
-
-      async function printKitchenOrderTicket(
-        orderId,
-        building,
-        room,
-        customer,
-        itemsJson,
-        total,
-      ) {
-        try {
-          if (!navigator.bluetooth) {
-            window.print();
-            return;
-          }
-          const device = await navigator.bluetooth.requestDevice({
-            filters: [
-              { services: ["000018f0-0000-1000-8000-00805f9b34fb"] },
-              { namePrefix: "Printer" },
-              { namePrefix: "MPT" },
-              { namePrefix: "POS" },
-            ],
-            optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"],
-          });
-          const server = await device.gatt.connect();
-          const service = await server.getPrimaryService(
-            "000018f0-0000-1000-8000-00805f9b34fb",
-          );
-          const characteristic = await service.getCharacteristic(
-            "00002af1-0000-1000-8000-00805f9b34fb",
-          );
-
-          let escPosData =
-            "\x1B\x40\x1B\x61\x01TASTEA KOT\nபுத்துணர்ச்சி மையம்\n--------------------------------\n";
-          escPosData += `Order: ${orderId.substring(0, 6)}\nBldg: ${building}\nRoom: ${room}\nCust: ${customer}\n--------------------------------\n`;
-          (itemsJson || []).forEach((i) => {
-            escPosData += `${i.name} x${i.qty} - Rs.${i.price * i.qty}\n`;
-          });
-          escPosData += `--------------------------------\nTOTAL: Rs.${total}\n\n\n`;
-
-          await characteristic.writeValue(new TextEncoder().encode(escPosData));
-          alert("KOT printed successfully!");
-        } catch (err) {
-          window.print();
-        }
       }
 
       function generateDynamicStandeeQR(
@@ -849,17 +803,18 @@
         blockNo,
         floorNo,
         roomNo,
-        orderType,
-        cutoffTime,
+        mode,
         deliveryCharge,
       ) {
         const modal = document.getElementById("qrModal");
         const qrContainer = document.getElementById("qrcodeContainer");
         document.getElementById("qr-standee-title").innerText = buildingName;
-        document.getElementById("qr-standee-floor").innerText =
-          `${blockNo} | ${floorNo} | Room: ${roomNo}`;
+        document.getElementById(
+          "qr-standee-floor",
+          "Block | Floor | Room",
+        ).innerText = `${blockNo} | ${floorNo} | Room: ${roomNo}`;
 
-        activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(buildingName)}&block=${encodeURIComponent(blockNo)}&floor=${encodeURIComponent(floorNo)}&room=${encodeURIComponent(roomNo)}&type=${encodeURIComponent(orderType)}&cutoff=${encodeURIComponent(cutoffTime)}&charge=${encodeURIComponent(deliveryCharge)}`;
+        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(buildingName)}&block=${encodeURIComponent(blockNo)}&floor=${encodeURIComponent(floorNo)}&room=${encodeURIComponent(roomNo)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
 
         qrContainer.innerHTML = "";
         new QRCode(qrContainer, {
