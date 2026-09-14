@@ -186,7 +186,7 @@
       </div>
     </div>
 
-    <!-- MY ACCOUNT MODAL -->
+    <!-- MY ACCOUNTS MODAL -->
     <div
       id="account-modal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
@@ -281,7 +281,7 @@
                 <p class="text-[10px] uppercase font-bold opacity-75">
                   Credit Limit
                 </p>
-                <p class="text-sm font-black" id="ledger-credit-limit">₹500</p>
+                <p class="text-sm font-black" id="ledger-credit-limit">₹0</p>
               </div>
             </div>
             <button
@@ -432,7 +432,7 @@
       let menuOfMonthCache = [];
       let cart = {};
       let activeCategory = "Snack";
-      let globalCreditLimit = 500;
+      let globalCreditLimit = 0; // Starts from 0 amount for new users
       let currentUnpaidDuesAmount = 0;
       let buildingTimings = { closedTime: "10:00", deliveryTime: "10:30" };
       let buildingPricesMap = {};
@@ -459,6 +459,11 @@
         const savedPhone = localStorage.getItem("tastea_user_phone");
         if (!savedPhone) {
           document.getElementById("auth-modal").classList.remove("hidden");
+        } else {
+          checkAndRegisterCustomer(
+            localStorage.getItem("tastea_user_name") || "Guest",
+            savedPhone,
+          );
         }
 
         try {
@@ -513,7 +518,6 @@
           </header>
 
           <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
-            <!-- FLASHING BUILDING & TIMING BANNER -->
             <div class="p-3.5 rounded-2xl border-2 border-amber-500 animate-flash-banner shadow-lg text-center space-y-1">
               <p class="text-[10px] font-black uppercase text-amber-800 tracking-wider">🏢 Active Scan: ${locationDisplayStr}</p>
               <p class="text-xs font-black text-slate-900">⏰ ${timeRuleLabel}</p>
@@ -546,7 +550,6 @@
               </div>
             </div>
 
-            <!-- TODAY'S SPECIAL SECTION -->
             <div class="space-y-3">
               <h2 class="text-xs font-extrabold uppercase tracking-widest text-amber-600 px-1">⭐ Today's Special</h2>
               <div id="storefront-menu-grid" class="grid grid-cols-1 gap-3.5">
@@ -554,7 +557,6 @@
               </div>
             </div>
 
-            <!-- BULK ORDER PARTY ENQUIRY BUTTON -->
             <div class="p-4 rounded-3xl bg-gradient-to-r from-amber-500/20 to-indigo-500/20 border border-amber-500/40 text-center space-y-2 shadow-md">
               <h4 class="font-black text-xs uppercase text-amber-800">🎉 Planning a Party or Bulk Meeting Order?</h4>
               <p class="text-[11px] opacity-75">Get custom flasks, catering packages, and bulk snack boxes for your office or event.</p>
@@ -563,7 +565,6 @@
               </button>
             </div>
 
-            <!-- MENU OF THE MONTH (3-COLUMN GRID VIEW) -->
             <div class="space-y-3 pt-2">
               <h2 class="text-xs font-extrabold uppercase tracking-widest opacity-60 px-1">📅 Menu of the Month (Upcoming Catalog)</h2>
               <div id="menu-of-month-grid" class="grid grid-cols-3 gap-2.5">
@@ -590,6 +591,25 @@
 
         loadStorefrontCatalogs();
       });
+
+      async function checkAndRegisterCustomer(name, phone) {
+        try {
+          const snap = await db
+            .collection("customers_rows")
+            .where("phone", "==", phone)
+            .get();
+          if (snap.empty) {
+            await db.collection("customers_rows").add({
+              name,
+              phone,
+              custom_credit_limit: 0, // Starts from zero amount for very new user
+              created_at: new Date().toISOString(),
+            });
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
 
       function startCameraScanner() {
         document.getElementById("scan-trigger-btn").classList.add("hidden");
@@ -632,11 +652,8 @@
 
           snap.forEach((doc) => {
             const data = { id: doc.id, ...doc.data() };
-            if (data.is_todays_special) {
-              todaysSpecialCache.push(data);
-            } else {
-              menuOfMonthCache.push(data);
-            }
+            if (data.is_todays_special) todaysSpecialCache.push(data);
+            else menuOfMonthCache.push(data);
           });
 
           renderMenuGrid();
@@ -677,9 +694,8 @@
         itemsToDisplay.forEach((item) => {
           const basePrice = Number(item.basePrice || item.price || 30);
           let itemPrice = basePrice;
-          if (buildingPricesMap[item.id] !== undefined) {
+          if (buildingPricesMap[item.id] !== undefined)
             itemPrice = Number(buildingPricesMap[item.id]);
-          }
 
           const qtyInCart = cart[item.id] ? cart[item.id].qty : 0;
           const dietary = item.dietary || "Veg";
@@ -719,7 +735,6 @@
               </div>
             </div>`;
         });
-
         container.innerHTML =
           html ||
           `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No Today's Special items available right now.</div>`;
@@ -729,7 +744,6 @@
         const container = document.getElementById("menu-of-month-grid");
         if (!container) return;
         let html = "";
-
         const filtered = menuOfMonthCache.filter((i) =>
           (i.category || "")
             .toLowerCase()
@@ -747,7 +761,6 @@
               <p class="text-[10px] font-black text-amber-600">₹${basePrice}</p>
             </div>`;
         });
-
         container.innerHTML =
           html ||
           `<p class='text-xs opacity-60 col-span-3 text-center py-2'>No upcoming items.</p>`;
@@ -774,11 +787,9 @@
           totalQty += i.qty;
           totalPrice += i.price * i.qty;
         });
-
         const countEl = document.getElementById("cart-item-count");
         const priceEl = document.getElementById("cart-total-price");
         const barEl = document.getElementById("floating-cart-bar");
-
         if (countEl) countEl.innerText = totalQty;
         if (priceEl) priceEl.innerText = `₹${totalPrice + qrDeliveryCharge}`;
         if (barEl) barEl.classList.toggle("hidden", totalQty === 0);
@@ -819,6 +830,21 @@
         const name = localStorage.getItem("tastea_user_name") || "Guest";
         document.getElementById("acc-name").value = name;
         document.getElementById("acc-phone").value = phone || "";
+
+        try {
+          const cSnap = await db
+            .collection("customers_rows")
+            .where("phone", "==", phone)
+            .get();
+          if (!cSnap.empty) {
+            globalCreditLimit = Number(
+              cSnap.docs[0].data().custom_credit_limit || 0,
+            );
+          }
+        } catch (e) {
+          console.error(e);
+        }
+
         document.getElementById("ledger-credit-limit").innerText =
           `₹${globalCreditLimit}`;
 
@@ -918,6 +944,8 @@
         document.getElementById("auth-modal").classList.add("hidden");
         const disp = document.getElementById("user-display-name");
         if (disp) disp.innerText = name.split(" ")[0];
+
+        checkAndRegisterCustomer(name, phone);
 
         const adminPhone = "918754991879";
         const currentUrl = window.location.href;
@@ -1038,6 +1066,44 @@
           itemsArr.push({ name: i.name, price: i.price, qty: i.qty });
         });
         const totalAmount = subtotal + qrDeliveryCharge;
+
+        // Check credit limit for Pay Later
+        if (paymentMethod === "Pay Later") {
+          try {
+            const userSnap = await db
+              .collection("customers_rows")
+              .where("phone", "==", phone)
+              .get();
+            if (!userSnap.empty) {
+              const userData = userSnap.docs[0].data();
+              globalCreditLimit = Number(userData.custom_credit_limit || 0);
+            }
+
+            const ordersSnap = await db
+              .collection("orders_rows")
+              .where("phone", "==", phone)
+              .get();
+            let unpaidDues = 0;
+            ordersSnap.forEach((doc) => {
+              const o = doc.data();
+              if (o.payment_mode === "Pay Later" && o.status !== "delivered") {
+                unpaidDues += Number(o.total_amount || 0);
+              }
+            });
+
+            if (unpaidDues + totalAmount > globalCreditLimit) {
+              document.getElementById("checkout-modal").classList.add("hidden");
+              showPopup(
+                "Credit Limit Exceeded",
+                `Your existing dues (₹${unpaidDues}) + this order (₹${totalAmount}) exceed your allotted credit limit of ₹${globalCreditLimit}. Please clear your dues or pay via UPI.`,
+                "⚠️",
+              );
+              return;
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }
 
         if (paymentMethod === "UPI") {
           const options = {
