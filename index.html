@@ -576,7 +576,6 @@
         const container = document.getElementById("storefront-menu-grid");
         let html = "";
 
-        // Loose case-insensitive filtering across category, type, and name fields
         const filtered = menuItemsCache.filter((i) => {
           const catField = (i.category || i.type || "").toLowerCase();
           const nameField = (i.name || "").toLowerCase();
@@ -584,7 +583,6 @@
           return catField.includes(target) || nameField.includes(target);
         });
 
-        // Fallback: If no items match the specific category filter, show all items so the user is never greeted with an empty screen
         const itemsToDisplay = filtered.length > 0 ? filtered : menuItemsCache;
 
         itemsToDisplay.forEach((item) => {
@@ -622,6 +620,7 @@
           html ||
           `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No items found in database. Add items via Admin Hub.</div>`;
       }
+
       function addToCart(id, name, price) {
         cart[id] = { name, price, qty: (cart[id]?.qty || 0) + 1 };
         updateCartUI();
