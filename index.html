@@ -437,24 +437,46 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
 
+      // URL Parameter Parsing & Once-Per-Day QR Validation
       const urlParams = new URLSearchParams(window.location.search);
-      const qrBuilding = urlParams.get("building") || "Building 1";
+      const qrBuilding = urlParams.get("building") || "";
       const qrBlock = urlParams.get("block") || "Block A";
       const qrFloor = urlParams.get("floor") || "Floor 1";
-      const qrRoom = urlParams.get("room") || "Room 101";
+      const qrRoom = urlParams.get("room") || "";
       const qrMode = urlParams.get("mode") || "instant";
       const qrDeliveryCharge = Number(urlParams.get("charge") || 0);
 
-      let menuItemsCache = [];
-      let cart = {};
-      let activeCategory = "Snack";
-      let globalCreditLimit = 500;
-
       window.addEventListener("DOMContentLoaded", async () => {
+        // Enforce Location Scan Rule: Prevent ordering from outside the building
+        const todayStr = new Date().toDateString();
+        const lastScanDate = localStorage.getItem("tastea_scan_date");
+        const savedBuilding = localStorage.getItem("tastea_building");
+
+        if (!qrBuilding || !qrRoom) {
+          // If no QR parameters are present, check if they scanned previously today
+          if (!lastScanDate || lastScanDate !== todayStr || !savedBuilding) {
+            alert(
+              "⚠️ Please scan the official building QR standee at your desk or room to place an order.",
+            );
+            document.body.innerHTML = `<div class="p-8 text-center space-y-4"><h1 class="text-lg font-bold text-amber-500">Standee QR Required</h1><p class="text-xs opacity-75">You must scan the QR code inside your corporate workspace or hotel room to verify your delivery location.</p></div>`;
+            return;
+          }
+        } else {
+          // Valid QR scan detected, lock it in for the calendar day
+          localStorage.setItem("tastea_scan_date", todayStr);
+          localStorage.setItem("tastea_building", qrBuilding);
+          localStorage.setItem("tastea_room", qrRoom);
+        }
+
+        const activeBuilding =
+          qrBuilding || localStorage.getItem("tastea_building") || "Workspace";
+        const activeRoom =
+          qrRoom || localStorage.getItem("tastea_room") || "Room 101";
+
         document.getElementById("header-location-label").innerText =
-          `${qrBuilding} • ${qrFloor}`;
+          `${activeBuilding} • ${qrFloor}`;
         document.getElementById("checkout-location-subtitle").innerText =
-          `${qrBuilding}, ${qrBlock} | Room: ${qrRoom}`;
+          `${activeBuilding} | Room: ${activeRoom}`;
         document.getElementById("mode-badge-label").innerText =
           qrMode.toUpperCase();
 
@@ -468,6 +490,27 @@
         checkSavedUser();
       });
 
+      function saveUserProfile() {
+        const name = document.getElementById("auth-name").value.trim();
+        const phone = document.getElementById("auth-phone").value.trim();
+        if (!name || !phone) {
+          alert("Please enter both name and phone number.");
+          return;
+        }
+
+        localStorage.setItem("tastea_user_name", name);
+        localStorage.setItem("tastea_user_phone", phone);
+        document.getElementById("user-display-name").innerText =
+          name.split(" ")[0];
+        document.getElementById("auth-modal").classList.add("hidden");
+
+        // Redirect user to WhatsApp to send verification message to admin
+        const adminPhone = "919842100000"; // Replace with your admin WhatsApp number
+        const waMsg = encodeURIComponent(
+          `Hello Admin, I have signed in to Tastea SnackPass. Name: ${name}, Phone: ${phone}, Location: ${qrBuilding || localStorage.getItem("tastea_building")}`,
+        );
+        window.open(`https://wa.me/${adminPhone}?text=${waMsg}`, "_blank");
+      }
       async function fetchGlobalSettings() {
         try {
           const doc = await db.collection("settings").doc("global").get();
@@ -693,11 +736,30 @@
         });
         const totalAmount = subtotal + qrDeliveryCharge;
 
-        if (paymentMethod === "Pay Later" && totalAmount > globalCreditLimit) {
-          alert(
-            `Order total exceeds your initial credit limit of ₹${globalCreditLimit}. Please choose Razorpay UPI.`,
-          );
-          return;
+        if (paymentMethod === "Pay Later") {
+          // Check user-specific credit limit or fallback to global default
+          let allowedCredit = globalCreditLimit;
+          try {
+            const userSnap = await db
+              .collection("customers_rows")
+              .where("phone", "==", phone)
+              .get();
+            if (!userSnap.empty) {
+              const userData = userSnap.docs[0].data();
+              if (userData.custom_credit_limit !== undefined) {
+                allowedCredit = Number(userData.custom_credit_limit);
+              }
+            }
+          } catch (e) {
+            console.error(e);
+          }
+
+          if (totalAmount > allowedCredit) {
+            alert(
+              `Order total (₹${totalAmount}) exceeds your assigned credit limit (₹${allowedCredit}). Please clear previous dues or choose Razorpay UPI.`,
+            );
+            return;
+          }
         }
 
         if (paymentMethod === "UPI") {
