@@ -1,303 +1,380 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <meta charset="UTF-8" />
-    <title>Tastea SnackPass - புத்துணர்ச்சி மையம்</title>
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
+    <title>Tastea - புத்துணர்ச்சி மையம் | Fresh Brews & Snacks</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
       rel="stylesheet"
     />
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        background: #030712;
+        color: #f3f4f6;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .glass-card {
+        background: rgba(17, 24, 39, 0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(245, 158, 11, 0.15);
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      }
+      .glass-header {
+        background: rgba(3, 7, 18, 0.85);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(245, 158, 11, 0.1);
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      @keyframes pulse-subtle {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+      .animate-pulse-subtle {
+        animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+    </style>
   </head>
-  <body
-    class="bg-amber-50 text-slate-900 font-sans min-h-screen flex flex-col pb-28"
-  >
-    <header class="bg-slate-900 text-white p-4 shadow-xl sticky top-0 z-50">
-      <div class="max-w-xl mx-auto flex justify-between items-center">
-        <div class="flex items-center space-x-2.5">
+  <body class="flex flex-col min-h-screen pb-28">
+    <!-- FLOATING GLASS HEADER -->
+    <header class="glass-header sticky top-0 z-40 px-4 py-3.5">
+      <div class="max-w-md mx-auto flex justify-between items-center">
+        <div class="flex items-center space-x-3">
           <div
-            class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-sm"
+            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-amber-500/20 text-lg"
           >
             T
           </div>
           <div>
-            <h1 class="font-black text-xs text-amber-400">TASTEA SNACKPASS</h1>
-            <p
-              class="text-[10px] text-slate-300 font-bold truncate max-w-[180px]"
-              id="header-location-label"
+            <h1
+              class="font-extrabold text-sm tracking-tight text-white flex items-center gap-1.5"
             >
-              Standee QR Verified
+              Tastea
+              <span
+                class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                >Live</span
+              >
+            </h1>
+            <p
+              id="header-location-label"
+              class="text-[11px] text-amber-400/90 font-medium truncate max-w-[180px]"
+            >
+              Detecting location...
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button
-            onclick="openHistory()"
-            class="bg-slate-800 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700"
-          >
-            📜 History
-          </button>
-          <div
-            id="user-pill"
-            class="bg-slate-800 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 hidden"
-          >
-            👤 <span id="user-pill-name">User</span>
-          </div>
-        </div>
+        <button
+          onclick="openAuthModal()"
+          id="auth-btn-label"
+          class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-300 transition flex items-center gap-2 cursor-pointer shadow-inner"
+        >
+          <i class="fa-solid fa-user-circle text-amber-400"></i>
+          <span id="user-display-name">Sign In</span>
+        </button>
       </div>
     </header>
 
-    <main class="max-w-xl mx-auto w-full p-4 space-y-4 flex-1">
-      <!-- DECODED QR STANDEE METADATA CARD -->
+    <!-- BATCH CUT-OFF & LOCATION BANNER -->
+    <div class="max-w-md mx-auto w-full px-4 pt-4">
       <div
-        class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-3"
+        id="cutoff-banner"
+        class="glass-card p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold border-l-4 border-l-amber-500 animate-pulse-subtle"
       >
-        <div class="flex justify-between items-start">
-          <div>
-            <h2
-              class="font-black text-xs uppercase text-amber-900 tracking-wider"
-              id="qr-bldg-title"
-            >
-              🏢 Scanned Location
-            </h2>
-            <p
-              class="text-[11px] text-slate-500 font-medium mt-0.5"
-              id="qr-timing-info"
-            >
-              Loading standee parameters...
-            </p>
-          </div>
-          <span
-            id="qr-type-badge"
-            class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-amber-100 text-amber-800"
-            >QR Standee</span
+        <span id="cutoff-text" class="text-amber-300"
+          >Evaluating batch availability...</span
+        >
+        <span
+          id="delivery-charge-tag"
+          class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl"
+          >Free Delivery</span
+        >
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-md mx-auto w-full p-4 space-y-6 flex-1">
+      <!-- CATEGORY HORIZONTAL PILLS -->
+      <div class="space-y-3">
+        <div class="flex justify-between items-center px-1">
+          <h2
+            class="text-xs font-extrabold uppercase tracking-widest text-slate-400"
+          >
+            Explore Menu
+          </h2>
+          <span class="text-[10px] text-amber-400 font-bold"
+            >Fresh & Hot ☕</span
           >
         </div>
         <div
-          class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs"
+          class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"
+          id="category-pills-container"
         >
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1"
-              >Block / Floor / Room</label
-            >
-            <input
-              type="text"
-              id="display-parsed-location"
-              readonly
-              class="w-full bg-slate-100 border p-2.5 rounded-xl font-bold text-slate-700 text-xs"
-            />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1"
-              >Confirmed Room / Desk *</label
-            >
-            <input
-              type="text"
-              id="customer-room-no"
-              placeholder="e.g. Room 104"
-              class="w-full bg-slate-50 border p-2.5 rounded-xl font-bold text-xs"
-            />
-          </div>
+          <button
+            onclick="filterCategory('all')"
+            class="cat-pill bg-amber-500 text-slate-950 font-extrabold px-4 py-2 rounded-2xl text-xs whitespace-nowrap shadow-md shadow-amber-500/20 transition cursor-pointer"
+          >
+            ⚡ All Items
+          </button>
+          <button
+            onclick="filterCategory('Brews')"
+            class="cat-pill bg-slate-900/80 text-slate-300 font-bold px-4 py-2 rounded-2xl text-xs whitespace-nowrap border border-slate-800 hover:border-slate-700 transition cursor-pointer"
+          >
+            ☕ Brews & Tea
+          </button>
+          <button
+            onclick="filterCategory('Snacks')"
+            class="cat-pill bg-slate-900/80 text-slate-300 font-bold px-4 py-2 rounded-2xl text-xs whitespace-nowrap border border-slate-800 hover:border-slate-700 transition cursor-pointer"
+          >
+            🥟 South Snacks
+          </button>
+          <button
+            onclick="filterCategory('Flask')"
+            class="cat-pill bg-slate-900/80 text-slate-300 font-bold px-4 py-2 rounded-2xl text-xs whitespace-nowrap border border-slate-800 hover:border-slate-700 transition cursor-pointer"
+          >
+            🏺 Office Flasks
+          </button>
         </div>
       </div>
 
-      <!-- MENU ITEMS -->
+      <!-- MENU GRID -->
       <div class="space-y-3">
-        <h2 class="font-black text-xs uppercase text-slate-700 tracking-wider">
-          🔥 Assigned Menu & Healthy Snacks
+        <h2
+          class="text-xs font-extrabold uppercase tracking-widest text-slate-400 px-1"
+        >
+          Available Now
         </h2>
-        <div id="customer-menu-grid" class="space-y-3">
+        <div id="storefront-menu-grid" class="grid grid-cols-1 gap-3.5">
           <div
-            class="p-6 bg-white rounded-2xl text-center text-slate-400 text-xs"
+            class="glass-card p-6 rounded-3xl text-center text-slate-500 text-xs"
           >
-            Loading items from Firebase...
+            Loading fresh menu items...
           </div>
         </div>
       </div>
     </main>
 
-    <!-- CHECKOUT FLOATING BAR -->
+    <!-- FLOATING CART BAR -->
     <div
-      id="checkout-bar"
-      class="fixed bottom-0 left-0 right-0 bg-slate-900 p-4 shadow-2xl hidden text-white z-40"
+      id="floating-cart-bar"
+      class="fixed bottom-4 left-0 right-0 z-40 px-4 hidden"
     >
-      <div class="max-w-xl mx-auto flex justify-between items-center">
-        <div>
-          <span
-            class="text-[10px] text-amber-400 uppercase font-bold"
-            id="footer-fee-label"
-            >Total Amount</span
+      <div
+        class="max-w-md mx-auto glass-card bg-slate-900/90 border border-amber-500/30 p-3.5 rounded-3xl shadow-2xl flex justify-between items-center"
+      >
+        <div class="flex items-center gap-3 pl-2">
+          <div
+            class="w-10 h-10 rounded-2xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-sm shadow-md"
+            id="cart-item-count"
           >
-          <p class="text-lg font-black text-amber-300" id="cart-total">₹0</p>
+            0
+          </div>
+          <div>
+            <p
+              class="text-[11px] text-slate-400 font-bold uppercase tracking-wider"
+            >
+              Total Amount
+            </p>
+            <p
+              class="text-base font-black text-amber-400"
+              id="cart-total-price"
+            >
+              ₹0
+            </p>
+          </div>
         </div>
         <button
-          onclick="openCartModal()"
-          class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-6 py-2.5 rounded-xl text-xs shadow"
+          onclick="openCheckoutModal()"
+          class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black px-6 py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/25 transition cursor-pointer flex items-center gap-2"
         >
-          Review Order 🚀
+          <span>Review Order</span> <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>
 
-    <!-- CART & SETTLEMENT MODAL -->
+    <!-- CHECKOUT MODAL -->
     <div
-      id="cart-modal"
-      class="fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
+      id="checkout-modal"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div
-        class="bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+        class="glass-card w-full max-w-md bg-slate-950/95 sm:rounded-3xl rounded-t-3xl p-6 space-y-5 border-t sm:border border-amber-500/20 max-h-[90vh] overflow-y-auto"
       >
-        <div class="flex justify-between items-center border-b pb-3">
-          <h3
-            class="font-black text-slate-900 text-sm uppercase tracking-wider"
+        <div
+          class="flex justify-between items-center border-b border-slate-800 pb-3"
+        >
+          <div>
+            <h3
+              class="font-extrabold text-sm uppercase tracking-wider text-amber-400"
+            >
+              Complete Your Order
+            </h3>
+            <p
+              id="checkout-location-subtitle"
+              class="text-[11px] text-slate-400"
+            >
+              Workspace / Room delivery
+            </p>
+          </div>
+          <button
+            onclick="
+              document.getElementById('checkout-modal').classList.add('hidden')
+            "
+            class="w-8 h-8 rounded-full bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center font-bold text-xs cursor-pointer"
           >
-            🛒 Confirm Order & Settlement
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label
+              class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1.5"
+              >Room / Desk Number</label
+            >
+            <input
+              type="text"
+              id="customer-room-no"
+              placeholder="e.g. Floor 2, Desk 4 or Room 104"
+              class="w-full bg-slate-900 border border-slate-800 focus:border-amber-500 rounded-2xl px-4 py-3 text-xs text-white outline-none font-semibold transition"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label
+              class="block text-[10px] font-extrabold uppercase text-slate-400"
+              >Review Items</label
+            >
+            <div
+              id="checkout-items-list"
+              class="space-y-2 bg-slate-900/50 p-3 rounded-2xl border border-slate-800/80 max-h-40 overflow-y-auto"
+            ></div>
+          </div>
+
+          <div class="space-y-2">
+            <label
+              class="block text-[10px] font-extrabold uppercase text-slate-400"
+              >Payment Mode</label
+            >
+            <div class="grid grid-cols-2 gap-3">
+              <label
+                class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-900 border border-amber-500/40 cursor-pointer"
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="UPI"
+                  checked
+                  class="accent-amber-500"
+                />
+                <span class="text-xs font-bold text-white"
+                  >⚡ Razorpay UPI</span
+                >
+              </label>
+              <label
+                class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-900 border border-slate-800 cursor-pointer"
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="Pay Later"
+                  class="accent-amber-500"
+                />
+                <span class="text-xs font-bold text-white"
+                  >📋 Pay Later / Ledger</span
+                >
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="submitOrderToFirestore()"
+          class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow-xl shadow-amber-500/20 cursor-pointer transition"
+        >
+          Place Secure Order 🚀
+        </button>
+      </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div
+      id="auth-modal"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 border border-amber-500/20"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-800 pb-3"
+        >
+          <h3 class="font-extrabold text-sm uppercase text-amber-400">
+            WhatsApp Quick Sign-In
           </h3>
           <button
             onclick="
-              document.getElementById('cart-modal').classList.add('hidden')
+              document.getElementById('auth-modal').classList.add('hidden')
             "
-            class="text-slate-400 font-bold text-sm"
+            class="text-slate-400 font-bold text-xs cursor-pointer"
           >
-            ✕ Close
+            ✕
           </button>
         </div>
-        <div
-          id="cart-items-summary"
-          class="divide-y divide-slate-100 max-h-40 overflow-y-auto text-xs"
-        ></div>
-        <div
-          class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-3"
-        >
-          <h4 class="font-black text-xs text-amber-900 uppercase">
-            💳 Payment & Credit Settlement
-          </h4>
-          <div class="grid grid-cols-2 gap-2">
-            <label
-              class="p-3 rounded-xl border bg-white flex items-center gap-2 cursor-pointer text-xs font-bold"
-            >
-              <input
-                type="radio"
-                name="payment-method"
-                value="UPI"
-                checked
-                class="text-amber-500"
-              />
-              📱 Instant UPI
-            </label>
-            <label
-              class="p-3 rounded-xl border bg-white flex items-center gap-2 cursor-pointer text-xs font-bold"
-            >
-              <input
-                type="radio"
-                name="payment-method"
-                value="Pay Later"
-                class="text-amber-500"
-              />
-              📋 Pay Later / Ledger
-            </label>
-          </div>
-          <p
-            id="credit-status-text"
-            class="text-[11px] font-semibold text-slate-600"
-          >
-            Corporate Credit Limit: ₹5,000 available.
-          </p>
-        </div>
-        <button
-          onclick="submitOrderToFirestore()"
-          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-2xl text-xs shadow-lg cursor-pointer"
-        >
-          Place Final Order ✨
-        </button>
-      </div>
-    </div>
-
-    <!-- WHATSAPP / PHONE AUTH MODAL -->
-    <div
-      id="auth-modal"
-      class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
-    >
-      <div
-        class="bg-white w-full max-w-md rounded-t-[32px] sm:rounded-3xl p-6 space-y-4 shadow-2xl"
-      >
-        <div class="text-center space-y-1">
-          <span class="text-3xl">📱</span>
-          <h3
-            class="font-black text-slate-900 text-base uppercase tracking-wider"
-          >
-            WhatsApp / Phone Login
-          </h3>
-          <p class="text-[11px] text-slate-500">
-            Enter your mobile number to unlock instant ordering & credit ledger.
-          </p>
-        </div>
-        <div class="space-y-3 text-xs pt-2">
+        <div class="space-y-3">
           <div>
-            <label class="block text-[10px] text-slate-500 font-bold mb-1"
-              >Full Name *</label
-            ><input
+            <label
+              class="block text-[10px] font-bold uppercase text-slate-400 mb-1"
+              >Your Full Name</label
+            >
+            <input
               type="text"
               id="auth-name"
               placeholder="Suresh Kannan"
-              class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900"
+              class="w-full bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-white outline-none font-semibold"
             />
           </div>
           <div>
-            <label class="block text-[10px] text-slate-500 font-bold mb-1"
-              >WhatsApp / Phone Number *</label
-            ><input
+            <label
+              class="block text-[10px] font-bold uppercase text-slate-400 mb-1"
+              >WhatsApp Phone Number</label
+            >
+            <input
               type="tel"
               id="auth-phone"
-              placeholder="9840012345"
-              class="w-full bg-slate-50 border p-3 rounded-2xl font-bold text-slate-900"
+              placeholder="9842100000"
+              class="w-full bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-white outline-none font-semibold"
             />
           </div>
           <button
-            onclick="completeLogin()"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-2xl text-xs cursor-pointer shadow"
+            onclick="saveUserProfile()"
+            class="w-full bg-amber-500 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase cursor-pointer"
           >
-            Continue & Proceed 🚀
+            Save Profile
           </button>
         </div>
       </div>
     </div>
 
-    <!-- HISTORY MODAL -->
-    <div
-      id="history-modal"
-      class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden"
-    >
-      <div
-        class="bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-3xl p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
-      >
-        <div class="flex justify-between items-center border-b pb-3">
-          <h3 class="font-black text-slate-900 text-sm uppercase">
-            📜 My Order History
-          </h3>
-          <button
-            onclick="
-              document.getElementById('history-modal').classList.add('hidden')
-            "
-            class="text-slate-400 font-bold text-sm"
-          >
-            ✕ Close
-          </button>
-        </div>
-        <div id="history-list" class="space-y-3 text-xs">
-          <p class="text-center text-slate-400 py-4">Loading history...</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- FIREBASE ENGINE & QR PARSER WORKFLOWS -->
+    <!-- FIREBASE & STOREFRONT SCRIPT ENGINE -->
     <script>
       const firebaseConfig = {
         apiKey: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
@@ -310,179 +387,183 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
 
-      let assignedMenu = [];
-      let cart = {};
+      // Parse QR URL Parameters
       const urlParams = new URLSearchParams(window.location.search);
+      const qrBuilding = urlParams.get("building") || "Workspace";
+      const qrBlock = urlParams.get("block") || "Block A";
+      const qrFloor = urlParams.get("floor") || "Floor 1";
+      const qrRoom = urlParams.get("room") || "Room 101";
+      const qrType = urlParams.get("type") || "corporate";
+      const qrCutoff = urlParams.get("cutoff") || "06:00 PM";
+      const qrDeliveryCharge = Number(urlParams.get("charge") || 0);
 
-      // Extract unique QR standee parameters
-      const qrBuilding =
-        urlParams.get("building") ||
-        urlParams.get("name") ||
-        "General Workspace";
-      const qrBlock = urlParams.get("block") || "";
-      const qrFloor = urlParams.get("floor") || "";
-      const qrRoom = urlParams.get("room") || urlParams.get("table") || "";
-      const qrType =
-        urlParams.get("type") ||
-        (urlParams.get("cutoff") ? "corporate" : "hotel");
-      const qrCutoff = urlParams.get("cutoff") || "";
-      const qrDeliveryTime = urlParams.get("delivery") || "";
-      const qrOpen = urlParams.get("open") || "08:00";
-      const qrClose = urlParams.get("close") || "22:00";
-      const qrDeliveryCharge = Number(
-        urlParams.get("charge") || urlParams.get("fee") || 0,
-      );
+      let menuItemsCache = [];
+      let cart = {};
+      let activeCategory = "all";
 
-      window.addEventListener("DOMContentLoaded", async () => {
-        setupStandeeMetadata();
-        loadMenuCatalog();
-        checkUserSession();
+      window.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("header-location-label").innerText =
+          `${qrBuilding} • ${qrFloor}`;
+        document.getElementById("checkout-location-subtitle").innerText =
+          `${qrBuilding}, ${qrBlock} | ${qrRoom}`;
+
+        if (qrDeliveryCharge > 0) {
+          document.getElementById("delivery-charge-tag").innerText =
+            `Delivery: ₹${qrDeliveryCharge}`;
+        }
+
+        evaluateCutoffTimer(qrCutoff);
+        loadStorefrontMenu();
+        checkSavedUser();
       });
 
-      function setupStandeeMetadata() {
-        document.getElementById("header-location-label").innerText = qrBuilding;
-        document.getElementById("qr-bldg-title").innerText = `🏢 ${qrBuilding}`;
-        document.getElementById("display-parsed-location").value =
-          `${qrBlock ? qrBlock + " | " : ""}${qrFloor ? qrFloor + " | " : ""}${qrRoom ? "Room: " + qrRoom : ""}`.trim() ||
-          "Main Lobby";
-        if (qrRoom) document.getElementById("customer-room-no").value = qrRoom;
-
-        document.getElementById("qr-type-badge").innerText =
-          qrType === "corporate"
-            ? "⏰ Scheduled Corporate"
-            : "⚡ Instant Room Service";
-
-        if (qrType === "corporate") {
-          document.getElementById("qr-timing-info").innerHTML =
-            `<b>Cut-off:</b> ${qrCutoff || "12:00"} | <b>Delivery:</b> ${qrDeliveryTime || "16:00"} | <b>Fee:</b> ₹${qrDeliveryCharge}`;
-        } else {
-          document.getElementById("qr-timing-info").innerHTML =
-            `<b>Kitchen:</b> ${qrOpen} - ${qrClose} | <b>Delivery Fee:</b> ₹${qrDeliveryCharge}`;
-        }
+      function evaluateCutoffTimer(cutoffStr) {
+        const bannerText = document.getElementById("cutoff-text");
+        bannerText.innerText = `⚡ Active Batch Cut-off: ${cutoffStr}`;
       }
 
-      async function loadMenuCatalog() {
+      async function loadStorefrontMenu() {
         try {
           const snap = await db.collection("menu_items_rows").get();
-          assignedMenu = [];
+          menuItemsCache = [];
           snap.forEach((doc) => {
-            assignedMenu.push({ id: doc.id, ...doc.data() });
+            menuItemsCache.push({ id: doc.id, ...doc.data() });
           });
           renderMenuGrid();
         } catch (e) {
-          console.error(e);
+          document.getElementById("storefront-menu-grid").innerHTML =
+            `<div class="glass-card p-6 rounded-3xl text-center text-rose-400 text-xs">Could not load menu items.</div>`;
         }
+      }
+
+      function filterCategory(cat) {
+        activeCategory = cat;
+        document.querySelectorAll(".cat-pill").forEach((p) => {
+          p.className =
+            p.innerText.includes(cat) ||
+            (cat === "all" && p.innerText.includes("All"))
+              ? "cat-pill bg-amber-500 text-slate-950 font-extrabold px-4 py-2 rounded-2xl text-xs whitespace-nowrap shadow-md shadow-amber-500/20 transition cursor-pointer"
+              : "cat-pill bg-slate-900/80 text-slate-300 font-bold px-4 py-2 rounded-2xl text-xs whitespace-nowrap border border-slate-800 hover:border-slate-700 transition cursor-pointer";
+        });
+        renderMenuGrid();
       }
 
       function renderMenuGrid() {
-        const grid = document.getElementById("customer-menu-grid");
-        if (assignedMenu.length === 0) {
-          grid.innerHTML = `<div class="p-6 bg-white rounded-2xl text-center text-slate-400 text-xs">No menu items found.</div>`;
-          return;
-        }
+        const container = document.getElementById("storefront-menu-grid");
+        let html = "";
 
-        grid.innerHTML = assignedMenu
-          .map((m) => {
-            let qty = cart[m.id] ? cart[m.id].qty : 0;
-            return `
-            <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-xs flex justify-between items-center">
-              <div>
-                <h4 class="font-bold text-xs text-slate-900">${m.name}</h4>
-                <p class="text-xs font-black text-amber-600 mt-0.5">₹${m.price || m.basePrice || 0}</p>
+        const filtered = menuItemsCache.filter(
+          (i) =>
+            activeCategory === "all" ||
+            (i.category &&
+              i.category.toLowerCase().includes(activeCategory.toLowerCase())),
+        );
+
+        filtered.forEach((item) => {
+          const price = item.price || item.basePrice || 40;
+          const qtyInCart = cart[item.id] ? cart[item.id].qty : 0;
+
+          html += `
+            <div class="glass-card p-4 rounded-3xl flex justify-between items-center gap-4 transition hover:border-amber-500/40">
+              <div class="space-y-1 flex-1">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || "Fresh"}</span>
+                <h3 class="font-extrabold text-sm text-white">${item.name}</h3>
+                <p class="text-xs font-black text-amber-300">₹${price}</p>
               </div>
               <div>
-                ${qty === 0 ? `<button onclick="updateCart('${m.id}', 1)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Add +</button>` : `<div class="flex items-center gap-1.5 bg-slate-50 border p-1 rounded-xl"><button onclick="updateCart('${m.id}', -1)" class="w-7 h-7 bg-white border rounded-lg font-black">-</button><span class="font-black text-xs px-1">${qty}</span><button onclick="updateCart('${m.id}', 1)" class="w-7 h-7 bg-amber-400 rounded-lg font-black">+</button></div>`}
+                ${
+                  qtyInCart === 0
+                    ? `
+                  <button onclick="addToCart('${item.id}', '${item.name}', ${price})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-md shadow-amber-500/20 cursor-pointer transition">
+                    + Add
+                  </button>
+                `
+                    : `
+                  <div class="flex items-center gap-2 bg-slate-900 border border-amber-500/30 px-2.5 py-1.5 rounded-2xl">
+                    <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-slate-800 text-amber-400 font-black text-xs flex items-center justify-center cursor-pointer">-</button>
+                    <span class="text-xs font-black text-white w-4 text-center">${qtyInCart}</span>
+                    <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center cursor-pointer">+</button>
+                  </div>
+                `
+                }
               </div>
             </div>`;
-          })
-          .join("");
+        });
+
+        container.innerHTML =
+          html ||
+          `<div class="glass-card p-6 rounded-3xl text-center text-slate-400 text-xs">No items found in this category.</div>`;
       }
 
-      function updateCart(id, change) {
-        const item = assignedMenu.find((m) => m.id === id);
-        if (!item) return;
-        if (!cart[id]) {
-          if (change > 0)
-            cart[id] = {
-              id: item.id,
-              name: item.name,
-              price: item.price || item.basePrice || 0,
-              qty: 1,
-            };
-        } else {
-          cart[id].qty += change;
-          if (cart[id].qty <= 0) delete cart[id];
-        }
+      function addToCart(id, name, price) {
+        cart[id] = { name, price, qty: (cart[id]?.qty || 0) + 1 };
+        updateCartUI();
+        renderMenuGrid();
+      }
+
+      function updateCartQty(id, delta) {
+        if (!cart[id]) return;
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
         updateCartUI();
         renderMenuGrid();
       }
 
       function updateCartUI() {
-        let count = 0,
-          subtotal = 0;
+        let totalQty = 0,
+          totalPrice = 0;
         Object.values(cart).forEach((i) => {
-          count += i.qty;
-          subtotal += i.price * i.qty;
+          totalQty += i.qty;
+          totalPrice += i.price * i.qty;
         });
-        let grandTotal = subtotal + (count > 0 ? qrDeliveryCharge : 0);
 
-        document.getElementById("cart-total").innerText = `₹${grandTotal}`;
-        document.getElementById("footer-fee-label").innerText =
-          qrDeliveryCharge > 0
-            ? `Total (Inc. ₹${qrDeliveryCharge} Delivery)`
-            : `Total Amount`;
+        document.getElementById("cart-item-count").innerText = totalQty;
+        document.getElementById("cart-total-price").innerText =
+          `₹${totalPrice + qrDeliveryCharge}`;
         document
-          .getElementById("checkout-bar")
-          .classList.toggle("hidden", count === 0);
+          .getElementById("floating-cart-bar")
+          .classList.toggle("hidden", totalQty === 0);
       }
 
-      function checkUserSession() {
-        const phone = localStorage.getItem("tastea_user_phone");
-        const name = localStorage.getItem("tastea_user_name");
-        if (phone && name) {
-          document.getElementById("user-pill").classList.remove("hidden");
-          document.getElementById("user-pill-name").innerText = name;
-        }
-      }
-
-      function openCartModal() {
-        const phone = localStorage.getItem("tastea_user_phone");
-        if (!phone) {
-          document.getElementById("auth-modal").classList.remove("hidden");
-          return;
-        }
-
-        const roomNo = document.getElementById("customer-room-no").value.trim();
-        if (!roomNo) {
-          alert("Please confirm your Room, Desk, or Table number.");
-          return;
-        }
-
-        let html = "",
-          subtotal = 0;
+      function openCheckoutModal() {
+        let html = "";
+        let subtotal = 0;
         Object.values(cart).forEach((i) => {
           subtotal += i.price * i.qty;
-          html += `<div class="py-2 flex justify-between"><span>${i.name} (x${i.qty})</span><span class="font-black">₹${i.price * i.qty}</span></div>`;
+          html += `<div class="flex justify-between items-center text-xs font-semibold text-slate-300"><span>${i.name} (x${i.qty})</span><span class="text-amber-400 font-black">₹${i.price * i.qty}</span></div>`;
         });
         if (qrDeliveryCharge > 0) {
-          html += `<div class="py-2 flex justify-between text-slate-500 text-[11px]"><span>Delivery Charge</span><span>₹${qrDeliveryCharge}</span></div>`;
+          html += `<div class="flex justify-between items-center text-xs font-semibold text-slate-400 pt-1 border-t border-slate-800"><span>Delivery Charge</span><span class="text-amber-400 font-black">₹${qrDeliveryCharge}</span></div>`;
         }
-        document.getElementById("cart-items-summary").innerHTML = html;
-        document.getElementById("cart-modal").classList.remove("hidden");
+        document.getElementById("checkout-items-list").innerHTML = html;
+        document.getElementById("customer-room-no").value =
+          qrRoom !== "Room 101" ? qrRoom : "";
+        document.getElementById("checkout-modal").classList.remove("hidden");
       }
 
-      function completeLogin() {
+      function openAuthModal() {
+        document.getElementById("auth-modal").classList.remove("hidden");
+      }
+
+      function saveUserProfile() {
         const name = document.getElementById("auth-name").value.trim();
         const phone = document.getElementById("auth-phone").value.trim();
-        if (!name || phone.length < 10) {
-          alert("Please enter valid name and WhatsApp number.");
+        if (!name || !phone) {
+          alert("Please enter both name and phone number.");
           return;
         }
-        localStorage.setItem("tastea_user_phone", phone);
         localStorage.setItem("tastea_user_name", name);
+        localStorage.setItem("tastea_user_phone", phone);
+        document.getElementById("user-display-name").innerText =
+          name.split(" ")[0];
         document.getElementById("auth-modal").classList.add("hidden");
-        checkUserSession();
-        openCartModal();
+      }
+
+      function checkSavedUser() {
+        const name = localStorage.getItem("tastea_user_name");
+        if (name)
+          document.getElementById("user-display-name").innerText =
+            name.split(" ")[0];
       }
 
       async function submitOrderToFirestore() {
@@ -493,6 +574,16 @@
           'input[name="payment-method"]:checked',
         ).value;
 
+        if (!phone) {
+          alert("Please sign in with your phone number first.");
+          openAuthModal();
+          return;
+        }
+        if (!roomNo) {
+          alert("Please enter your room or desk number.");
+          return;
+        }
+
         let subtotal = 0,
           itemsArr = [];
         Object.values(cart).forEach((i) => {
@@ -501,6 +592,51 @@
         });
         const totalAmount = subtotal + qrDeliveryCharge;
 
+        if (paymentMethod === "UPI") {
+          const options = {
+            key: "rzp_test_YourTestKeyHere",
+            amount: totalAmount * 100,
+            currency: "INR",
+            name: "Tastea SnackPass",
+            description: `Order for ${qrBuilding} [${roomNo}]`,
+            handler: async function (response) {
+              await saveOrderRecordToFirebase(
+                response.razorpay_payment_id,
+                "paid",
+                itemsArr,
+                totalAmount,
+                guestName,
+                phone,
+                roomNo,
+              );
+            },
+            prefill: { name: guestName, contact: phone },
+            theme: { color: "#f59e0b" },
+          };
+          const rzp = new Razorpay(options);
+          rzp.open();
+        } else {
+          await saveOrderRecordToFirebase(
+            null,
+            "pending",
+            itemsArr,
+            totalAmount,
+            guestName,
+            phone,
+            roomNo,
+          );
+        }
+      }
+
+      async function saveOrderRecordToFirebase(
+        paymentId,
+        paymentStatus,
+        itemsArr,
+        totalAmount,
+        guestName,
+        phone,
+        roomNo,
+      ) {
         try {
           await db.collection("orders_rows").add({
             buildingName: qrBuilding,
@@ -511,8 +647,9 @@
             phone,
             items_json: itemsArr,
             total_amount: totalAmount,
-            payment_mode: paymentMethod,
-            payment_status: paymentMethod === "UPI" ? "paid" : "pending",
+            payment_mode: paymentId ? "Razorpay UPI" : "Pay Later",
+            payment_id: paymentId || null,
+            payment_status: paymentStatus,
             order_type: qrType,
             status: "pending",
             created_at: new Date().toISOString(),
@@ -521,55 +658,10 @@
           alert("🎉 Order successfully placed and sent to kitchen!");
           cart = {};
           updateCartUI();
-          document.getElementById("cart-modal").classList.add("hidden");
+          document.getElementById("checkout-modal").classList.add("hidden");
         } catch (e) {
           alert("Error placing order: " + e.message);
         }
-      }
-
-      async function openHistory() {
-        const phone = localStorage.getItem("tastea_user_phone");
-        if (!phone) {
-          document.getElementById("auth-modal").classList.add("hidden");
-          return;
-        }
-        const historyList = document.getElementById("history-list");
-        document.getElementById("history-modal").classList.remove("hidden");
-        try {
-          const snap = await db
-            .collection("orders_rows")
-            .where("phone", "==", phone)
-            .get();
-          if (snap.empty) {
-            historyList.innerHTML = `<p class="text-center text-slate-400 py-4">No past orders found.</p>`;
-            return;
-          }
-          let html = "";
-          snap.forEach((doc) => {
-            const o = doc.data();
-            html += `<div class="bg-slate-50 p-3 rounded-xl border space-y-1"><div class="flex justify-between text-[10px] text-slate-500 font-bold"><span>${o.created_at || ""}</span><span class="uppercase font-extrabold text-amber-600">${o.status || "pending"}</span></div><div class="font-extrabold text-xs">🏢 ${o.buildingName || "Store"} [Room: ${o.roomNumber || o.room_no}]</div><div class="text-right font-black text-amber-600 text-sm">₹${o.total_amount}</div></div>`;
-          });
-          historyList.innerHTML = html;
-        } catch (e) {
-          historyList.innerHTML = `<p class="text-center text-slate-400 py-4">Error loading history.</p>`;
-        }
-      }
-    </script>
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("/sw.js")
-            .then((reg) =>
-              console.log(
-                "Tastea PWA Service Worker registered successfully:",
-                reg.scope,
-              ),
-            )
-            .catch((err) =>
-              console.log("Service Worker registration failed:", err),
-            );
-        });
       }
     </script>
   </body>
