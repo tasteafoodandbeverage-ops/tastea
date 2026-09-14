@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <title>Tastea - புத்துணர்ச்சி மையம் | Fresh Brews & Snacks</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- PWA Manifest & Theme -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#f59e0b" />
+    <link rel="apple-touch-icon" href="logo.png" />
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script
       src="https://unpkg.com/html5-qrcode"
@@ -40,20 +46,6 @@
         color: #0f172a;
         border-color: #cbd5e1;
       }
-      @keyframes pulse-slow {
-        0%,
-        100% {
-          opacity: 1;
-          transform: scale(1);
-        }
-        50% {
-          opacity: 0.85;
-          transform: scale(1.02);
-        }
-      }
-      .animate-pulse-slow {
-        animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-      }
       @keyframes flash-banner {
         0%,
         100% {
@@ -76,11 +68,11 @@
         <div
           class="glass-card w-full max-w-md p-6 rounded-3xl text-center space-y-4"
         >
-          <div
-            class="w-12 h-12 rounded-2xl bg-amber-500 mx-auto flex items-center justify-center font-black text-slate-950 text-xl shadow-lg"
-          >
-            📷
-          </div>
+          <img
+            src="logo.png"
+            alt="Tastea Logo"
+            class="w-16 h-16 rounded-2xl mx-auto object-cover shadow-lg border border-amber-500/30"
+          />
           <h1
             class="text-base font-extrabold text-amber-600 uppercase tracking-wider"
           >
@@ -139,7 +131,64 @@
       </div>
     </div>
 
-    <!-- MY ACCOUNT MODAL (Ledger, Order History & Profile) -->
+    <!-- WHATSAPP SIGN-IN MODAL (For first-time users upon scanning QR) -->
+    <div
+      id="auth-modal"
+      class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 border-2 border-amber-500/40 shadow-2xl"
+      >
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+          <img
+            src="logo.png"
+            alt="Logo"
+            class="w-10 h-10 rounded-xl object-cover shadow"
+          />
+          <div>
+            <h3 class="font-extrabold text-sm uppercase text-amber-600">
+              Welcome to Tastea!
+            </h3>
+            <p class="text-[10px] opacity-75">
+              Verify WhatsApp to enable 1-Tap ordering
+            </p>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+              >Your Full Name</label
+            >
+            <input
+              type="text"
+              id="auth-name"
+              placeholder="Suresh Kannan"
+              class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+              >WhatsApp Phone Number</label
+            >
+            <input
+              type="tel"
+              id="auth-phone"
+              placeholder="9842100000"
+              class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-semibold"
+            />
+          </div>
+          <button
+            onclick="verifyAndSaveUser()"
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider cursor-pointer shadow-lg flex items-center justify-center gap-2"
+          >
+            <i class="fa-brands fa-whatsapp text-base"></i> Verify & Start
+            Ordering 🚀
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY ACCOUNT MODAL (Profile, Ledger, Order History & Push Notifications) -->
     <div
       id="account-modal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
@@ -198,27 +247,55 @@
             </div>
           </div>
 
-          <!-- Ledger Dues Card -->
+          <!-- PUSH NOTIFICATION INSTALL PROMPT -->
           <div
-            class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex justify-between items-center"
+            class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-center space-y-2"
           >
-            <div>
-              <p class="text-[10px] uppercase font-bold text-amber-600">
-                Unpaid Ledger Dues
-              </p>
-              <p
-                class="text-xl font-black text-amber-600"
-                id="ledger-total-due"
-              >
-                ₹0
-              </p>
+            <h4 class="font-extrabold text-xs uppercase text-indigo-700">
+              🔔 Enable Instant Push Notifications
+            </h4>
+            <p class="text-[11px] opacity-75">
+              Install our app and enable notifications to get live delivery
+              alerts from the kitchen.
+            </p>
+            <button
+              onclick="requestFcmPermission()"
+              class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-xs uppercase cursor-pointer shadow"
+            >
+              Enable Notifications ⚡
+            </button>
+          </div>
+
+          <!-- Ledger Dues Card & Pay Dues Button -->
+          <div
+            class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3"
+          >
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-[10px] uppercase font-bold text-amber-600">
+                  Unpaid Ledger Dues
+                </p>
+                <p
+                  class="text-xl font-black text-amber-600"
+                  id="ledger-total-due"
+                >
+                  ₹0
+                </p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase font-bold opacity-75">
+                  Credit Limit
+                </p>
+                <p class="text-sm font-black" id="ledger-credit-limit">₹500</p>
+              </div>
             </div>
-            <div>
-              <p class="text-[10px] uppercase font-bold opacity-75">
-                Credit Limit
-              </p>
-              <p class="text-sm font-black" id="ledger-credit-limit">₹500</p>
-            </div>
+            <button
+              onclick="payLedgerDuesViaRazorpay()"
+              id="pay-dues-btn"
+              class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase shadow-md cursor-pointer transition hidden"
+            >
+              Pay Dues via UPI ⚡
+            </button>
           </div>
 
           <!-- Order History -->
@@ -362,6 +439,7 @@
       let cart = {};
       let activeCategory = "Snack";
       let globalCreditLimit = 500;
+      let currentUnpaidDuesAmount = 0;
       let buildingTimings = { closedTime: "10:00", deliveryTime: "10:30" };
       let buildingPricesMap = {};
 
@@ -383,6 +461,12 @@
         }
 
         if (!qrBuilding) return;
+
+        // Check if user is signed in upon first QR scan
+        const savedPhone = localStorage.getItem("tastea_user_phone");
+        if (!savedPhone) {
+          document.getElementById("auth-modal").classList.remove("hidden");
+        }
 
         try {
           const bSnap = await db
@@ -416,7 +500,7 @@
           <header class="glass-header sticky top-0 z-40 px-3 py-3">
             <div class="max-w-md mx-auto flex justify-between items-center">
               <div class="flex items-center space-x-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center font-black text-slate-950 shadow-md text-base">T</div>
+                <img src="logo.png" alt="Tastea Logo" class="w-9 h-9 rounded-xl object-cover shadow-md border border-amber-500/30" />
                 <div>
                   <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
                     Tastea <span class="text-[9px] bg-amber-500/20 text-amber-600 px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider">${qrMode.toUpperCase()}</span>
@@ -426,14 +510,14 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="openAccountModal()" class="glass-card px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-inner">
-                  <i class="fa-solid fa-user-gear text-amber-600"></i> <span id="user-display-name">My Account</span>
+                  <i class="fa-solid fa-user-gear text-amber-600"></i> <span id="user-display-name">My Accounts</span>
                 </button>
               </div>
             </div>
           </header>
 
           <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
-            <!-- FLASHING BUILDING & TIMING BANNER FOR USER ATTENTION -->
+            <!-- FLASHING BUILDING & TIMING BANNER -->
             <div class="p-3.5 rounded-2xl border-2 border-amber-500 animate-flash-banner shadow-lg text-center space-y-1">
               <p class="text-[10px] font-black uppercase text-amber-800 tracking-wider">🏢 Active Scan: ${locationDisplayStr}</p>
               <p class="text-xs font-black text-slate-900">⏰ ${timeRuleLabel}</p>
@@ -483,11 +567,11 @@
               </button>
             </div>
 
-            <!-- MENU OF THE MONTH (UNASSIGNED ITEMS) -->
+            <!-- MENU OF THE MONTH (3-COLUMN GRID VIEW) -->
             <div class="space-y-3 pt-2">
               <h2 class="text-xs font-extrabold uppercase tracking-widest opacity-60 px-1">📅 Menu of the Month (Upcoming Catalog)</h2>
-              <div id="menu-of-month-grid" class="grid grid-cols-1 gap-3">
-                <p class="text-xs opacity-60 text-center py-2">Loading upcoming items...</p>
+              <div id="menu-of-month-grid" class="grid grid-cols-3 gap-2.5">
+                <p class="text-xs opacity-60 col-span-3 text-center py-2">Loading upcoming items...</p>
               </div>
             </div>
           </main>
@@ -620,7 +704,7 @@
                 <h3 class="font-extrabold text-sm">${item.name}</h3>
                 <div class="flex items-center gap-2">
                   <p class="text-xs font-black text-amber-600">₹${itemPrice}</p>
-                  ${hasDiscount ? `<p class="text-[10px] line-through opacity-50">₹${basePrice}</p>` : ""}
+                  ${hasDiscount ? `<p class="text-[10px] line-through opacity-50 font-bold">₹${basePrice}</p>` : ""}
                 </div>
               </div>
               <div>
@@ -661,28 +745,17 @@
 
         itemsToDisplay.forEach((item) => {
           const basePrice = Number(item.basePrice || item.price || 30);
-          const dietary = item.dietary || "Veg";
-          const dietaryColor = dietary.toLowerCase().includes("non")
-            ? "text-rose-600 bg-rose-500/10"
-            : "text-emerald-600 bg-emerald-500/10";
-
           html += `
-            <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3 opacity-80 border border-slate-200">
-              <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-sm flex-shrink-0" />
-              <div class="space-y-0.5 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[8px] font-bold uppercase opacity-75">${item.category || activeCategory}</span>
-                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded ${dietaryColor}">${dietary}</span>
-                </div>
-                <h4 class="font-bold text-xs">${item.name}</h4>
-                <p class="text-[11px] font-black text-amber-600">₹${basePrice}</p>
-              </div>
+            <div class="glass-card p-2 rounded-2xl flex flex-col items-center text-center space-y-1.5 border border-slate-200">
+              <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-full h-20 rounded-xl object-cover border border-slate-200 shadow-sm" />
+              <h4 class="font-bold text-[11px] truncate w-full">${item.name}</h4>
+              <p class="text-[10px] font-black text-amber-600">₹${basePrice}</p>
             </div>`;
         });
 
         container.innerHTML =
           html ||
-          `<p class='text-xs opacity-60 text-center py-2'>No upcoming items in menu of the month.</p>`;
+          `<p class='text-xs opacity-60 col-span-3 text-center py-2'>No upcoming items.</p>`;
       }
 
       function addToCart(id, name, price) {
@@ -717,6 +790,17 @@
       }
 
       function openCheckoutModal() {
+        const phone = localStorage.getItem("tastea_user_phone");
+        if (!phone) {
+          showPopup(
+            "Sign In Required",
+            "Please verify your WhatsApp number first.",
+            "👤",
+          );
+          document.getElementById("auth-modal").classList.remove("hidden");
+          return;
+        }
+
         let html = "";
         let subtotal = 0;
         Object.values(cart).forEach((i) => {
@@ -745,8 +829,9 @@
 
         if (!phone) {
           document.getElementById("ledger-total-due").innerText = "₹0";
+          document.getElementById("pay-dues-btn").classList.add("hidden");
           document.getElementById("customer-orders-history-list").innerHTML =
-            `<p class="text-xs text-center opacity-60 py-4">Please save your profile to view ledger history.</p>`;
+            `<p class="text-xs text-center opacity-60 py-4">Please verify your WhatsApp profile.</p>`;
           document.getElementById("account-modal").classList.remove("hidden");
           return;
         }
@@ -785,8 +870,16 @@
               </div>`;
           });
 
+          currentUnpaidDuesAmount = totalDues;
           document.getElementById("ledger-total-due").innerText =
             `₹${totalDues}`;
+          const payBtn = document.getElementById("pay-dues-btn");
+          if (totalDues > 0) {
+            payBtn.classList.remove("hidden");
+          } else {
+            payBtn.classList.add("hidden");
+          }
+
           document.getElementById("customer-orders-history-list").innerHTML =
             historyHtml ||
             `<p class="text-xs text-center opacity-60 py-4">No order history found.</p>`;
@@ -819,6 +912,28 @@
         checkSavedUser();
       }
 
+      function verifyAndSaveUser() {
+        const name = document.getElementById("auth-name").value.trim();
+        const phone = document.getElementById("auth-phone").value.trim();
+        if (!name || !phone) {
+          alert("Please enter both name and phone number.");
+          return;
+        }
+
+        localStorage.setItem("tastea_user_name", name);
+        localStorage.setItem("tastea_user_phone", phone);
+        document.getElementById("auth-modal").classList.add("hidden");
+        checkSavedUser();
+
+        // Redirect to WhatsApp with prebuilt verification message containing the current app URL
+        const adminPhone = "918754991879";
+        const currentUrl = window.location.href;
+        const msg = encodeURIComponent(
+          `Hello Tastea Team, I have verified my WhatsApp account. Name: ${name}, Phone: ${phone}. Here is my active order session: ${currentUrl}`,
+        );
+        window.open(`https://wa.me/${adminPhone}?text=${msg}`, "_blank");
+      }
+
       function checkSavedUser() {
         const name = localStorage.getItem("tastea_user_name");
         if (name) {
@@ -828,12 +943,87 @@
       }
 
       function openBulkEnquiryWhatsApp() {
-        const phone = "918754991879"; // Support helpline
+        const phone = "918754991879";
         const activeBldg = qrBuilding || "Workspace";
         const msg = encodeURIComponent(
           `Hello Tastea Team, I would like to enquire about bulk party orders / catering packages for ${activeBldg}. Please share details.`,
         );
         window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+      }
+
+      function payLedgerDuesViaRazorpay() {
+        const phone = localStorage.getItem("tastea_user_phone");
+        const name = localStorage.getItem("tastea_user_name") || "Guest";
+        if (currentUnpaidDuesAmount <= 0) return;
+
+        const options = {
+          key: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
+          amount: currentUnpaidDuesAmount * 100,
+          currency: "INR",
+          name: "Tastea Ledger Settlement",
+          description: `Clearing unpaid Pay Later dues for ${name}`,
+          handler: async function (response) {
+            try {
+              const snap = await db
+                .collection("orders_rows")
+                .where("phone", "==", phone)
+                .get();
+              const batch = db.batch();
+              snap.forEach((doc) => {
+                const o = doc.data();
+                if (
+                  o.payment_mode === "Pay Later" &&
+                  o.status !== "delivered"
+                ) {
+                  batch.update(doc.ref, {
+                    status: "delivered",
+                    payment_status: "settled_via_upi",
+                    settlement_payment_id: response.razorpay_payment_id,
+                  });
+                }
+              });
+              await batch.commit();
+              showPopup(
+                "Dues Cleared!",
+                "🎉 Ledger dues successfully settled via UPI! Credit limit fully restored.",
+                "✅",
+              );
+              document.getElementById("account-modal").classList.add("hidden");
+            } catch (e) {
+              showPopup("Settlement Error", e.message, "❌");
+            }
+          },
+          prefill: { name: name, contact: phone },
+          theme: { color: "#f59e0b" },
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+      }
+
+      function requestFcmPermission() {
+        if ("Notification" in window) {
+          Notification.requestPermission().then((permission) => {
+            if (permission === "granted") {
+              showPopup(
+                "Notifications Enabled",
+                "🔔 You will now receive instant push notifications from the kitchen!",
+                "✅",
+              );
+            } else {
+              showPopup(
+                "Permission Denied",
+                "Please enable notifications in your browser settings.",
+                "⚠️",
+              );
+            }
+          });
+        } else {
+          showPopup(
+            "Not Supported",
+            "Push notifications are not supported on this browser.",
+            "❌",
+          );
+        }
       }
 
       function showPopup(title, message, icon = "🎉") {
@@ -852,12 +1042,7 @@
 
         if (!phone) {
           document.getElementById("checkout-modal").classList.add("hidden");
-          showPopup(
-            "Sign In Required",
-            "Please sign in from 'My Account' before confirming your order.",
-            "👤",
-          );
-          openAccountModal();
+          document.getElementById("auth-modal").classList.remove("hidden");
           return;
         }
 
