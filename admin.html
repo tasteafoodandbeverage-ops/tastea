@@ -16,6 +16,21 @@
       tailwind.config = { darkMode: "class" };
     </script>
     <style>
+      @media print {
+        body * { visibility: hidden; }
+        #printable-standee-card, #printable-standee-card * { visibility: visible; }
+        #printable-standee-card {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 6in !important;
+          height: 4in !important;
+          border: none !important;
+          box-shadow: none !important;
+          background: white !important;
+          color: black !important;
+        }
+      }
       @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
       body {
         font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -973,49 +988,74 @@
           >
             ✕
           </button>
+        </div><!-- 6x4 INCH PRINTABLE STANDEE MODAL -->
+    <div id="qrModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="panel-card w-full max-w-2xl p-6 rounded-3xl shadow-2xl border border-slate-700/35 text-center space-y-4 max-h-[95vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-slate-700/30 pb-2">
+          <h3 class="font-black text-sm uppercase tracking-wider text-amber-500">🖨️ 6x4 Inch Standee Preview (Print Ready)</h3>
+          <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="font-bold text-sm cursor-pointer">✕</button>
         </div>
-        <div
-          class="bg-white text-slate-950 p-5 rounded-3xl border-4 border-amber-300 shadow-xl space-y-3 text-center"
-        >
-          <div class="flex items-center justify-center gap-2">
-            <div
-              class="w-6 h-6 rounded-lg bg-amber-500 flex items-center justify-center font-black text-slate-950 text-xs"
-            >
-              T
+
+        <!-- STANDEE PRINT CARD (6x4 INCH PROPORTIONS) -->
+        <div id="printable-standee-card" class="mx-auto bg-white text-slate-950 p-6 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col justify-between items-center w-[540px] h-[360px] text-center relative overflow-hidden">
+          
+          <!-- TOP BRANDING & LOGO -->
+          <div class="flex items-center justify-between w-full border-b border-amber-200 pb-2">
+            <div class="flex items-center gap-2">
+              <img src="logo.png" alt="Tastea Logo" class="w-10 h-10 rounded-xl object-cover shadow" />
+              <div class="text-left">
+                <h4 class="font-black text-xs uppercase tracking-tight text-slate-900">Tastea Food & Beverage</h4>
+                <p class="text-[9px] text-amber-700 font-bold uppercase">Snacks • Beverages • Hot Food</p>
+              </div>
             </div>
-            <h2
-              id="qr-standee-title"
-              class="font-extrabold text-base uppercase text-slate-900"
-            >
-              BUILDING NAME
-            </h2>
+            <div class="text-right text-[8px] font-semibold text-slate-600 space-y-0.5">
+              <p>FSSAI: <span class="font-bold text-slate-900">22426584000044</span>[cite: 1]</p>
+              <p>MSME: <span class="font-bold text-slate-900">UDYAM-TN-18-0104740</span>[cite: 2]</p>
+            </div>
           </div>
-          <p
-            id="qr-standee-details"
-            class="text-[11px] font-bold text-amber-700"
-          >
-            Mode | Structure | Closed / Delivery Time
-          </p>
-          <p id="qr-standee-room" class="text-xs font-bold text-slate-800">
-            Block / Floor / Room
-          </p>
-          <div
-            id="qrcodeContainer"
-            class="flex justify-center bg-white p-2 rounded-2xl mx-auto w-fit border border-slate-200"
-          ></div>
-          <p
-            class="text-[9px] font-semibold text-slate-600 uppercase tracking-tight"
-          >
-            TASTEA 1-TAP ORDER STANDEE
-          </p>
+
+          <!-- BUILDING & LOCATION HEADER -->
+          <div class="space-y-0.5 my-1">
+            <span id="standee-mode-badge" class="bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider">ROOM SERVICE MENU</span>
+            <h2 id="qr-standee-title" class="font-black text-base uppercase text-slate-900 tracking-tight">BUILDING NAME</h2>
+            <p id="qr-standee-room" class="text-[11px] font-extrabold text-amber-700">Block • Floor • Room</p>
+          </div>
+
+          <!-- QR CODE CONTAINER -->
+          <div class="flex items-center justify-center my-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-inner">
+            <div id="qrcodeContainer"></div>
+          </div>
+
+          <!-- TIMINGS & CHARGES FOOTER -->
+          <div class="grid grid-cols-3 gap-2 w-full bg-amber-50 p-2 rounded-2xl border border-amber-200 text-[10px] font-bold text-slate-800">
+            <div>
+              <p class="text-[8px] uppercase text-amber-800 opacity-75" id="label-time-1">Order Cutoff</p>
+              <p id="val-time-1" class="text-xs font-black">20:00</p>
+            </div>
+            <div>
+              <p class="text-[8px] uppercase text-amber-800 opacity-75" id="label-time-2">Delivery Time</p>
+              <p id="val-time-2" class="text-xs font-black">23:00</p>
+            </div>
+            <div>
+              <p class="text-[8px] uppercase text-amber-800 opacity-75">Delivery Fee</p>
+              <p id="val-delivery-fee" class="text-xs font-black">₹0</p>
+            </div>
+          </div>
+
+          <!-- HELPLINE & SCAN INSTRUCTION -->
+          <div class="w-full flex justify-between items-center text-[9px] font-bold text-slate-600 border-t border-slate-200 pt-1">
+            <span>📷 Scan with phone camera to order F&B</span>
+            <span>Helpline: 8754991879 / 9786991879</span>
+          </div>
+
         </div>
+
         <div class="flex gap-2 pt-2">
-          <button
-            onclick="window.print()"
-            class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-black text-xs cursor-pointer"
-          >
-            🖨️ Print Standee
-          </button>
+          <button onclick="window.print()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs cursor-pointer shadow">🖨️ Print 6x4 Inch Standee</button>
+          <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="py-3 px-5 rounded-xl bg-slate-700 text-white font-bold text-xs">Close</button>
+        </div>
+      </div>
+    </div>
           <button
             onclick="document.getElementById('qrModal').classList.add('hidden')"
             class="py-2.5 px-4 rounded-xl bg-slate-700 text-white font-bold text-xs"
@@ -1616,36 +1656,38 @@
         }
       }
 
-      function generateBuildingBulkQR(
-        name,
-        structure,
-        mode,
-        closedTime,
-        deliveryTime,
-        deliveryCharge,
-      ) {
+    function generateBuildingBulkQR(name, structure, mode, closedTime, deliveryTime, deliveryCharge) {
+        const block = prompt("Enter Block / Building Section (leave blank if none):", "Block A") || "";
+        const floor = prompt("Enter Floor Number:", "Floor 1") || "";
+        const room = prompt("Enter Room / Desk Number:", "Room 101") || "";
+
         const modal = document.getElementById("qrModal");
         const qrContainer = document.getElementById("qrcodeContainer");
+        
         document.getElementById("qr-standee-title").innerText = name;
-        document.getElementById("qr-standee-details").innerText =
-          `${mode === "instant" ? "Instant Hotel (Rooms/Floors)" : "Scheduled Corporate (Blocks/Floors)"} | ${structure || "Multi-block/room"} | Closed: ${closedTime} | Delivery: ${deliveryTime}`;
-        document.getElementById("qr-standee-room").innerText =
-          `Scan for 1-Tap Room/Block Ordering`;
+        document.getElementById("qr-standee-room").innerText = `${block ? block + ' • ' : ''}${floor} • ${room}`;
+        
+        if (mode === 'scheduled') {
+          document.getElementById("standee-mode-badge").innerText = "☕ CORPORATE SCHEDULED SNACKPASS";
+          document.getElementById("label-time-1").innerText = "Cutoff Time";
+          document.getElementById("label-time-2").innerText = "Delivery Time";
+          document.getElementById("val-time-1").innerText = closedTime || "10:00";
+          document.getElementById("val-time-2").innerText = deliveryTime || "10:30";
+        } else {
+          document.getElementById("standee-mode-badge").innerText = "☕ HOTEL ROOM SERVICE - F&B MENU";
+          document.getElementById("label-time-1").innerText = "Kitchen Open";
+          document.getElementById("label-time-2").innerText = "Kitchen Close";
+          document.getElementById("val-time-1").innerText = closedTime || "08:00";
+          document.getElementById("val-time-2").innerText = deliveryTime || "23:00";
+        }
+        document.getElementById("val-delivery-fee").innerText = `₹${deliveryCharge || 0}`;
 
-        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
+        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
 
         qrContainer.innerHTML = "";
-        new QRCode(qrContainer, {
-          text: activeQrLocationUrl,
-          width: 160,
-          height: 160,
-          colorDark: "#000000",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.H,
-        });
+        new QRCode(qrContainer, { text: activeQrLocationUrl, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
         modal.classList.remove("hidden");
       }
-
       async function loadDispatchBilling() {
         try {
           const ordersSnap = await db.collection("orders_rows").get();
