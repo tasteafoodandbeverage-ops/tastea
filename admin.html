@@ -774,7 +774,159 @@
           alert("Could not update status.");
         }
       }
+      // WEB BLUETOOTH THERMAL RECEIPT PRINTER (ESC/POS)
+      async function printKitchenOrderTicket(
+        orderId,
+        building,
+        room,
+        customer,
+        itemsJson,
+        total,
+      ) {
+        try {
+          if (!navigator.bluetooth) {
+            alert(
+              "Web Bluetooth is not supported on this browser. Please use Chrome.",
+            );
+            window.print(); // Fallback to standard browser print
+            return;
+          }
 
+          const device = await navigator.bluetooth.requestDevice({
+            filters: [
+              { services: ["000018f0-0000-1000-8000-00805f9b34fb"] },
+              { namePrefix: "Printer" },
+              { namePrefix: "MPT" },
+              { namePrefix: "POS" },
+            ],
+            optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"],
+          });
+
+          const server = await device.gatt.connect();
+          const service = await server.getPrimaryService(
+            "000018f0-0000-1000-8000-00805f9b34fb",
+          );
+          const characteristic = await service.getCharacteristic(
+            "00002af1-0000-1000-8000-00805f9b34fb",
+          );
+
+          let escPosData = "\x1B\x40"; // Initialize printer
+          escPosData += "\x1B\x61\x01"; // Center align
+          escPosData += "TASTEA SNACKPASS - KOT\n";
+          escPosData += "புத்துணர்ச்சி மையம்\n";
+          escPosData += "--------------------------------\n";
+          escPosData += `Order ID: ${orderId.substring(0, 8)}\n`;
+          escPosData += `Building: ${building}\n`;
+          escPosData += `Room/Desk: ${room}\n`;
+          escPosData += `Customer: ${customer}\n`;
+          escPosData += "--------------------------------\n";
+          escPosData += "\x1B\x61\x00"; // Left align
+
+          (itemsJson || []).forEach((item) => {
+            escPosData += `${item.name} x${item.qty}  -  Rs.${item.price * item.qty}\n`;
+          });
+
+          escPosData += "--------------------------------\n";
+          escPosData += `TOTAL: Rs.${total}\n`;
+          escPosData += "================================\n\n\n";
+
+          const encoder = new TextEncoder();
+          await characteristic.writeValue(encoder.encode(escPosData));
+          alert("KOT printed successfully via Bluetooth!");
+        } catch (err) {
+          console.error("Bluetooth print error:", err);
+          window.print(); // Fallback to standard print dialog
+        }
+      }
+      async function submitOrderToFirestore() {
+        const phone = localStorage.getItem("tastea_user_phone");
+        const guestName = localStorage.getItem("tastea_user_name") || "Guest";
+        const roomNo = document.getElementById("customer-room-no").value.trim();
+        const paymentMethod = document.querySelector(
+          'input[name="payment-method"]:checked',
+        ).value;
+
+        let subtotal = 0,
+          itemsArr = [];
+        Object.values(cart).forEach((i) => {
+          subtotal += i.price * i.qty;
+          itemsArr.push({ name: i.name, price: i.price, qty: i.qty });
+        });
+        const totalAmount = subtotal + qrDeliveryCharge;
+
+        if (paymentMethod === "UPI") {
+          // Razorpay Checkout Gateway Integration
+          const options = {
+            key: "rzp_test_YourTestKeyHere", // Replace with your live/test Razorpay key ID
+            amount: totalAmount * 100, // Amount in paisa
+            currency: "INR",
+            name: "Tastea SnackPass",
+            description: `Order for ${qrBuilding} [${roomNo}]`,
+            handler: async function (response) {
+              await saveOrderRecordToFirebase(
+                response.razorpay_payment_id,
+                "paid",
+                itemsArr,
+                totalAmount,
+                guestName,
+                phone,
+                roomNo,
+              );
+            },
+            prefill: { name: guestName, contact: phone },
+            theme: { color: "#f59e0b" },
+          };
+          const rzp = new Razorpay(options);
+          rzp.open();
+        } else {
+          // Pay Later Ledger Mode
+          await saveOrderRecordToFirebase(
+            null,
+            "pending",
+            itemsArr,
+            totalAmount,
+            guestName,
+            phone,
+            roomNo,
+          );
+        }
+      }
+
+      async function saveOrderRecordToFirebase(
+        paymentId,
+        paymentStatus,
+        itemsArr,
+        totalAmount,
+        guestName,
+        phone,
+        roomNo,
+      ) {
+        try {
+          await db.collection("orders_rows").add({
+            buildingName: qrBuilding,
+            blockNo: qrBlock,
+            floorNo: qrFloor,
+            roomNumber: roomNo,
+            guestName,
+            phone,
+            items_json: itemsArr,
+            total_amount: totalAmount,
+            payment_mode: paymentId ? "Razorpay UPI" : "Pay Later",
+            payment_id: paymentId || null,
+            payment_status: paymentStatus,
+            order_type: qrType,
+            status: "pending",
+            created_at: new Date().toISOString(),
+          });
+
+          alert("🎉 Order successfully placed and sent to kitchen!");
+          cart = {};
+          updateCartUI();
+          document.getElementById("cart-modal").classList.add("hidden");
+        } catch (e) {
+          alert("Error placing order: " + e.message);
+        }
+      }
       function sendWhatsAppOrderAlert(phone, guestName, orderId, status) {
         const cleanPhone = phone.replace(/\D/g, "");
         const message =
