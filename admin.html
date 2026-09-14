@@ -109,7 +109,7 @@
               id="btn-tab-menu"
               class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
             >
-              🍲 Master Catalog
+              🍲 Master Catalog & Slots
             </button>
             <button
               type="button"
@@ -315,12 +315,12 @@
         </div>
       </div>
 
-      <!-- TAB 3: MASTER CATALOG -->
+      <!-- TAB 3: MASTER CATALOG & SLOTS -->
       <div id="tab-menu" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
           <div class="flex justify-between items-center">
             <h3 class="font-black text-sm uppercase text-amber-400">
-              🍲 Master Menu & Snacks Catalog
+              🍲 Master Menu & Slot Management
             </h3>
             <button
               onclick="alert('Use Add Item modal')"
@@ -329,14 +329,18 @@
               + Add Item
             </button>
           </div>
+          <p class="text-xs text-slate-400">
+            Manage item pricing, categories, and batch/delivery slot limits
+            across locations.
+          </p>
           <div
             id="master-menu-grid"
-            class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2"
           >
             <div
               class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400"
             >
-              Loading master catalog...
+              Loading master catalog & slots...
             </div>
           </div>
         </div>
@@ -697,12 +701,28 @@
             kitchenHtml ||
             "<p class='text-xs text-slate-500'>No active preparation items.</p>";
 
+          // Master Catalog & Slots update
           const menuSnap = await db.collection("menu_items_rows").get();
           document.getElementById("stat-menu").innerText = menuSnap.size;
           let menuHtml = "";
           menuSnap.forEach((doc) => {
             const m = doc.data();
-            menuHtml += `<div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 flex justify-between items-center text-xs"><div><h5 class="font-bold">${m.name}</h5><span class="text-amber-400 font-black">₹${m.price || m.basePrice || 0}</span></div></div>`;
+            const slotLimit =
+              m.available_slots !== undefined ? m.available_slots : 50;
+            menuHtml += `
+              <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col gap-2 text-xs">
+                <div class="flex justify-between items-center">
+                  <h5 class="font-bold text-white">${m.name}</h5>
+                  <span class="text-amber-400 font-black">₹${m.price || m.basePrice || 0}</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+                  <span class="text-[10px] text-slate-400 font-bold uppercase">Batch Slot Limit:</span>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" id="slot-input-${doc.id}" value="${slotLimit}" class="w-16 bg-slate-950 border border-slate-700 text-center rounded-lg p-1 font-bold text-xs" />
+                    <button onclick="updateItemSlotLimit('${doc.id}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">Save</button>
+                  </div>
+                </div>
+              </div>`;
           });
           document.getElementById("master-menu-grid").innerHTML =
             menuHtml ||
@@ -720,6 +740,23 @@
             locHtml || "<p class='text-xs text-slate-500'>No locations.</p>";
         } catch (e) {
           console.error(e);
+        }
+      }
+
+      async function updateItemSlotLimit(itemId) {
+        const val = document.getElementById(`slot-input-${itemId}`).value;
+        try {
+          await db
+            .collection("menu_items_rows")
+            .doc(itemId)
+            .update({
+              available_slots: Number(val),
+              updated_at: new Date().toISOString(),
+            });
+          alert("Slot limit updated successfully!");
+          loadAdminData();
+        } catch (e) {
+          alert("Failed to update slot limit: " + e.message);
         }
       }
 
