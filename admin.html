@@ -147,18 +147,18 @@
             </button>
             <button
               type="button"
+              onclick="switchTab('revenue')"
+              id="btn-tab-revenue"
+              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
+            >
+              💰 Revenue
+            </button>
+            <button
+              type="button"
               onclick="switchTab('crm')"
               id="btn-tab-crm"
               class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
             >
-              <button
-                type="button"
-                onclick="switchTab('revenue')"
-                id="btn-tab-revenue"
-                class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
-              >
-                💰 Revenue Monitoring
-              </button>
               👥 CRM & Dues
             </button>
             <button
@@ -199,7 +199,7 @@
             <div>
               <span
                 class="text-[10px] text-emerald-500 font-extrabold uppercase"
-                >⚡ Instant Queue</span
+                >⚡ Instant (Hotel)</span
               >
               <p
                 class="text-2xl font-black mt-1 text-emerald-500"
@@ -219,7 +219,7 @@
           >
             <div>
               <span class="text-[10px] text-amber-500 font-extrabold uppercase"
-                >⏰ Scheduled Queue</span
+                >⏰ Scheduled (Employee)</span
               >
               <p
                 class="text-2xl font-black mt-1 text-amber-500"
@@ -257,7 +257,7 @@
           <div class="flex justify-between items-center flex-wrap gap-2">
             <div>
               <h3 class="font-black text-sm uppercase text-indigo-500">
-                ⏰ Scheduled Bulk Orders (Building Master Control)
+                ⏰ Scheduled Bulk Orders (Corporate Employee Master Control)
               </h3>
               <p class="text-xs opacity-75">
                 Bulk deliver entire building scheduled orders simultaneously.
@@ -302,7 +302,7 @@
           <div class="flex justify-between items-center flex-wrap gap-2">
             <div>
               <h3 class="font-black text-sm uppercase text-amber-500">
-                ⚡ Instant Live Dispatch Desk
+                ⚡ Instant Live Dispatch Desk (Hotel Guest)
               </h3>
               <p class="text-xs opacity-75">
                 Individual room service orders sorted with newest orders on top.
@@ -349,7 +349,7 @@
           >
             <div class="flex justify-between items-center">
               <h3 class="font-black text-sm uppercase text-amber-500">
-                ⚡ Instant Kitchen Prep Roster
+                ⚡ Instant Kitchen Prep Roster (Hotel)
               </h3>
               <span
                 class="text-[10px] bg-amber-500/25 text-amber-400 font-bold px-2.5 py-1 rounded-xl"
@@ -367,7 +367,7 @@
           >
             <div class="flex justify-between items-center">
               <h3 class="font-black text-sm uppercase text-indigo-400">
-                ⏰ Scheduled Batches & Upcoming Timelines
+                ⏰ Scheduled Batches & Upcoming Timelines (Corporate)
               </h3>
               <span
                 class="text-[10px] bg-indigo-500/25 text-indigo-300 font-bold px-2.5 py-1 rounded-xl"
@@ -392,7 +392,7 @@
                 🍲 Master Catalog Management
               </h3>
               <p class="text-xs opacity-75">
-                Add, edit, or remove catalog items.
+                Add, edit, or remove catalog base items.
               </p>
             </div>
             <button
@@ -423,7 +423,8 @@
               </h3>
               <p class="text-xs opacity-75">
                 Configure buildings, area pincodes, order closed/delivery times,
-                delivery charges, assigned items, and special discounted prices.
+                delivery charges, assigned catalog items, and building-wise
+                special discount offer prices.
               </p>
             </div>
             <button
@@ -441,108 +442,7 @@
         </div>
       </div>
 
-      <!-- CRM & DUES -->
-      <div id="tab-crm" class="space-y-6 hidden">
-        <div class="panel-card p-6 rounded-3xl space-y-5">
-          <h3 class="font-black text-sm uppercase text-amber-500">
-            👥 CRM & Ledger Dues Settlements
-          </h3>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="p-4 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >Total Buildings</span
-              >
-              <p
-                class="text-xl font-black text-amber-500"
-                id="crm-total-buildings"
-              >
-                0
-              </p>
-            </div>
-            <div class="p-4 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >Total Employees / Users</span
-              >
-              <p
-                class="text-xl font-black text-indigo-400"
-                id="crm-total-employees"
-              >
-                0
-              </p>
-            </div>
-            <div class="p-4 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >Top Buyer</span
-              >
-              <p
-                class="text-sm font-black text-emerald-400 truncate"
-                id="crm-top-buyer"
-              >
-                -
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 flex-wrap pt-2">
-            <div>
-              <label
-                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
-                >Filter User Type</label
-              >
-              <select
-                id="crm-filter-type"
-                onchange="loadCRMData()"
-                class="input-theme border rounded-xl p-2 text-xs font-bold"
-              >
-                <option value="all">All Users</option>
-                <option value="scheduled">Scheduled User (Employee)</option>
-                <option value="instant">Instant User (Hotel Guest)</option>
-              </select>
-            </div>
-            <div>
-              <label
-                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
-                >Payment Filter</label
-              >
-              <select
-                id="crm-filter-payment"
-                onchange="loadCRMData()"
-                class="input-theme border rounded-xl p-2 text-xs font-bold"
-              >
-                <option value="all">All Modes</option>
-                <option value="Pay Later">Pay Later (Ledger Dues)</option>
-                <option value="UPI">UPI Paid</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto pt-2">
-            <table class="w-full text-left text-xs">
-              <thead
-                class="bg-slate-900/40 text-amber-400 border-b border-slate-700/30 uppercase text-[10px]"
-              >
-                <tr>
-                  <th class="p-3">Customer Name</th>
-                  <th class="p-3">Phone</th>
-                  <th class="p-3">Type</th>
-                  <th class="p-3">Unpaid Dues (₹)</th>
-                  <th class="p-3 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="crm-table-body" class="divide-y divide-slate-700/30">
-                <tr>
-                  <td colspan="5" class="p-4 text-center opacity-60">
-                    Loading CRM data...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB: REVENUE MONITORING -->
+      <!-- REVENUE -->
       <div id="tab-revenue" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
           <div class="flex justify-between items-center flex-wrap gap-3">
@@ -562,7 +462,6 @@
               🔄 Refresh Analytics
             </button>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div class="p-5 rounded-2xl panel-card space-y-1">
               <span class="text-[10px] opacity-75 font-bold uppercase"
@@ -597,49 +496,162 @@
               </p>
             </div>
           </div>
+        </div>
+      </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-            <div class="panel-card p-5 rounded-3xl space-y-3">
-              <h4 class="font-extrabold text-xs uppercase text-amber-500">
-                🏢 Revenue Breakdown by Building
-              </h4>
-              <div id="building-revenue-breakdown" class="space-y-2">
-                <p class="text-xs opacity-60">
-                  Calculating building revenues...
-                </p>
-              </div>
+      <!-- CRM & DUES -->
+      <div id="tab-crm" class="space-y-6 hidden">
+        <div class="panel-card p-6 rounded-3xl space-y-5">
+          <h3 class="font-black text-sm uppercase text-amber-500">
+            👥 CRM, User Types & Credit Limits
+          </h3>
+
+          <!-- GLOBAL & INDIVIDUAL CREDIT SETTINGS -->
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl panel-card border border-slate-700/30"
+          >
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+                >Global Scheduled User (Employee) Default Limit (₹)</label
+              >
+              <input
+                type="number"
+                id="setting-corp-credit"
+                value="500"
+                class="w-full input-theme border rounded-xl p-2.5 text-xs font-bold"
+              />
             </div>
-            <div class="panel-card p-5 rounded-3xl space-y-3">
-              <h4 class="font-extrabold text-xs uppercase text-amber-500">
-                📅 Daily Cash Flow Log
-              </h4>
-              <div class="overflow-x-auto max-h-60 overflow-y-auto">
-                <table class="w-full text-left text-xs">
-                  <thead
-                    class="bg-slate-900/40 text-amber-400 border-b border-slate-700/30 uppercase text-[9px]"
-                  >
-                    <tr>
-                      <th class="p-2">Date</th>
-                      <th class="p-2">Orders</th>
-                      <th class="p-2">Revenue</th>
-                    </tr>
-                  </thead>
-                  <tbody
-                    id="daily-revenue-table-body"
-                    class="divide-y divide-slate-700/30 text-[11px]"
-                  >
-                    <tr>
-                      <td colspan="3" class="p-3 text-center opacity-60">
-                        Loading daily trends...
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+                >Global Instant User (Hotel Guest) Default Limit (₹)</label
+              >
+              <input
+                type="number"
+                id="setting-hotel-credit"
+                value="500"
+                class="w-full input-theme border rounded-xl p-2.5 text-xs font-bold"
+              />
             </div>
+            <div class="sm:col-span-2">
+              <button
+                onclick="saveGlobalCreditSettings()"
+                class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer shadow"
+              >
+                Save Global Credit Defaults (Existing Users Unaffected)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Total Buildings</span
+              >
+              <p
+                class="text-xl font-black text-amber-500"
+                id="crm-total-buildings"
+              >
+                0
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Total Users</span
+              >
+              <p
+                class="text-xl font-black text-indigo-400"
+                id="crm-total-employees"
+              >
+                0
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Instant Users (Guests)</span
+              >
+              <p
+                class="text-xl font-black text-emerald-400"
+                id="crm-instant-count"
+              >
+                0
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Scheduled Users (Employees)</span
+              >
+              <p
+                class="text-xl font-black text-amber-400"
+                id="crm-scheduled-count"
+              >
+                0
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap pt-2">
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+                >Filter User Type</label
+              >
+              <select
+                id="crm-filter-type"
+                onchange="loadCRMData()"
+                class="input-theme border rounded-xl p-2 text-xs font-bold"
+              >
+                <option value="all">All Users</option>
+                <option value="scheduled">
+                  Scheduled User (Corporate Employee)
+                </option>
+                <option value="instant">Instant User (Hotel Guest)</option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+                >Payment Filter</label
+              >
+              <select
+                id="crm-filter-payment"
+                onchange="loadCRMData()"
+                class="input-theme border rounded-xl p-2 text-xs font-bold"
+              >
+                <option value="all">All Modes</option>
+                <option value="Pay Later">Pay Later (Ledger Dues)</option>
+                <option value="UPI">UPI Paid</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-slate-900/40 text-amber-400 border-b border-slate-700/30 uppercase text-[10px]"
+              >
+                <tr>
+                  <th class="p-3">Customer Name</th>
+                  <th class="p-3">Phone</th>
+                  <th class="p-3">User Type</th>
+                  <th class="p-3">Credit Limit (₹)</th>
+                  <th class="p-3">Unpaid Dues (₹)</th>
+                  <th class="p-3 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="crm-table-body" class="divide-y divide-slate-700/30">
+                <tr>
+                  <td colspan="6" class="p-4 text-center opacity-60">
+                    Loading CRM data...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
+
       <!-- REPORTS -->
       <div id="tab-reports" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
@@ -746,7 +758,7 @@
             <input
               type="text"
               id="b-name-input"
-              placeholder="e.g. Tower A Corporate"
+              placeholder="e.g. Tower A Corporate / Grand Hotel"
               class="w-full input-theme border rounded-xl p-2.5 text-xs font-bold"
             />
           </div>
@@ -766,7 +778,7 @@
             <div>
               <label
                 class="block text-[10px] font-bold uppercase opacity-75 mb-1"
-                >Mode</label
+                >Delivery / User Mode</label
               >
               <select
                 id="b-mode-input"
@@ -817,11 +829,11 @@
           </div>
           <div>
             <label class="block text-[10px] font-bold uppercase opacity-75 mb-1"
-              >Assign Items & Custom Offer Prices (JSON / Config)</label
+              >Assign Menu Items & Custom Discount Offer Prices</label
             >
             <p class="text-[9px] opacity-60 mb-1">
-              Select items below to configure custom discount prices for this
-              building.
+              Assign items from master catalog and set building-wise offer
+              prices (users see both base price and offer price).
             </p>
             <div
               id="building-items-assignment-container"
@@ -832,7 +844,7 @@
             onclick="saveMasterBuilding()"
             class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase cursor-pointer shadow"
           >
-            Save Building
+            Save Master Building
           </button>
         </div>
       </div>
@@ -1060,14 +1072,13 @@
           "kitchen",
           "menu",
           "buildings",
+          "revenue",
           "crm",
           "reports",
-          "revenue",
         ];
         tabs.forEach((t) => {
-          document
-            .getElementById(`tab-${t}`)
-            .classList.toggle("hidden", t !== tabId);
+          const panel = document.getElementById(`tab-${t}`);
+          if (panel) panel.classList.toggle("hidden", t !== tabId);
           const btn = document.getElementById(`btn-tab-${t}`);
           if (btn) {
             btn.className =
@@ -1076,72 +1087,11 @@
                 : "font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white";
           }
         });
-        if (tabId === "crm") loadCRMData();
         if (tabId === "buildings") loadMasterBuildings();
+        if (tabId === "crm") loadCRMData();
         if (tabId === "revenue") loadRevenueData();
       }
 
-      async function loadRevenueData() {
-        try {
-          const snap = await db.collection("orders_rows").get();
-          let gross = 0,
-            upiTotal = 0,
-            ledgerTotal = 0,
-            outstanding = 0;
-          let buildingMap = {};
-          let dailyMap = {};
-
-          snap.forEach((doc) => {
-            const o = doc.data();
-            const amt = Number(o.total_amount || 0);
-            const mode = o.payment_mode || "UPI";
-            const bldg = o.buildingName || "Workspace";
-            const status = o.status || "pending";
-            const dateStr = o.created_at
-              ? new Date(o.created_at).toLocaleDateString()
-              : "Recent";
-
-            gross += amt;
-            if (mode === "UPI") {
-              upiTotal += amt;
-            } else {
-              ledgerTotal += amt;
-              if (status !== "delivered") outstanding += amt;
-            }
-
-            buildingMap[bldg] = (buildingMap[bldg] || 0) + amt;
-
-            if (!dailyMap[dateStr])
-              dailyMap[dateStr] = { count: 0, revenue: 0 };
-            dailyMap[dateStr].count += 1;
-            dailyMap[dateStr].revenue += amt;
-          });
-
-          document.getElementById("rev-gross").innerText = `₹${gross}`;
-          document.getElementById("rev-upi").innerText = `₹${upiTotal}`;
-          document.getElementById("rev-ledger").innerText = `₹${ledgerTotal}`;
-          document.getElementById("rev-outstanding").innerText =
-            `₹${outstanding}`;
-
-          let bldgHtml = "";
-          Object.keys(buildingMap).forEach((b) => {
-            bldgHtml += `<div class="p-3 rounded-2xl panel-card flex justify-between items-center text-xs"><span class="font-bold">${b}</span><span class="text-amber-500 font-black">₹${buildingMap[b]}</span></div>`;
-          });
-          document.getElementById("building-revenue-breakdown").innerHTML =
-            bldgHtml ||
-            "<p class='text-xs opacity-60'>No building revenue data.</p>";
-
-          let dailyHtml = "";
-          Object.keys(dailyMap).forEach((date) => {
-            dailyHtml += `<tr><td class="p-2 font-mono">${date}</td><td class="p-2">${dailyMap[date].count} Orders</td><td class="p-2 font-black text-amber-500">₹${dailyMap[date].revenue}</td></tr>`;
-          });
-          document.getElementById("daily-revenue-table-body").innerHTML =
-            dailyHtml ||
-            "<tr><td colspan='3' class='p-3 text-center opacity-60'>No daily records.</td></tr>";
-        } catch (e) {
-          console.error("Error loading revenue data:", e);
-        }
-      }
       async function loadGlobalSettings() {
         try {
           const doc = await db.collection("settings").doc("global").get();
@@ -1160,21 +1110,25 @@
       }
 
       async function saveGlobalCreditSettings() {
-        const corp = document.getElementById("setting-corp-credit").value;
-        const hotel = document.getElementById("setting-hotel-credit").value;
+        const corp = Number(
+          document.getElementById("setting-corp-credit").value,
+        );
+        const hotel = Number(
+          document.getElementById("setting-hotel-credit").value,
+        );
         try {
-          await db
-            .collection("settings")
-            .doc("global")
-            .set(
-              {
-                corporate_credit_limit: Number(corp),
-                hotel_credit_limit: Number(hotel),
-                updated_at: new Date().toISOString(),
-              },
-              { merge: true },
-            );
-          alert("Global credit limits saved successfully!");
+          // Updates global defaults; existing users with custom limits remain unaffected
+          await db.collection("settings").doc("global").set(
+            {
+              corporate_credit_limit: corp,
+              hotel_credit_limit: hotel,
+              updated_at: new Date().toISOString(),
+            },
+            { merge: true },
+          );
+          alert(
+            "Global credit limits saved successfully! Existing customer custom limits are unaffected.",
+          );
         } catch (e) {
           alert("Error saving: " + e.message);
         }
@@ -1409,9 +1363,9 @@
                 <div class="space-y-1">
                   <div class="flex items-center gap-2">
                     <h4 class="font-extrabold text-sm text-amber-500">${b.name}</h4>
-                    <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${b.mode || "scheduled"}</span>
+                    <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${b.mode === "instant" ? "Instant (Hotel)" : "Scheduled (Corporate)"}</span>
                   </div>
-                  <p class="text-[11px] opacity-75">Area Pincode: ${b.pincode || "N/A"} | Closed: ${b.closedTime || "N/A"} | Delivery: ${b.deliveryTime || "N/A"} | Fee: ₹${b.deliveryCharge || 0}</p>
+                  <p class="text-[11px] opacity-75">Pincode: ${b.pincode || "N/A"} | Closed: ${b.closedTime || "N/A"} | Delivery: ${b.deliveryTime || "N/A"} | Fee: ₹${b.deliveryCharge || 0} | Assigned Items: ${(b.assigned_items || []).length}</p>
                 </div>
                 <div class="flex gap-2 flex-wrap">
                   <button onclick="openBuildingModal('${bId}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Edit</button>
@@ -1566,7 +1520,7 @@
         const qrContainer = document.getElementById("qrcodeContainer");
         document.getElementById("qr-standee-title").innerText = name;
         document.getElementById("qr-standee-details").innerText =
-          `${mode.toUpperCase()} | Pincode: ${pincode} | Closed: ${closedTime} | Delivery: ${deliveryTime}`;
+          `${mode === "instant" ? "Instant (Hotel Guest)" : "Scheduled (Employee)"} | Pincode: ${pincode} | Closed: ${closedTime} | Delivery: ${deliveryTime}`;
         document.getElementById("qr-standee-room").innerText =
           `Bulk Standee QR (Room / Floor Editable)`;
 
@@ -1593,7 +1547,8 @@
 
           let customers = {};
           let customerDues = {};
-          let buyerCounts = {};
+          let instantCount = 0,
+            scheduledCount = 0;
           let filterType = document.getElementById("crm-filter-type").value;
           let filterPayment =
             document.getElementById("crm-filter-payment").value;
@@ -1604,6 +1559,9 @@
             const mode = d.order_mode || "scheduled"; // scheduled = employee, instant = hotel guest
             const payment = d.payment_mode || "UPI";
 
+            if (mode === "instant") instantCount++;
+            else scheduledCount++;
+
             if (filterType !== "all" && mode !== filterType) return;
             if (filterPayment !== "all" && payment !== filterPayment) return;
 
@@ -1611,11 +1569,11 @@
               customers[phone] = {
                 name: d.guestName,
                 phone: phone,
-                type: mode === "scheduled" ? "Employee" : "Hotel Guest",
+                type:
+                  mode === "scheduled"
+                    ? "Scheduled (Employee)"
+                    : "Instant (Hotel Guest)",
               };
-              buyerCounts[d.guestName] =
-                (buyerCounts[d.guestName] || 0) + Number(d.total_amount || 0);
-
               if (payment === "Pay Later" && d.status !== "delivered") {
                 customerDues[phone] =
                   (customerDues[phone] || 0) + Number(d.total_amount || 0);
@@ -1625,36 +1583,102 @@
 
           document.getElementById("crm-total-employees").innerText =
             Object.keys(customers).length;
+          document.getElementById("crm-instant-count").innerText = instantCount;
+          document.getElementById("crm-scheduled-count").innerText =
+            scheduledCount;
 
-          let topBuyerName = "-";
-          let maxSpent = 0;
-          Object.keys(buyerCounts).forEach((name) => {
-            if (buyerCounts[name] > maxSpent) {
-              maxSpent = buyerCounts[name];
-              topBuyerName = name;
-            }
+          const custSnap = await db.collection("customers_rows").get();
+          let customLimits = {};
+          custSnap.forEach((doc) => {
+            const c = doc.data();
+            if (c.phone) customLimits[c.phone] = c.custom_credit_limit;
           });
-          document.getElementById("crm-top-buyer").innerText =
-            `${topBuyerName} (₹${maxSpent})`;
 
           let crmHtml = "";
           Object.values(customers).forEach((c) => {
+            const currentLimit =
+              customLimits[c.phone] !== undefined ? customLimits[c.phone] : 500;
             const dues = customerDues[c.phone] || 0;
+
             crmHtml += `
               <tr class="hover:bg-slate-800/40">
                 <td class="p-3 font-bold">${c.name}</td>
                 <td class="p-3 font-mono">${c.phone}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${c.type === "Employee" ? "bg-indigo-500/20 text-indigo-300" : "bg-amber-500/20 text-amber-300"}">${c.type}</span></td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${c.type.includes("Scheduled") ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">${c.type}</span></td>
+                <td class="p-3">
+                  <input type="number" id="cust-limit-${c.phone}" value="${currentLimit}" class="w-24 input-theme border rounded-lg p-1.5 font-bold text-xs" />
+                </td>
                 <td class="p-3 font-black text-rose-400">₹${dues}</td>
                 <td class="p-3 text-center flex items-center justify-center gap-1.5">
-                  <button onclick="sendDuesReminderWhatsApp('${c.phone}', '${c.name}', ${dues})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">💬 Send Reminder</button>
-                  <button onclick="settleCustomerDues('${c.phone}', '${c.name}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Settle</button>
+                  <button onclick="saveCustomerCreditLimit('${c.phone}', '${c.name}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Set Limit</button>
+                  <button onclick="sendDuesReminderWhatsApp('${c.phone}', '${c.name}', ${dues})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">💬 Remind</button>
+                  <button onclick="settleCustomerDues('${c.phone}', '${c.name}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Settle</button>
                 </td>
               </tr>`;
           });
           document.getElementById("crm-table-body").innerHTML =
             crmHtml ||
-            `<tr><td colspan="5" class="p-4 text-center opacity-60">No customers match the filter criteria.</td></tr>`;
+            `<tr><td colspan="6" class="p-4 text-center opacity-60">No customers match the filter criteria.</td></tr>`;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function saveCustomerCreditLimit(phone, name) {
+        const val = Number(
+          document.getElementById(`cust-limit-${phone}`).value,
+        );
+        try {
+          const query = await db
+            .collection("customers_rows")
+            .where("phone", "==", phone)
+            .get();
+          if (!query.empty) {
+            await db
+              .collection("customers_rows")
+              .doc(query.docs[0].id)
+              .update({ custom_credit_limit: val });
+          } else {
+            await db.collection("customers_rows").add({
+              phone,
+              name,
+              custom_credit_limit: val,
+              created_at: new Date().toISOString(),
+            });
+          }
+          alert(
+            `Individual credit limit updated to ₹${val} for ${name}! Existing global defaults remain unaffected for other users.`,
+          );
+          loadCRMData();
+        } catch (e) {
+          alert("Error updating credit limit: " + e.message);
+        }
+      }
+
+      async function loadRevenueData() {
+        try {
+          const snap = await db.collection("orders_rows").get();
+          let gross = 0,
+            upiTotal = 0,
+            ledgerTotal = 0,
+            outstanding = 0;
+          snap.forEach((doc) => {
+            const o = doc.data();
+            const amt = Number(o.total_amount || 0);
+            const mode = o.payment_mode || "UPI";
+            const status = o.status || "pending";
+            gross += amt;
+            if (mode === "UPI") upiTotal += amt;
+            else {
+              ledgerTotal += amt;
+              if (status !== "delivered") outstanding += amt;
+            }
+          });
+          document.getElementById("rev-gross").innerText = `₹${gross}`;
+          document.getElementById("rev-upi").innerText = `₹${upiTotal}`;
+          document.getElementById("rev-ledger").innerText = `₹${ledgerTotal}`;
+          document.getElementById("rev-outstanding").innerText =
+            `₹${outstanding}`;
         } catch (e) {
           console.error(e);
         }
