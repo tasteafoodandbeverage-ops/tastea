@@ -92,8 +92,9 @@
             >
               Tastea
               <span
+                id="mode-badge-label"
                 class="text-[10px] bg-amber-500/20 text-amber-500 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider"
-                >Live</span
+                >Instant</span
               >
             </h1>
             <p
@@ -135,7 +136,7 @@
         <span
           id="cutoff-text"
           class="text-amber-600 dark:text-amber-300 font-bold"
-          >⚡ Batch Active</span
+          >⚡ Custom Building Pricing Active</span
         >
         <span
           id="delivery-charge-tag"
@@ -147,36 +148,6 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
-      <!-- DELIVERY MODE TOGGLE (INSTANT VS SCHEDULED) -->
-      <div class="space-y-2">
-        <div class="flex justify-between items-center px-1">
-          <h2
-            class="text-xs font-extrabold uppercase tracking-widest opacity-60"
-          >
-            Delivery Mode
-          </h2>
-          <span class="text-[10px] text-amber-500 dark:text-amber-400 font-bold"
-            >Choose timing ⏱️</span
-          >
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <button
-            onclick="setOrderMode('instant')"
-            id="mode-btn-instant"
-            class="glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold border border-amber-500/50 bg-amber-500/10 transition cursor-pointer"
-          >
-            <span>⚡ Instant Delivery</span>
-          </button>
-          <button
-            onclick="setOrderMode('scheduled')"
-            id="mode-btn-scheduled"
-            class="glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold transition cursor-pointer opacity-75 hover:opacity-100"
-          >
-            <span>⏰ Scheduled Batch</span>
-          </button>
-        </div>
-      </div>
-
       <!-- 3 CATEGORY CARDS WITH IMAGES -->
       <div class="space-y-2">
         <div class="flex justify-between items-center px-1">
@@ -314,7 +285,7 @@
             <h3
               class="font-extrabold text-sm uppercase tracking-wider text-amber-500 dark:text-amber-400"
             >
-              Complete Your Order
+              1-Tap Order Confirmation
             </h3>
             <p id="checkout-location-subtitle" class="text-[11px] opacity-75">
               Workspace / Room delivery
@@ -334,13 +305,13 @@
           <div>
             <label
               class="block text-[10px] font-extrabold uppercase opacity-75 mb-1.5"
-              >Room / Desk Number</label
+              >Room / Desk Number (Auto-Encoded)</label
             >
             <input
               type="text"
               id="customer-room-no"
-              placeholder="e.g. Floor 2, Desk 4 or Room 104"
-              class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-semibold transition"
+              readonly
+              class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-bold opacity-80 cursor-not-allowed"
             />
           </div>
 
@@ -365,11 +336,11 @@
                 <input
                   type="radio"
                   name="payment-method"
-                  value="UPI"
+                  value="Pay Later"
                   checked
                   class="accent-amber-500"
                 />
-                <span class="text-xs font-bold">⚡ Razorpay UPI</span>
+                <span class="text-xs font-bold">📋 Pay Later / Ledger</span>
               </label>
               <label
                 class="flex items-center gap-2.5 p-3 rounded-2xl glass-card cursor-pointer"
@@ -377,10 +348,10 @@
                 <input
                   type="radio"
                   name="payment-method"
-                  value="Pay Later"
+                  value="UPI"
                   class="accent-amber-500"
                 />
-                <span class="text-xs font-bold">📋 Pay Later / Ledger</span>
+                <span class="text-xs font-bold">⚡ Razorpay UPI</span>
               </label>
             </div>
           </div>
@@ -390,7 +361,7 @@
           onclick="submitOrderToFirestore()"
           class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow-xl shadow-amber-500/20 cursor-pointer transition"
         >
-          Place Secure Order 🚀
+          Confirm 1-Tap Order 🚀
         </button>
       </div>
     </div>
@@ -409,7 +380,7 @@
           <h3
             class="font-extrabold text-sm uppercase text-amber-500 dark:text-amber-400"
           >
-            WhatsApp Quick Sign-In
+            Quick WhatsApp Sign-In
           </h3>
           <button
             onclick="
@@ -447,7 +418,7 @@
             onclick="saveUserProfile()"
             class="w-full bg-amber-500 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase cursor-pointer"
           >
-            Save Profile
+            Save & Continue
           </button>
         </div>
       </div>
@@ -467,51 +438,49 @@
       const db = firebase.firestore();
 
       const urlParams = new URLSearchParams(window.location.search);
-      const qrBuilding = urlParams.get("building") || "Workspace";
+      const qrBuilding = urlParams.get("building") || "Building 1";
       const qrBlock = urlParams.get("block") || "Block A";
       const qrFloor = urlParams.get("floor") || "Floor 1";
       const qrRoom = urlParams.get("room") || "Room 101";
-      const qrType = urlParams.get("type") || "corporate";
-      const qrCutoff = urlParams.get("cutoff") || "06:00 PM";
+      const qrMode = urlParams.get("mode") || "instant";
       const qrDeliveryCharge = Number(urlParams.get("charge") || 0);
 
       let menuItemsCache = [];
       let cart = {};
       let activeCategory = "Snack";
-      let orderMode = "instant";
+      let globalCreditLimit = 500;
 
-      window.addEventListener("DOMContentLoaded", () => {
+      window.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("header-location-label").innerText =
           `${qrBuilding} • ${qrFloor}`;
         document.getElementById("checkout-location-subtitle").innerText =
-          `${qrBuilding}, ${qrBlock} | ${qrRoom}`;
+          `${qrBuilding}, ${qrBlock} | Room: ${qrRoom}`;
+        document.getElementById("mode-badge-label").innerText =
+          qrMode.toUpperCase();
 
         if (qrDeliveryCharge > 0) {
           document.getElementById("delivery-charge-tag").innerText =
             `Delivery: ₹${qrDeliveryCharge}`;
         }
 
-        document.getElementById("cutoff-text").innerText =
-          `⚡ Active Batch Cut-off: ${qrCutoff}`;
+        await fetchGlobalSettings();
         loadStorefrontMenu();
         checkSavedUser();
       });
 
-      function setOrderMode(mode) {
-        orderMode = mode;
-        const instBtn = document.getElementById("mode-btn-instant");
-        const schBtn = document.getElementById("mode-btn-scheduled");
-
-        if (mode === "instant") {
-          instBtn.className =
-            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold border border-amber-500/50 bg-amber-500/10 transition cursor-pointer";
-          schBtn.className =
-            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold transition cursor-pointer opacity-75 hover:opacity-100";
-        } else {
-          schBtn.className =
-            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold border border-amber-500/50 bg-amber-500/10 transition cursor-pointer";
-          instBtn.className =
-            "glass-card p-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-extrabold transition cursor-pointer opacity-75 hover:opacity-100";
+      async function fetchGlobalSettings() {
+        try {
+          const doc = await db.collection("settings").doc("global").get();
+          if (doc.exists) {
+            const data = doc.data();
+            if (qrMode === "scheduled" && data.corporate_credit_limit) {
+              globalCreditLimit = Number(data.corporate_credit_limit);
+            } else if (data.hotel_credit_limit) {
+              globalCreditLimit = Number(data.hotel_credit_limit);
+            }
+          }
+        } catch (e) {
+          console.error(e);
         }
       }
 
@@ -536,20 +505,22 @@
       async function loadStorefrontMenu() {
         try {
           let snap = await db.collection("menu_items_rows").get();
-          if (snap.empty) {
-            snap = await db.collection("menu_items").get();
-          }
-          if (snap.empty) {
-            snap = await db.collection("menu").get();
-          }
+          if (snap.empty) snap = await db.collection("menu_items").get();
 
           menuItemsCache = [];
           snap.forEach((doc) => {
-            menuItemsCache.push({ id: doc.id, ...doc.data() });
+            const data = doc.data();
+            if (!data.mode || data.mode === qrMode || data.mode === "all") {
+              menuItemsCache.push({ id: doc.id, ...data });
+            }
           });
+          if (menuItemsCache.length === 0) {
+            snap.forEach((doc) =>
+              menuItemsCache.push({ id: doc.id, ...doc.data() }),
+            );
+          }
           renderMenuGrid();
         } catch (e) {
-          console.error("Error loading menu:", e);
           document.getElementById("storefront-menu-grid").innerHTML =
             `<div class="glass-card p-6 rounded-3xl text-center text-rose-400 text-xs">Could not load menu items.</div>`;
         }
@@ -586,7 +557,17 @@
         const itemsToDisplay = filtered.length > 0 ? filtered : menuItemsCache;
 
         itemsToDisplay.forEach((item) => {
-          const price = item.price || item.basePrice || 40;
+          // Check if custom building-specific price exists in Firestore document (e.g. item.building_prices["Building 1"])
+          let itemPrice = item.price || item.basePrice || 30;
+          if (
+            item.building_prices &&
+            typeof item.building_prices === "object"
+          ) {
+            if (item.building_prices[qrBuilding] !== undefined) {
+              itemPrice = Number(item.building_prices[qrBuilding]);
+            }
+          }
+
           const qtyInCart = cart[item.id] ? cart[item.id].qty : 0;
 
           html += `
@@ -594,13 +575,13 @@
               <div class="space-y-1 flex-1">
                 <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
                 <h3 class="font-extrabold text-sm">${item.name}</h3>
-                <p class="text-xs font-black text-amber-600 dark:text-amber-300">₹${price}</p>
+                <p class="text-xs font-black text-amber-600 dark:text-amber-300">₹${itemPrice} <span class="text-[9px] opacity-60 font-normal">(Base: ₹${item.basePrice || 30})</span></p>
               </div>
               <div>
                 ${
                   qtyInCart === 0
                     ? `
-                  <button onclick="addToCart('${item.id}', '${item.name}', ${price})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-md shadow-amber-500/20 cursor-pointer transition">
+                  <button onclick="addToCart('${item.id}', '${item.name}', ${itemPrice})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-md shadow-amber-500/20 cursor-pointer transition">
                     + Add
                   </button>
                 `
@@ -618,7 +599,7 @@
 
         container.innerHTML =
           html ||
-          `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No items found in database. Add items via Admin Hub.</div>`;
+          `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No items found.</div>`;
       }
 
       function addToCart(id, name, price) {
@@ -662,8 +643,7 @@
           html += `<div class="flex justify-between items-center text-xs font-semibold opacity-60 pt-1 border-t border-slate-700/30"><span>Delivery Charge</span><span class="text-amber-500 dark:text-amber-400 font-black">₹${qrDeliveryCharge}</span></div>`;
         }
         document.getElementById("checkout-items-list").innerHTML = html;
-        document.getElementById("customer-room-no").value =
-          qrRoom !== "Room 101" ? qrRoom : "";
+        document.getElementById("customer-room-no").value = qrRoom;
         document.getElementById("checkout-modal").classList.remove("hidden");
       }
 
@@ -695,18 +675,13 @@
       async function submitOrderToFirestore() {
         const phone = localStorage.getItem("tastea_user_phone");
         const guestName = localStorage.getItem("tastea_user_name") || "Guest";
-        const roomNo = document.getElementById("customer-room-no").value.trim();
         const paymentMethod = document.querySelector(
           'input[name="payment-method"]:checked',
         ).value;
 
         if (!phone) {
-          alert("Please sign in with your phone number first.");
+          alert("Please sign in with your WhatsApp number first.");
           openAuthModal();
-          return;
-        }
-        if (!roomNo) {
-          alert("Please enter your room or desk number.");
           return;
         }
 
@@ -718,13 +693,20 @@
         });
         const totalAmount = subtotal + qrDeliveryCharge;
 
+        if (paymentMethod === "Pay Later" && totalAmount > globalCreditLimit) {
+          alert(
+            `Order total exceeds your initial credit limit of ₹${globalCreditLimit}. Please choose Razorpay UPI.`,
+          );
+          return;
+        }
+
         if (paymentMethod === "UPI") {
           const options = {
             key: "rzp_test_YourTestKeyHere",
             amount: totalAmount * 100,
             currency: "INR",
             name: "Tastea SnackPass",
-            description: `Order for ${qrBuilding} [${roomNo}]`,
+            description: `1-Tap Order for ${qrBuilding} [${qrRoom}]`,
             handler: async function (response) {
               await saveOrderRecordToFirebase(
                 response.razorpay_payment_id,
@@ -733,7 +715,6 @@
                 totalAmount,
                 guestName,
                 phone,
-                roomNo,
               );
             },
             prefill: { name: guestName, contact: phone },
@@ -749,7 +730,6 @@
             totalAmount,
             guestName,
             phone,
-            roomNo,
           );
         }
       }
@@ -761,14 +741,13 @@
         totalAmount,
         guestName,
         phone,
-        roomNo,
       ) {
         try {
           await db.collection("orders_rows").add({
             buildingName: qrBuilding,
             blockNo: qrBlock,
             floorNo: qrFloor,
-            roomNumber: roomNo,
+            roomNumber: qrRoom,
             guestName,
             phone,
             items_json: itemsArr,
@@ -776,13 +755,15 @@
             payment_mode: paymentId ? "Razorpay UPI" : "Pay Later",
             payment_id: paymentId || null,
             payment_status: paymentStatus,
-            order_type: qrType,
-            order_mode: orderMode,
+            order_type: qrBuilding.toLowerCase().includes("hotel")
+              ? "hotel"
+              : "corporate",
+            order_mode: qrMode,
             status: "pending",
             created_at: new Date().toISOString(),
           });
 
-          alert("🎉 Order successfully placed and sent to kitchen!");
+          alert("🎉 1-Tap Order successfully placed and sent to kitchen!");
           cart = {};
           updateCartUI();
           document.getElementById("checkout-modal").classList.add("hidden");
