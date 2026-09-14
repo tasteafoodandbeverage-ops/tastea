@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" id="html-root" class="dark">
+<html lang="en" id="html-root">
   <head>
     <meta charset="UTF-8" />
     <title>Tastea - புத்துணர்ச்சி மையம் | Fresh Brews & Snacks</title>
@@ -16,61 +16,30 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
       rel="stylesheet"
     />
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
       body {
         font-family: "Plus Jakarta Sans", system-ui, sans-serif;
         -webkit-tap-highlight-color: transparent;
-        transition:
-          background 0.3s ease,
-          color 0.3s ease;
-      }
-
-      .dark body {
-        background: #030712;
-        color: #f3f4f6;
-      }
-      .dark .glass-card {
-        background: rgba(17, 24, 39, 0.75);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(245, 158, 11, 0.15);
-        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-      }
-      .dark .glass-header {
-        background: rgba(3, 7, 18, 0.85);
-        backdrop-filter: blur(16px);
-        border-bottom: 1px solid rgba(245, 158, 11, 0.1);
-      }
-      .dark .input-theme {
-        background: #0b1120;
-        color: #ffffff;
-        border-color: #1e293b;
-      }
-
-      html:not(.dark) body {
         background: #f8fafc;
         color: #0f172a;
       }
-      html:not(.dark) .glass-card {
+      .glass-card {
         background: rgba(255, 255, 255, 0.85);
         backdrop-filter: blur(20px);
         border: 1px solid rgba(245, 158, 11, 0.25);
         box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
       }
-      html:not(.dark) .glass-header {
+      .glass-header {
         background: rgba(255, 255, 255, 0.9);
         backdrop-filter: blur(16px);
         border-bottom: 1px solid rgba(245, 158, 11, 0.15);
       }
-      html:not(.dark) .input-theme {
+      .input-theme {
         background: #f1f5f9;
         color: #0f172a;
         border-color: #cbd5e1;
       }
-
       @keyframes pulse-fast {
         0%,
         100% {
@@ -83,7 +52,6 @@
       .animate-pulse-fast {
         animation: pulse-fast 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
       }
-
       .no-scrollbar::-webkit-scrollbar {
         display: none;
       }
@@ -94,7 +62,7 @@
     </style>
   </head>
   <body class="flex flex-col min-h-screen pb-28">
-    <!-- APP CONTAINER (DYNAMICALLY LOADED OR FALLBACK TO SCANNER) -->
+    <!-- APP CONTAINER -->
     <div id="app-wrapper" class="flex flex-col flex-1">
       <div class="flex flex-col items-center justify-center min-h-screen p-4">
         <div
@@ -106,7 +74,7 @@
             📷
           </div>
           <h1
-            class="text-base font-extrabold text-amber-400 uppercase tracking-wider"
+            class="text-base font-extrabold text-amber-600 uppercase tracking-wider"
           >
             Standee QR Required
           </h1>
@@ -114,12 +82,10 @@
             Please scan your room or desk QR standee to verify your delivery
             location for today.
           </p>
-
           <div
             id="reader"
             class="w-full overflow-hidden rounded-2xl border border-amber-500/30 hidden"
           ></div>
-
           <button
             onclick="startCameraScanner()"
             id="scan-trigger-btn"
@@ -140,12 +106,10 @@
         class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4 border border-amber-500/20 max-h-[85vh] overflow-y-auto"
       >
         <div
-          class="flex justify-between items-center border-b border-slate-700/30 pb-3"
+          class="flex justify-between items-center border-b border-slate-200 pb-3"
         >
           <div>
-            <h3
-              class="font-extrabold text-sm uppercase text-amber-500 dark:text-amber-400"
-            >
+            <h3 class="font-extrabold text-sm uppercase text-amber-600">
               📋 My Ledger & Order History
             </h3>
             <p id="ledger-user-subtitle" class="text-[11px] opacity-75">
@@ -166,11 +130,11 @@
             class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex justify-between items-center"
           >
             <div>
-              <p class="text-[10px] uppercase font-bold text-amber-500">
+              <p class="text-[10px] uppercase font-bold text-amber-600">
                 Total Unpaid Ledger Dues
               </p>
               <p
-                class="text-xl font-black text-amber-400"
+                class="text-xl font-black text-amber-600"
                 id="ledger-total-due"
               >
                 ₹0
@@ -209,11 +173,11 @@
         class="glass-card w-full max-w-md sm:rounded-3xl rounded-t-3xl p-6 space-y-5 border-t sm:border border-amber-500/20 max-h-[90vh] overflow-y-auto"
       >
         <div
-          class="flex justify-between items-center border-b border-slate-700/30 pb-3"
+          class="flex justify-between items-center border-b border-slate-200 pb-3"
         >
           <div>
             <h3
-              class="font-extrabold text-sm uppercase tracking-wider text-amber-500 dark:text-amber-400"
+              class="font-extrabold text-sm uppercase tracking-wider text-amber-600"
             >
               1-Tap Order Confirmation
             </h3>
@@ -305,11 +269,9 @@
         class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 border border-amber-500/20"
       >
         <div
-          class="flex justify-between items-center border-b border-slate-700/30 pb-3"
+          class="flex justify-between items-center border-b border-slate-200 pb-3"
         >
-          <h3
-            class="font-extrabold text-sm uppercase text-amber-500 dark:text-amber-400"
-          >
+          <h3 class="font-extrabold text-sm uppercase text-amber-600">
             Quick WhatsApp Sign-In
           </h3>
           <button
@@ -400,47 +362,38 @@
         const activeRoom =
           qrRoom || localStorage.getItem("tastea_room") || "Room 101";
 
-        // Render full storefront UI with flashing available slots and Ledger button
+        // Render streamlined storefront UI without dark mode button and with header status ticker
         document.getElementById("app-wrapper").innerHTML = `
-         <header class="glass-header sticky top-0 z-40 px-3 py-3">
+          <header class="glass-header sticky top-0 z-40 px-3 py-3">
             <div class="max-w-md mx-auto flex justify-between items-center">
               <div class="flex items-center space-x-2.5">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center font-black text-slate-950 shadow-md text-base">T</div>
                 <div>
                   <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
-                    Tastea <span id="mode-badge-label" class="text-[9px] bg-amber-500/20 text-amber-500 dark:text-amber-400 px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider">${qrMode.toUpperCase()}</span>
+                    Tastea <span id="mode-badge-label" class="text-[9px] bg-amber-500/20 text-amber-600 px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider">${qrMode.toUpperCase()}</span>
                   </h1>
-                  <p id="header-location-label" class="text-[10px] text-amber-600 dark:text-amber-400/90 font-medium truncate max-w-[130px]">${activeBuilding} • ${qrFloor}</p>
+                  <p id="header-location-label" class="text-[10px] text-amber-600 font-medium truncate max-w-[130px]">${activeBuilding} • ${qrFloor}</p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openLedgerModal()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-amber-500 dark:text-amber-400 text-xs cursor-pointer shadow-inner" title="My Ledger">
+                <div class="hidden sm:flex items-center gap-1 text-[10px] font-bold text-emerald-600 px-2 py-1 bg-emerald-500/10 rounded-xl">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-fast"></span> Live Slots
+                </div>
+                <button onclick="openLedgerModal()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-amber-600 text-xs cursor-pointer shadow-inner" title="My Ledger">
                   <i class="fa-solid fa-file-invoice-dollar"></i>
                 </button>
-                <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-amber-500 dark:text-amber-400 text-xs cursor-pointer shadow-inner" title="Toggle Theme">
-                  <i id="theme-icon" class="fa-solid fa-moon"></i>
-                </button>
                 <button onclick="openAuthModal()" id="auth-btn-label" class="glass-card px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer">
-                  <i class="fa-solid fa-user-circle text-amber-500 dark:text-amber-400"></i> <span id="user-display-name">Sign In</span>
+                  <i class="fa-solid fa-user-circle text-amber-600"></i> <span id="user-display-name">Sign In</span>
                 </button>
               </div>
             </div>
           </header>
-          <div class="max-w-md mx-auto w-full px-4 pt-4">
-            <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold border-l-4 border-l-amber-500">
-              <span class="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-fast"></span> 
-                <span id="flashing-slot-status">Flashing Available Slots Active</span>
-              </span>
-              <span class="text-[10px] opacity-75 px-2.5 py-1 rounded-xl">${qrDeliveryCharge > 0 ? "Delivery: ₹" + qrDeliveryCharge : "Free Delivery"}</span>
-            </div>
-          </div>
 
           <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
             <div class="space-y-2">
               <div class="flex justify-between items-center px-1">
                 <h2 class="text-xs font-extrabold uppercase tracking-widest opacity-60">Explore Categories</h2>
-                <span class="text-[10px] text-amber-500 dark:text-amber-400 font-bold">Fresh & Hot ☕</span>
+                <span class="text-[10px] text-amber-600 font-bold">Fresh & Hot ☕</span>
               </div>
               <div class="grid grid-cols-3 gap-3">
                 <button onclick="filterCategory('Snack')" id="cat-btn-Snack" class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg">
@@ -478,7 +431,7 @@
                 <div class="w-10 h-10 rounded-2xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-sm shadow-md" id="cart-item-count">0</div>
                 <div>
                   <p class="text-[11px] opacity-75 font-bold uppercase tracking-wider">Total Amount</p>
-                  <p class="text-base font-black text-amber-500 dark:text-amber-400" id="cart-total-price">₹0</p>
+                  <p class="text-base font-black text-amber-600" id="cart-total-price">₹0</p>
                 </div>
               </div>
               <button onclick="openCheckoutModal()" class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black px-6 py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/25 transition cursor-pointer flex items-center gap-2">
@@ -539,23 +492,6 @@
         }
       }
 
-      function toggleTheme() {
-        const root = document.getElementById("html-root");
-        const icon = document.getElementById("theme-icon");
-        root.classList.toggle("dark");
-        if (root.classList.contains("dark")) {
-          icon.className = "fa-solid fa-moon";
-          localStorage.setItem("tastea_theme", "dark");
-        } else {
-          icon.className = "fa-solid fa-sun";
-          localStorage.setItem("tastea_theme", "light");
-        }
-      }
-
-      if (localStorage.getItem("tastea_theme") === "light") {
-        document.getElementById("html-root").classList.remove("dark");
-      }
-
       async function loadStorefrontMenu() {
         try {
           let snap = await db.collection("menu_items_rows").get();
@@ -576,7 +512,7 @@
           renderMenuGrid();
         } catch (e) {
           document.getElementById("storefront-menu-grid").innerHTML =
-            `<div class="glass-card p-6 rounded-3xl text-center text-rose-400 text-xs">Could not load menu items.</div>`;
+            `<div class="glass-card p-6 rounded-3xl text-center text-rose-500 text-xs">Could not load menu items.</div>`;
         }
       }
 
@@ -630,24 +566,22 @@
             item.available_slots !== undefined ? item.available_slots : 40;
           const dietary = item.dietary || item.diet || "Veg";
           const dietaryColor = dietary.toLowerCase().includes("non")
-            ? "text-rose-400 bg-rose-500/10"
-            : "text-emerald-400 bg-emerald-500/10";
-
-          // Strikethrough discounted price comparison
+            ? "text-rose-600 bg-rose-500/10"
+            : "text-emerald-600 bg-emerald-500/10";
           const hasDiscount = itemPrice < basePrice;
 
           html += `
             <div class="glass-card p-4 rounded-3xl flex justify-between items-center gap-4 transition hover:border-amber-500/40">
               <div class="space-y-1.5 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
+                  <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
                   <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${dietaryColor}">${dietary}</span>
                 </div>
                 <h3 class="font-extrabold text-sm">${item.name}</h3>
                 <div class="flex items-center gap-2">
-                  <p class="text-xs font-black text-amber-600 dark:text-amber-300">₹${itemPrice}</p>
+                  <p class="text-xs font-black text-amber-600">₹${itemPrice}</p>
                   ${hasDiscount ? `<p class="text-[10px] line-through opacity-50">₹${basePrice}</p>` : ""}
-                  <span class="text-[9px] text-indigo-400 font-bold ml-1 animate-pulse-fast">⚡ ${availableSlots} slots left</span>
+                  <span class="text-[9px] text-indigo-600 font-bold ml-1 animate-pulse-fast">⚡ ${availableSlots} slots left</span>
                 </div>
               </div>
               <div>
@@ -660,7 +594,7 @@
                 `
                     : `
                   <div class="flex items-center gap-2 glass-card border border-amber-500/30 px-2.5 py-1.5 rounded-2xl">
-                    <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-amber-500/20 text-amber-500 dark:text-amber-400 font-black text-xs flex items-center justify-center cursor-pointer">-</button>
+                    <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-amber-500/20 text-amber-600 font-black text-xs flex items-center justify-center cursor-pointer">-</button>
                     <span class="text-xs font-black w-4 text-center">${qtyInCart}</span>
                     <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center cursor-pointer">+</button>
                   </div>
@@ -747,10 +681,10 @@
             historyHtml += `
               <div class="p-3 rounded-2xl glass-card flex justify-between items-center text-xs">
                 <div>
-                  <p class="font-bold text-amber-400">₹${amt} • <span class="uppercase text-[9px] opacity-75">${mode}</span></p>
+                  <p class="font-bold text-amber-600">₹${amt} • <span class="uppercase text-[9px] opacity-75">${mode}</span></p>
                   <p class="text-[10px] opacity-75 truncate max-w-[200px]">${itemsStr}</p>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300">${status}</span>
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-600">${status}</span>
               </div>`;
           });
 
@@ -770,10 +704,10 @@
         let subtotal = 0;
         Object.values(cart).forEach((i) => {
           subtotal += i.price * i.qty;
-          html += `<div class="flex justify-between items-center text-xs font-semibold opacity-80"><span>${i.name} (x${i.qty})</span><span class="text-amber-500 dark:text-amber-400 font-black">₹${i.price * i.qty}</span></div>`;
+          html += `<div class="flex justify-between items-center text-xs font-semibold opacity-80"><span>${i.name} (x${i.qty})</span><span class="text-amber-600 font-black">₹${i.price * i.qty}</span></div>`;
         });
         if (qrDeliveryCharge > 0) {
-          html += `<div class="flex justify-between items-center text-xs font-semibold opacity-60 pt-1 border-t border-slate-700/30"><span>Delivery Charge</span><span class="text-amber-500 dark:text-amber-400 font-black">₹${qrDeliveryCharge}</span></div>`;
+          html += `<div class="flex justify-between items-center text-xs font-semibold opacity-60 pt-1 border-t border-slate-200"><span>Delivery Charge</span><span class="text-amber-600 font-black">₹${qrDeliveryCharge}</span></div>`;
         }
         document.getElementById("checkout-items-list").innerHTML = html;
         const activeRoom =
@@ -846,6 +780,7 @@
         });
         const totalAmount = subtotal + qrDeliveryCharge;
 
+        // Strict Credit Limit & Unpaid Dues Check
         if (paymentMethod === "Pay Later") {
           let allowedCredit = globalCreditLimit;
           try {
@@ -859,15 +794,28 @@
                 allowedCredit = Number(userData.custom_credit_limit);
               }
             }
-          } catch (e) {
-            console.error(e);
-          }
 
-          if (totalAmount > allowedCredit) {
-            alert(
-              `Order total (₹${totalAmount}) exceeds your assigned credit limit (₹${allowedCredit}). Please choose Razorpay UPI.`,
-            );
-            return;
+            // Calculate existing unpaid dues
+            const ordersSnap = await db
+              .collection("orders_rows")
+              .where("phone", "==", phone)
+              .get();
+            let unpaidDues = 0;
+            ordersSnap.forEach((doc) => {
+              const o = doc.data();
+              if (o.payment_mode === "Pay Later" && o.status !== "delivered") {
+                unpaidDues += Number(o.total_amount || 0);
+              }
+            });
+
+            if (unpaidDues + totalAmount > allowedCredit) {
+              alert(
+                `Credit limit reached! Your existing dues (₹${unpaidDues}) + this order (₹${totalAmount}) exceed your limit of ₹${allowedCredit}. Please clear your dues or select Razorpay UPI.`,
+              );
+              return;
+            }
+          } catch (e) {
+            console.error("Credit validation error:", e);
           }
         }
 
