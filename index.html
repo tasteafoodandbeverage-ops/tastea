@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <title>Tastea - புத்துணர்ச்சி மையம் | Fresh Brews & Snacks</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- PWA Manifest & Theme -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#f59e0b" />
     <link rel="apple-touch-icon" href="logo.png" />
@@ -12,7 +11,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script
       src="https://unpkg.com/html5-qrcode"
@@ -97,7 +95,7 @@
       </div>
     </div>
 
-    <!-- ENHANCED POPUP NOTIFICATION MODAL -->
+    <!-- POPUP NOTIFICATION MODAL -->
     <div
       id="popup-modal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
@@ -131,7 +129,7 @@
       </div>
     </div>
 
-    <!-- WHATSAPP SIGN-IN MODAL (For first-time users upon scanning QR) -->
+    <!-- WHATSAPP SIGN-IN MODAL (Upon first QR scan) -->
     <div
       id="auth-modal"
       class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
@@ -181,14 +179,14 @@
             onclick="verifyAndSaveUser()"
             class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider cursor-pointer shadow-lg flex items-center justify-center gap-2"
           >
-            <i class="fa-brands fa-whatsapp text-base"></i> Verify & Start
-            Ordering 🚀
+            <i class="fa-brands fa-whatsapp text-base"></i> Verify with WhatsApp
+            🚀
           </button>
         </div>
       </div>
     </div>
 
-    <!-- MY ACCOUNT MODAL (Profile, Ledger, Order History & Push Notifications) -->
+    <!-- MY ACCOUNT MODAL -->
     <div
       id="account-modal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
@@ -201,7 +199,7 @@
         >
           <div>
             <h3 class="font-extrabold text-sm uppercase text-amber-600">
-              👤 My Account & Ledger
+              👤 My Accounts
             </h3>
             <p id="account-user-subtitle" class="text-[11px] opacity-75">
               Profile, dues & order history
@@ -218,7 +216,6 @@
         </div>
 
         <div class="space-y-4">
-          <!-- Profile Section -->
           <div
             class="p-4 rounded-2xl glass-card space-y-2 border border-amber-500/30"
           >
@@ -247,7 +244,6 @@
             </div>
           </div>
 
-          <!-- PUSH NOTIFICATION INSTALL PROMPT -->
           <div
             class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-center space-y-2"
           >
@@ -255,8 +251,8 @@
               🔔 Enable Instant Push Notifications
             </h4>
             <p class="text-[11px] opacity-75">
-              Install our app and enable notifications to get live delivery
-              alerts from the kitchen.
+              Install app and enable notifications for live kitchen delivery
+              alerts.
             </p>
             <button
               onclick="requestFcmPermission()"
@@ -266,7 +262,6 @@
             </button>
           </div>
 
-          <!-- Ledger Dues Card & Pay Dues Button -->
           <div
             class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3"
           >
@@ -298,7 +293,6 @@
             </button>
           </div>
 
-          <!-- Order History -->
           <div class="space-y-2">
             <h4 class="text-xs font-bold uppercase opacity-75">
               Recent Order History
@@ -462,7 +456,6 @@
 
         if (!qrBuilding) return;
 
-        // Check if user is signed in upon first QR scan
         const savedPhone = localStorage.getItem("tastea_user_phone");
         if (!savedPhone) {
           document.getElementById("auth-modal").classList.remove("hidden");
@@ -495,6 +488,9 @@
           qrMode === "scheduled"
             ? `Order Cutoff: ${buildingTimings.closedTime} | Delivery Time: ${buildingTimings.deliveryTime}`
             : `Kitchen Open: ${buildingTimings.closedTime} - Close: ${buildingTimings.deliveryTime}`;
+        const userNameDisplay = localStorage.getItem("tastea_user_name")
+          ? localStorage.getItem("tastea_user_name").split(" ")[0]
+          : "My Accounts";
 
         document.getElementById("app-wrapper").innerHTML = `
           <header class="glass-header sticky top-0 z-40 px-3 py-3">
@@ -510,7 +506,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="openAccountModal()" class="glass-card px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-inner">
-                  <i class="fa-solid fa-user-gear text-amber-600"></i> <span id="user-display-name">My Accounts</span>
+                  <i class="fa-solid fa-user-gear text-amber-600"></i> <span id="user-display-name">${userNameDisplay}</span>
                 </button>
               </div>
             </div>
@@ -593,7 +589,6 @@
         `;
 
         loadStorefrontCatalogs();
-        checkSavedUser();
       });
 
       function startCameraScanner() {
@@ -874,11 +869,8 @@
           document.getElementById("ledger-total-due").innerText =
             `₹${totalDues}`;
           const payBtn = document.getElementById("pay-dues-btn");
-          if (totalDues > 0) {
-            payBtn.classList.remove("hidden");
-          } else {
-            payBtn.classList.add("hidden");
-          }
+          if (totalDues > 0) payBtn.classList.remove("hidden");
+          else payBtn.classList.add("hidden");
 
           document.getElementById("customer-orders-history-list").innerHTML =
             historyHtml ||
@@ -909,7 +901,8 @@
           "✅",
         );
         document.getElementById("account-modal").classList.add("hidden");
-        checkSavedUser();
+        const disp = document.getElementById("user-display-name");
+        if (disp) disp.innerText = name.split(" ")[0];
       }
 
       function verifyAndSaveUser() {
@@ -923,23 +916,15 @@
         localStorage.setItem("tastea_user_name", name);
         localStorage.setItem("tastea_user_phone", phone);
         document.getElementById("auth-modal").classList.add("hidden");
-        checkSavedUser();
+        const disp = document.getElementById("user-display-name");
+        if (disp) disp.innerText = name.split(" ")[0];
 
-        // Redirect to WhatsApp with prebuilt verification message containing the current app URL
         const adminPhone = "918754991879";
         const currentUrl = window.location.href;
         const msg = encodeURIComponent(
           `Hello Tastea Team, I have verified my WhatsApp account. Name: ${name}, Phone: ${phone}. Here is my active order session: ${currentUrl}`,
         );
         window.open(`https://wa.me/${adminPhone}?text=${msg}`, "_blank");
-      }
-
-      function checkSavedUser() {
-        const name = localStorage.getItem("tastea_user_name");
-        if (name) {
-          const disp = document.getElementById("user-display-name");
-          if (disp) disp.innerText = name.split(" ")[0];
-        }
       }
 
       function openBulkEnquiryWhatsApp() {
@@ -1117,7 +1102,6 @@
             created_at: new Date().toISOString(),
           });
 
-          // Reset cart & reload view without requiring manual browser refresh
           cart = {};
           updateCartUI();
           document.getElementById("checkout-modal").classList.add("hidden");
