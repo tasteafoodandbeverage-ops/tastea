@@ -16,21 +16,6 @@
       tailwind.config = { darkMode: "class" };
     </script>
     <style>
-      @media print {
-        body * { visibility: hidden; }
-        #printable-standee-card, #printable-standee-card * { visibility: visible; }
-        #printable-standee-card {
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: 6in !important;
-          height: 4in !important;
-          border: none !important;
-          box-shadow: none !important;
-          background: white !important;
-          color: black !important;
-        }
-      }
       @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
       body {
         font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -80,6 +65,21 @@
       @media print {
         body * {
           visibility: hidden;
+        }
+        #printable-standee-card,
+        #printable-standee-card * {
+          visibility: visible;
+        }
+        #printable-standee-card {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 6in !important;
+          height: 4in !important;
+          border: none !important;
+          box-shadow: none !important;
+          background: white !important;
+          color: black !important;
         }
         #printable-manifest-area,
         #printable-manifest-area * {
@@ -297,7 +297,7 @@
           <div class="flex justify-between items-center flex-wrap gap-2">
             <div>
               <h3 class="font-black text-sm uppercase text-indigo-500">
-                ⏰ Scheduled Bulk Orders (Corporate Employee Master Control)
+                ⏰ Scheduled Bulk Orders (Corporate Employee)
               </h3>
               <p class="text-xs opacity-75">
                 Bulk deliver entire building scheduled orders simultaneously.
@@ -423,24 +423,25 @@
         </div>
       </div>
 
-      <!-- MASTER CATALOG & SPECIALS -->
+      <!-- MASTER CATALOG & SPECIALS ASSIGNMENT -->
       <div id="tab-menu" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
           <div class="flex justify-between items-center flex-wrap gap-3">
             <div>
               <h3 class="font-black text-sm uppercase text-amber-500">
-                🍲 Master Catalog & Today's Special Menu Assignment
+                🍲 Master Catalog & Building-Wise Special Assignment
               </h3>
               <p class="text-xs opacity-75">
-                Configure master items and assign Today's Special menus
-                specifically for Scheduled or Instant buildings.
+                Assign Today's Special items specifically for Scheduled or
+                Instant buildings. Unassigned items appear as upcoming menus for
+                the week.
               </p>
             </div>
             <button
               onclick="openMenuItemModal()"
               class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs cursor-pointer shadow"
             >
-              ➕ Add New Master Item
+              ➕ Add Master Item
             </button>
           </div>
           <div
@@ -454,18 +455,17 @@
         </div>
       </div>
 
-      <!-- BUILDINGS (BLOCKS / FLOORS / ROOMS) -->
+      <!-- BUILDINGS & MODE ASSIGNMENT -->
       <div id="tab-buildings" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
           <div class="flex justify-between items-center flex-wrap gap-3">
             <div>
               <h3 class="font-black text-sm uppercase text-amber-500">
-                🏢 Campus Buildings (Blocks, Floors & Rooms)
+                🏢 Campus Buildings (Scheduled vs Instant Mode)
               </h3>
               <p class="text-xs opacity-75">
-                Configure corporate multi-block/floor structures or hotel
-                multi-room/floor structures with custom discounts and catalog
-                assignments.
+                Configure multi-block/floor or multi-room structures, assign
+                Today's Special items, and generate 6x4 inch standee QRs.
               </p>
             </div>
             <button
@@ -505,7 +505,7 @@
                 <option value="all">All Buildings</option>
               </select>
               <button
-                onclick="printDispatchManifest()"
+                onclick="window.print()"
                 class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow"
               >
                 🖨️ Print Manifest
@@ -518,37 +518,24 @@
               <div
                 class="panel-card p-5 rounded-3xl space-y-3 border-l-4 border-l-indigo-500"
               >
-                <div class="flex justify-between items-center">
-                  <h4 class="font-extrabold text-xs uppercase text-indigo-400">
-                    ⏰ Scheduled Corporate Bulk Deliveries (Blocks & Floors)
-                  </h4>
-                  <span
-                    class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-full font-bold"
-                    >Multi-User Batch</span
-                  >
-                </div>
+                <h4 class="font-extrabold text-xs uppercase text-indigo-400">
+                  ⏰ Scheduled Corporate Bulk Deliveries
+                </h4>
                 <div id="dispatch-scheduled-container" class="space-y-3">
                   <p class="text-xs opacity-60">
-                    Loading scheduled building manifests...
+                    Loading scheduled manifests...
                   </p>
                 </div>
               </div>
-
               <div
                 class="panel-card p-5 rounded-3xl space-y-3 border-l-4 border-l-amber-500"
               >
-                <div class="flex justify-between items-center">
-                  <h4 class="font-extrabold text-xs uppercase text-amber-500">
-                    ⚡ Instant Hotel Room Service Bills (Rooms & Floors)
-                  </h4>
-                  <span
-                    class="text-[10px] bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full font-bold"
-                    >Individual Room Bills</span
-                  >
-                </div>
+                <h4 class="font-extrabold text-xs uppercase text-amber-500">
+                  ⚡ Instant Hotel Room Service Bills
+                </h4>
                 <div id="dispatch-instant-container" class="space-y-3">
                   <p class="text-xs opacity-60">
-                    Loading instant room service bills...
+                    Loading instant room bills...
                   </p>
                 </div>
               </div>
@@ -653,7 +640,7 @@
                 onclick="saveGlobalCreditSettings()"
                 class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer shadow"
               >
-                Save Global Credit Defaults (Existing Users Unaffected)
+                Save Global Credit Defaults
               </button>
             </div>
           </div>
@@ -721,21 +708,6 @@
                   Scheduled User (Corporate Employee)
                 </option>
                 <option value="instant">Instant User (Hotel Guest)</option>
-              </select>
-            </div>
-            <div>
-              <label
-                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
-                >Payment Filter</label
-              >
-              <select
-                id="crm-filter-payment"
-                onchange="loadCRMData()"
-                class="input-theme border rounded-xl p-2 text-xs font-bold"
-              >
-                <option value="all">All Modes</option>
-                <option value="Pay Later">Pay Later (Ledger Dues)</option>
-                <option value="UPI">UPI Paid</option>
               </select>
             </div>
           </div>
@@ -837,7 +809,7 @@
       </div>
     </main>
 
-    <!-- ADD/EDIT BUILDING MODAL (BLOCKS, FLOORS, ROOMS, SPECIAL MENU ASSIGN) -->
+    <!-- ADD/EDIT BUILDING MODAL -->
     <div
       id="buildingModal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
@@ -911,6 +883,7 @@
             <div>
               <label
                 class="block text-[9px] font-bold uppercase opacity-75 mb-1"
+                id="label-time-modal-1"
                 >Order Closed Time</label
               >
               <input
@@ -922,6 +895,7 @@
             <div>
               <label
                 class="block text-[9px] font-bold uppercase opacity-75 mb-1"
+                id="label-time-modal-2"
                 >Delivery Time</label
               >
               <input
@@ -966,13 +940,13 @@
       </div>
     </div>
 
-    <!-- BULK QR CODE STANDEE MODAL -->
+    <!-- 6x4 INCH PRINTABLE STANDEE MODAL -->
     <div
       id="qrModal"
       class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
     >
       <div
-        class="panel-card w-full max-w-md p-6 rounded-3xl shadow-2xl border border-slate-700/30 text-center space-y-4"
+        class="panel-card w-full max-w-2xl p-6 rounded-3xl shadow-2xl border border-slate-700/35 text-center space-y-4 max-h-[95vh] overflow-y-auto"
       >
         <div
           class="flex justify-between items-center border-b border-slate-700/30 pb-2"
@@ -980,7 +954,7 @@
           <h3
             class="font-black text-sm uppercase tracking-wider text-amber-500"
           >
-            📱 Printable Standee QR
+            🖨️ 6x4 Inch Standee Preview (Print Ready)
           </h3>
           <button
             onclick="document.getElementById('qrModal').classList.add('hidden')"
@@ -988,77 +962,121 @@
           >
             ✕
           </button>
-        </div><!-- 6x4 INCH PRINTABLE STANDEE MODAL -->
-    <div id="qrModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-      <div class="panel-card w-full max-w-2xl p-6 rounded-3xl shadow-2xl border border-slate-700/35 text-center space-y-4 max-h-[95vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-700/30 pb-2">
-          <h3 class="font-black text-sm uppercase tracking-wider text-amber-500">🖨️ 6x4 Inch Standee Preview (Print Ready)</h3>
-          <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="font-bold text-sm cursor-pointer">✕</button>
         </div>
 
-        <!-- STANDEE PRINT CARD (6x4 INCH PROPORTIONS) -->
-        <div id="printable-standee-card" class="mx-auto bg-white text-slate-950 p-6 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col justify-between items-center w-[540px] h-[360px] text-center relative overflow-hidden">
-          
-          <!-- TOP BRANDING & LOGO -->
-          <div class="flex items-center justify-between w-full border-b border-amber-200 pb-2">
+        <div
+          id="printable-standee-card"
+          class="mx-auto bg-white text-slate-950 p-6 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col justify-between items-center w-[540px] h-[360px] text-center relative overflow-hidden"
+        >
+          <div
+            class="flex items-center justify-between w-full border-b border-amber-200 pb-2"
+          >
             <div class="flex items-center gap-2">
-              <img src="logo.png" alt="Tastea Logo" class="w-10 h-10 rounded-xl object-cover shadow" />
+              <img
+                src="logo.png"
+                alt="Tastea Logo"
+                class="w-10 h-10 rounded-xl object-cover shadow"
+              />
               <div class="text-left">
-                <h4 class="font-black text-xs uppercase tracking-tight text-slate-900">Tastea Food & Beverage</h4>
-                <p class="text-[9px] text-amber-700 font-bold uppercase">Snacks • Beverages • Hot Food</p>
+                <h4
+                  class="font-black text-xs uppercase tracking-tight text-slate-900"
+                >
+                  Tastea Food & Beverage
+                </h4>
+                <p class="text-[9px] text-amber-700 font-bold uppercase">
+                  Snacks • Beverages • Hot Food
+                </p>
               </div>
             </div>
-            <div class="text-right text-[8px] font-semibold text-slate-600 space-y-0.5">
-              <p>FSSAI: <span class="font-bold text-slate-900">22426584000044</span>[cite: 1]</p>
-              <p>MSME: <span class="font-bold text-slate-900">UDYAM-TN-18-0104740</span>[cite: 2]</p>
+            <div
+              class="text-right text-[8px] font-semibold text-slate-600 space-y-0.5"
+            >
+              <p>
+                FSSAI:
+                <span class="font-bold text-slate-900">22426584000044</span
+                >[cite: 1]
+              </p>
+              <p>
+                MSME:
+                <span class="font-bold text-slate-900">UDYAM-TN-18-0104740</span
+                >[cite: 2]
+              </p>
             </div>
           </div>
 
-          <!-- BUILDING & LOCATION HEADER -->
           <div class="space-y-0.5 my-1">
-            <span id="standee-mode-badge" class="bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider">ROOM SERVICE MENU</span>
-            <h2 id="qr-standee-title" class="font-black text-base uppercase text-slate-900 tracking-tight">BUILDING NAME</h2>
-            <p id="qr-standee-room" class="text-[11px] font-extrabold text-amber-700">Block • Floor • Room</p>
+            <span
+              id="standee-mode-badge"
+              class="bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider"
+              >ROOM SERVICE MENU</span
+            >
+            <h2
+              id="qr-standee-title"
+              class="font-black text-base uppercase text-slate-900 tracking-tight"
+            >
+              BUILDING NAME
+            </h2>
+            <p
+              id="qr-standee-room"
+              class="text-[11px] font-extrabold text-amber-700"
+            >
+              Block • Floor • Room
+            </p>
           </div>
 
-          <!-- QR CODE CONTAINER -->
-          <div class="flex items-center justify-center my-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-inner">
+          <div
+            class="flex items-center justify-center my-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-inner"
+          >
             <div id="qrcodeContainer"></div>
           </div>
 
-          <!-- TIMINGS & CHARGES FOOTER -->
-          <div class="grid grid-cols-3 gap-2 w-full bg-amber-50 p-2 rounded-2xl border border-amber-200 text-[10px] font-bold text-slate-800">
+          <div
+            class="grid grid-cols-3 gap-2 w-full bg-amber-50 p-2 rounded-2xl border border-amber-200 text-[10px] font-bold text-slate-800"
+          >
             <div>
-              <p class="text-[8px] uppercase text-amber-800 opacity-75" id="label-time-1">Order Cutoff</p>
+              <p
+                class="text-[8px] uppercase text-amber-800 opacity-75"
+                id="label-time-1"
+              >
+                Order Cutoff
+              </p>
               <p id="val-time-1" class="text-xs font-black">20:00</p>
             </div>
             <div>
-              <p class="text-[8px] uppercase text-amber-800 opacity-75" id="label-time-2">Delivery Time</p>
+              <p
+                class="text-[8px] uppercase text-amber-800 opacity-75"
+                id="label-time-2"
+              >
+                Delivery Time
+              </p>
               <p id="val-time-2" class="text-xs font-black">23:00</p>
             </div>
             <div>
-              <p class="text-[8px] uppercase text-amber-800 opacity-75">Delivery Fee</p>
+              <p class="text-[8px] uppercase text-amber-800 opacity-75">
+                Delivery Fee
+              </p>
               <p id="val-delivery-fee" class="text-xs font-black">₹0</p>
             </div>
           </div>
 
-          <!-- HELPLINE & SCAN INSTRUCTION -->
-          <div class="w-full flex justify-between items-center text-[9px] font-bold text-slate-600 border-t border-slate-200 pt-1">
+          <div
+            class="w-full flex justify-between items-center text-[9px] font-bold text-slate-600 border-t border-slate-200 pt-1"
+          >
             <span>📷 Scan with phone camera to order F&B</span>
             <span>Helpline: 8754991879 / 9786991879</span>
           </div>
-
         </div>
 
         <div class="flex gap-2 pt-2">
-          <button onclick="window.print()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs cursor-pointer shadow">🖨️ Print 6x4 Inch Standee</button>
-          <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="py-3 px-5 rounded-xl bg-slate-700 text-white font-bold text-xs">Close</button>
-        </div>
-      </div>
-    </div>
+          <button
+            onclick="window.print()"
+            class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs cursor-pointer shadow"
+          >
+            🖨️ Print 6x4 Inch Standee
+          </button>
           <button
             onclick="document.getElementById('qrModal').classList.add('hidden')"
-            class="py-2.5 px-4 rounded-xl bg-slate-700 text-white font-bold text-xs"
+            class="py-3 px-5 rounded-xl bg-slate-700 text-white font-bold text-xs"
           >
             Close
           </button>
@@ -1459,54 +1477,68 @@
         }
       }
 
-    async function loadCatalogGrid() {
+      async function loadCatalogGrid() {
         try {
           const snap = await db.collection("menu_items_rows").get();
           let menuHtml = "";
 
-          snap.forEach(doc => {
+          snap.forEach((doc) => {
             const item = doc.data();
             const itemId = doc.id;
-            const isNonVeg = (item.dietary || "Veg").toLowerCase().includes("non");
-            const dietaryClass = isNonVeg ? "text-rose-400 bg-rose-500/10" : "text-emerald-400 bg-emerald-500/10";
+            const isNonVeg = (item.dietary || "Veg")
+              .toLowerCase()
+              .includes("non");
+            const dietaryClass = isNonVeg
+              ? "text-rose-400 bg-rose-500/10"
+              : "text-emerald-400 bg-emerald-500/10";
             const isSpecial = item.is_todays_special || false;
-            
+
             menuHtml += `
-              <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs border ${isSpecial ? 'border-amber-500 shadow-amber-500/10 shadow-lg' : 'border-slate-700/30'}">
+              <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs border ${isSpecial ? "border-amber-500 shadow-amber-500/10 shadow-lg" : "border-slate-700/30"}">
                 <div class="flex items-center gap-3">
-                  <img src="${item.image || 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80'}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
+                  <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
                   <div class="flex-1">
                     <div class="flex items-center gap-2">
-                      <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || 'Veg'}</span>
-                      <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || 'Snack'}</span>
-                      ${isSpecial ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">⭐ Special of Day</span>' : ''}
+                      <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || "Veg"}</span>
+                      <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || "Snack"}</span>
+                      ${isSpecial ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">⭐ Special of Day</span>' : ""}
                     </div>
                     <h5 class="font-extrabold text-sm mt-0.5">${item.name}</h5>
                     <p class="text-amber-500 font-black">₹${item.basePrice || item.price || 30}</p>
                   </div>
                 </div>
                 <div class="space-y-1.5 pt-2 border-t border-slate-700/30">
-                  <button onclick="toggleTodaysSpecial('${itemId}', ${!isSpecial})" class="w-full py-2 rounded-xl font-black text-xs cursor-pointer shadow ${isSpecial ? 'bg-amber-500 text-slate-950 hover:bg-amber-400' : 'bg-slate-800 text-amber-400 hover:bg-slate-700'}">
-                    ${isSpecial ? '⭐ Remove from Today\'s Special' : '⭐ Set as Today\'s Special'}
+                  <button onclick="toggleTodaysSpecial('${itemId}', ${!isSpecial})" class="w-full py-2 rounded-xl font-black text-xs cursor-pointer shadow ${isSpecial ? "bg-amber-500 text-slate-950 hover:bg-amber-400" : "bg-slate-800 text-amber-400 hover:bg-slate-700"}">
+                    ${isSpecial ? "⭐ Remove from Today's Special" : "⭐ Set as Today's Special"}
                   </button>
                   <div class="flex gap-2">
-                    <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || 'Veg'}', '${item.image || ''}', '${item.category || 'Snack'}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
+                    <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
                     <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
                   </div>
                 </div>
               </div>`;
           });
 
-          document.getElementById("master-menu-grid").innerHTML = menuHtml || "<p class='text-xs opacity-60'>No catalog items found.</p>";
-        } catch (e) { console.error("Error loading master catalog:", e); }
+          document.getElementById("master-menu-grid").innerHTML =
+            menuHtml ||
+            "<p class='text-xs opacity-60'>No catalog items found.</p>";
+        } catch (e) {
+          console.error("Error loading master catalog:", e);
+        }
       }
 
       async function toggleTodaysSpecial(itemId, makeSpecial) {
         try {
-          await db.collection("menu_items_rows").doc(itemId).update({ is_todays_special: makeSpecial });
+          await db
+            .collection("menu_items_rows")
+            .doc(itemId)
+            .update({ is_todays_special: makeSpecial });
           loadCatalogGrid();
-        } catch (e) { alert("Error updating Today's Special: " + e.message); }
+        } catch (e) {
+          alert("Error updating Today's Special: " + e.message);
+        }
       }
+
       async function loadMasterBuildings() {
         try {
           const snap = await db.collection("buildings_rows").get();
@@ -1521,7 +1553,7 @@
                     <h4 class="font-extrabold text-sm text-amber-500">${b.name}</h4>
                     <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${b.mode === "instant" ? "Instant Hotel (Multi-room)" : "Scheduled Corporate (Multi-block)"}</span>
                   </div>
-                  <p class="text-[11px] opacity-75">Structure: ${b.structure || "Blocks/Floors/Rooms"} | Closed: ${b.closedTime || "N/A"} | Delivery: ${b.deliveryTime || "N/A"} | Fee: ₹${b.deliveryCharge || 0} | Special Specials: ${(b.assigned_items || []).length}</p>
+                  <p class="text-[11px] opacity-75">Structure: ${b.structure || "Blocks/Floors/Rooms"} | Closed: ${b.closedTime || "N/A"} | Delivery: ${b.deliveryTime || "N/A"} | Fee: ₹${b.deliveryCharge || 0} | Specials: ${(b.assigned_items || []).length}</p>
                 </div>
                 <div class="flex gap-2 flex-wrap">
                   <button onclick="openBuildingModal('${bId}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Edit</button>
@@ -1547,56 +1579,110 @@
         document.getElementById("b-delivery-time").value = "10:30";
         document.getElementById("b-delivery-charge").value = "0";
 
+        const modeSelect = document.getElementById("b-mode-input");
+        modeSelect.onchange = function () {
+          const l1 = document.getElementById("label-time-modal-1");
+          const l2 = document.getElementById("label-time-modal-2");
+          if (l1 && l2) {
+            if (this.value === "instant") {
+              l1.innerText = "Kitchen Open Time";
+              l2.innerText = "Kitchen Close Time";
+            } else {
+              l1.innerText = "Order Closed Time";
+              l2.innerText = "Delivery Time";
+            }
+          }
+        };
+        modeSelect.onchange();
+
         let container = document.getElementById(
           "building-items-assignment-container",
         );
-        let itemsHtml = "";
-        globalCatalogCache.forEach((item) => {
-          itemsHtml += `
-            <div class="flex items-center justify-between gap-2 bg-slate-900/30 p-2 rounded-xl">
-              <span class="font-bold">${item.name} (Base: ₹${item.basePrice || item.price || 30})</span>
-              <input type="number" placeholder="Special Offer Price (₹)" id="offer-price-${item.id}" class="w-32 input-theme border rounded-lg p-1 text-xs font-bold" />
-            </div>`;
-        });
-        container.innerHTML =
-          itemsHtml ||
-          "<p class='text-xs opacity-60'>No master items available. Add items in catalog first.</p>";
+        let itemsHtml =
+          "<p class='text-xs opacity-60'>Loading assignable items...</p>";
+        container.innerHTML = itemsHtml;
 
-        if (id) {
-          document.getElementById("building-modal-title").innerText =
-            "🏢 Edit Master Building";
-          db.collection("buildings_rows")
-            .doc(id)
-            .get()
-            .then((doc) => {
-              if (doc.exists) {
-                const b = doc.data();
-                document.getElementById("b-name-input").value = b.name || "";
-                document.getElementById("b-structure-input").value =
-                  b.structure || "";
-                document.getElementById("b-mode-input").value =
-                  b.mode || "scheduled";
-                document.getElementById("b-closed-time").value =
-                  b.closedTime || "";
-                document.getElementById("b-delivery-time").value =
-                  b.deliveryTime || "";
-                document.getElementById("b-delivery-charge").value =
-                  b.deliveryCharge || 0;
-                if (b.assigned_items) {
-                  b.assigned_items.forEach((ai) => {
-                    const input = document.getElementById(
-                      `offer-price-${ai.id}`,
-                    );
-                    if (input) input.value = ai.offerPrice;
-                  });
-                }
-              }
+        db.collection("menu_items_rows")
+          .get()
+          .then((snap) => {
+            let checkboxListHtml = "";
+            snap.forEach((doc) => {
+              const item = doc.data();
+              const itemId = doc.id;
+              checkboxListHtml += `
+              <div class="flex items-center justify-between gap-3 bg-slate-900/30 p-2.5 rounded-xl border border-slate-700/30">
+                <label class="flex items-center gap-2 cursor-pointer flex-1">
+                  <input type="checkbox" id="chk-item-${itemId}" value="${itemId}" onchange="toggleOfferInput('${itemId}')" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+                  <span class="font-bold text-xs">${item.name} <span class="opacity-60 text-[10px]">(Base: ₹${item.basePrice || item.price || 30})</span></span>
+                </label>
+                <input type="number" placeholder="Offer Price (₹)" id="offer-input-${itemId}" disabled value="${item.basePrice || item.price || 30}" class="w-28 input-theme border rounded-lg p-1.5 text-xs font-bold opacity-50" />
+              </div>`;
             });
-        } else {
-          document.getElementById("building-modal-title").innerText =
-            "🏢 Add Master Building";
-        }
+            container.innerHTML =
+              checkboxListHtml ||
+              "<p class='text-xs opacity-60'>No master items available.</p>";
+
+            if (id) {
+              document.getElementById("building-modal-title").innerText =
+                "🏢 Edit Master Building";
+              db.collection("buildings_rows")
+                .doc(id)
+                .get()
+                .then((docDoc) => {
+                  if (docDoc.exists) {
+                    const b = docDoc.data();
+                    document.getElementById("b-name-input").value =
+                      b.name || "";
+                    document.getElementById("b-structure-input").value =
+                      b.structure || "";
+                    document.getElementById("b-mode-input").value =
+                      b.mode || "scheduled";
+                    document.getElementById("b-closed-time").value =
+                      b.closedTime || "";
+                    document.getElementById("b-delivery-time").value =
+                      b.deliveryTime || "";
+                    document.getElementById("b-delivery-charge").value =
+                      b.deliveryCharge || 0;
+                    document.getElementById("b-mode-input").onchange();
+                    if (b.assigned_items) {
+                      b.assigned_items.forEach((ai) => {
+                        const chk = document.getElementById(
+                          `chk-item-${ai.id}`,
+                        );
+                        const inp = document.getElementById(
+                          `offer-input-${ai.id}`,
+                        );
+                        if (chk && inp) {
+                          chk.checked = true;
+                          inp.disabled = false;
+                          inp.value = ai.offerPrice;
+                          inp.classList.remove("opacity-50");
+                        }
+                      });
+                    }
+                  }
+                });
+            } else {
+              document.getElementById("building-modal-title").innerText =
+                "🏢 Add Master Building";
+            }
+          });
+
         document.getElementById("buildingModal").classList.remove("hidden");
+      }
+
+      function toggleOfferInput(itemId) {
+        const chk = document.getElementById(`chk-item-${itemId}`);
+        const inp = document.getElementById(`offer-input-${itemId}`);
+        if (chk && inp) {
+          if (chk.checked) {
+            inp.disabled = false;
+            inp.classList.remove("opacity-50");
+          } else {
+            inp.disabled = true;
+            inp.classList.add("opacity-50");
+          }
+        }
       }
 
       async function saveMasterBuilding() {
@@ -1618,14 +1704,18 @@
         }
 
         let assigned_items = [];
-        globalCatalogCache.forEach((item) => {
-          const input = document.getElementById(`offer-price-${item.id}`);
-          if (input && input.value !== "") {
+        const catalogSnap = await db.collection("menu_items_rows").get();
+        catalogSnap.forEach((doc) => {
+          const itemId = doc.id;
+          const item = doc.data();
+          const chk = document.getElementById(`chk-item-${itemId}`);
+          const inp = document.getElementById(`offer-input-${itemId}`);
+          if (chk && chk.checked) {
             assigned_items.push({
-              id: item.id,
+              id: itemId,
               name: item.name,
-              basePrice: item.basePrice || item.price || 30,
-              offerPrice: Number(input.value),
+              basePrice: Number(item.basePrice || item.price || 30),
+              offerPrice: Number(inp.value || item.basePrice || 30),
             });
           }
         });
@@ -1647,7 +1737,9 @@
             await db.collection("buildings_rows").add(payload);
           }
           document.getElementById("buildingModal").classList.add("hidden");
-          alert("Master building saved successfully!");
+          alert(
+            "Master building and assigned menu specials saved successfully!",
+          );
           loadMasterBuildings();
         } catch (e) {
           alert("Error saving building: " + e.message);
@@ -1666,20 +1758,32 @@
         }
       }
 
-    function generateBuildingBulkQR(name, structure, mode, closedTime, deliveryTime, deliveryCharge) {
-        const block = prompt("Enter Block / Building Section (leave blank if none):", "Block A") || "";
+      function generateBuildingBulkQR(
+        name,
+        structure,
+        mode,
+        closedTime,
+        deliveryTime,
+        deliveryCharge,
+      ) {
+        const block =
+          prompt(
+            "Enter Block / Building Section (leave blank if none):",
+            "Block A",
+          ) || "";
         const floor = prompt("Enter Floor Number:", "Floor 1") || "";
         const room = prompt("Enter Room / Desk Number:", "Room 101") || "";
 
         const modal = document.getElementById("qrModal");
         const qrContainer = document.getElementById("qrcodeContainer");
-        
+
         const titleEl = document.getElementById("qr-standee-title");
         if (titleEl) titleEl.innerText = name;
 
         const roomEl = document.getElementById("qr-standee-room");
-        if (roomEl) roomEl.innerText = `${block ? block + ' • ' : ''}${floor} • ${room}`;
-        
+        if (roomEl)
+          roomEl.innerText = `${block ? block + " • " : ""}${floor} • ${room}`;
+
         const badgeEl = document.getElementById("standee-mode-badge");
         const lbl1 = document.getElementById("label-time-1");
         const lbl2 = document.getElementById("label-time-2");
@@ -1687,14 +1791,16 @@
         const val2 = document.getElementById("val-time-2");
         const feeEl = document.getElementById("val-delivery-fee");
 
-        if (mode === 'scheduled') {
-          if (badgeEl) badgeEl.innerText = "☕ TASTEA CORPORATE SCHEDULED SNACKPASS";
+        if (mode === "scheduled") {
+          if (badgeEl)
+            badgeEl.innerText = "☕ TASTEA CORPORATE SCHEDULED SNACKPASS";
           if (lbl1) lbl1.innerText = "Order Cutoff";
           if (lbl2) lbl2.innerText = "Delivery Time";
           if (val1) val1.innerText = closedTime || "10:00";
           if (val2) val2.innerText = deliveryTime || "10:30";
         } else {
-          if (badgeEl) badgeEl.innerText = "☕ TASTEA HOTEL ROOM SERVICE - F&B MENU";
+          if (badgeEl)
+            badgeEl.innerText = "☕ TASTEA HOTEL ROOM SERVICE - F&B MENU";
           if (lbl1) lbl1.innerText = "Kitchen Open";
           if (lbl2) lbl2.innerText = "Kitchen Close";
           if (val1) val1.innerText = closedTime || "08:00";
@@ -1706,10 +1812,18 @@
 
         if (qrContainer) {
           qrContainer.innerHTML = "";
-          new QRCode(qrContainer, { text: activeQrLocationUrl, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+          new QRCode(qrContainer, {
+            text: activeQrLocationUrl,
+            width: 140,
+            height: 140,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H,
+          });
         }
         if (modal) modal.classList.remove("hidden");
       }
+
       async function loadDispatchBilling() {
         try {
           const ordersSnap = await db.collection("orders_rows").get();
@@ -1864,8 +1978,6 @@
           let instantCount = 0,
             scheduledCount = 0;
           let filterType = document.getElementById("crm-filter-type").value;
-          let filterPayment =
-            document.getElementById("crm-filter-payment").value;
 
           ordersSnap.forEach((doc) => {
             const d = doc.data();
@@ -1877,7 +1989,6 @@
             else scheduledCount++;
 
             if (filterType !== "all" && mode !== filterType) return;
-            if (filterPayment !== "all" && payment !== filterPayment) return;
 
             if (phone && d.guestName) {
               customers[phone] = {
@@ -1953,12 +2064,14 @@
               .doc(query.docs[0].id)
               .update({ custom_credit_limit: val });
           } else {
-            await db.collection("customers_rows").add({
-              phone,
-              name,
-              custom_credit_limit: val,
-              created_at: new Date().toISOString(),
-            });
+            await db
+              .collection("customers_rows")
+              .add({
+                phone,
+                name,
+                custom_credit_limit: val,
+                created_at: new Date().toISOString(),
+              });
           }
           alert(`Individual credit limit updated to ₹${val} for ${name}!`);
           loadCRMData();
@@ -2003,41 +2116,6 @@
           `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`,
           "_blank",
         );
-      }
-      function generateBuildingBulkQR(
-        name,
-        mode,
-        closedTime,
-        deliveryTime,
-        deliveryCharge,
-      ) {
-        const block =
-          prompt("Enter Block Number (leave blank if none):", "Block A") || "";
-        const floor = prompt("Enter Floor Number:", "Floor 1") || "";
-        const room = prompt("Enter Room / Desk Number:", "Room 101") || "";
-
-        const modal = document.getElementById("qrModal");
-        const qrContainer = document.getElementById("qrcodeContainer");
-
-        document.getElementById("qr-standee-title").innerText = name;
-        document.getElementById("qr-standee-details").innerText =
-          `${mode === "instant" ? "☕ TASTEA ROOM SERVICE - SNACKS & FOOD" : "☕ CORPORATE SNACKPASS"} | Closed: ${closedTime} | Delivery: ${deliveryTime}`;
-        document.getElementById("qr-standee-room").innerText =
-          `${block ? block + " • " : ""}${floor} • ${room}`;
-
-        // Encodes exact location parameters into the QR code URL
-        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
-
-        qrContainer.innerHTML = "";
-        new QRCode(qrContainer, {
-          text: activeQrLocationUrl,
-          width: 160,
-          height: 160,
-          colorDark: "#000000",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.H,
-        });
-        modal.classList.remove("hidden");
       }
 
       async function settleCustomerDues(phone, name) {
@@ -2143,6 +2221,33 @@
         } catch (e) {
           alert("Error deleting item: " + e.message);
         }
+      }
+
+      async function updateOrderStatus(orderId, newStatus, phone, guestName) {
+        try {
+          await db
+            .collection("orders_rows")
+            .doc(orderId)
+            .update({ status: newStatus });
+          if (newStatus === "delivered" && phone) {
+            sendWhatsAppOrderAlert(phone, guestName, orderId, "delivered");
+          }
+          loadAdminData();
+        } catch (e) {
+          alert("Could not update status.");
+        }
+      }
+
+      function sendWhatsAppOrderAlert(phone, guestName, orderId, status) {
+        const cleanPhone = phone.replace(/\D/g, "");
+        const message =
+          status === "delivered"
+            ? `Hello ${guestName}, your Tastea order has been successfully delivered! Thank you. 🚀`
+            : `Hello ${guestName}, your Tastea order is confirmed and being prepared. 🍳`;
+        window.open(
+          `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(message)}`,
+          "_blank",
+        );
       }
     </script>
   </body>
