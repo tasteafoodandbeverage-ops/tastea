@@ -169,6 +169,14 @@
             >
               📈 Reports
             </button>
+            <button
+              type="button"
+              onclick="switchTab('dispatch')"
+              id="btn-tab-dispatch"
+              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
+            >
+              📋 Dispatch & Delivery Bills
+            </button>
           </div>
         </div>
       </div>
@@ -437,6 +445,86 @@
           <div id="buildings-list-grid" class="grid grid-cols-1 gap-4 pt-2">
             <div class="p-4 rounded-2xl panel-card text-xs opacity-60">
               Loading buildings...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: DISPATCH & DELIVERY BILLS -->
+      <div id="tab-dispatch" class="space-y-6 hidden">
+        <div class="panel-card p-6 rounded-3xl space-y-5">
+          <div class="flex justify-between items-center flex-wrap gap-3">
+            <div>
+              <h3 class="font-black text-sm uppercase text-amber-500">
+                📋 Dispatch Slips & Building Delivery Bills
+              </h3>
+              <p class="text-xs opacity-75">
+                Grouped by building for bulk corporate dispatch or individual
+                hotel room service billing.
+              </p>
+            </div>
+            <div class="flex gap-2">
+              <select
+                id="dispatch-building-filter"
+                onchange="loadDispatchBilling()"
+                class="input-theme border rounded-xl p-2 text-xs font-bold"
+              >
+                <option value="all">All Buildings</option>
+              </select>
+              <button
+                onclick="window.print()"
+                class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow"
+              >
+                🖨️ Print Dispatch Manifest
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- SCHEDULED CORPORATE BULK MANIFEST -->
+            <div
+              class="panel-card p-5 rounded-3xl space-y-3 border-l-4 border-l-indigo-500"
+            >
+              <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-xs uppercase text-indigo-400">
+                  ⏰ Scheduled Corporate Bulk Deliveries
+                </h4>
+                <span
+                  class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-full font-bold"
+                  >Multi-User Building Batch</span
+                >
+              </div>
+              <div
+                id="dispatch-scheduled-container"
+                class="space-y-3 max-h-[500vh] overflow-y-auto"
+              >
+                <p class="text-xs opacity-60">
+                  Loading scheduled building manifests...
+                </p>
+              </div>
+            </div>
+
+            <!-- INSTANT HOTEL ROOM SERVICE BILLS -->
+            <div
+              class="panel-card p-5 rounded-3xl space-y-3 border-l-4 border-l-amber-500"
+            >
+              <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-xs uppercase text-amber-500">
+                  ⚡ Instant Hotel Room Service Bills
+                </h4>
+                <span
+                  class="text-[10px] bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full font-bold"
+                  >Individual Room Bills</span
+                >
+              </div>
+              <div
+                id="dispatch-instant-container"
+                class="space-y-3 max-h-[500vh] overflow-y-auto"
+              >
+                <p class="text-xs opacity-60">
+                  Loading instant room service bills...
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -1066,6 +1154,7 @@
         document.getElementById("theme-icon").className = "fa-solid fa-sun";
       }
 
+      // Update switchTab to include 'dispatch'
       function switchTab(tabId) {
         const tabs = [
           "dashboard",
@@ -1074,6 +1163,7 @@
           "buildings",
           "revenue",
           "crm",
+          "dispatch",
           "reports",
         ];
         tabs.forEach((t) => {
@@ -1090,8 +1180,142 @@
         if (tabId === "buildings") loadMasterBuildings();
         if (tabId === "crm") loadCRMData();
         if (tabId === "revenue") loadRevenueData();
+        if (tabId === "dispatch") loadDispatchBilling();
       }
 
+      async function loadDispatchBilling() {
+        try {
+          const ordersSnap = await db.collection("orders_rows").get();
+          const bldgSnap = await db.collection("buildings_rows").get();
+
+          let bldgSelectHtml = '<option value="all">All Buildings</option>';
+          bldgSnap.forEach((doc) => {
+            const b = doc.data();
+            bldgSelectHtml += `<option value="${b.name}">${b.name}</option>`;
+          });
+          document.getElementById("dispatch-building-filter").innerHTML =
+            bldgSelectHtml;
+
+          let selectedBldg = document.getElementById(
+            "dispatch-building-filter",
+          ).value;
+          let scheduledBuildings = {};
+          let instantBills = [];
+
+          ordersSnap.forEach((doc) => {
+            const o = doc.data();
+            const bldg = o.buildingName || "Workspace";
+            if (selectedBldg !== "all" && bldg !== selectedBldg) return;
+
+            const mode = o.order_mode || "scheduled";
+            const room = o.roomNumber || "N/A";
+            const guest = o.guestName || "Guest";
+            const phone = o.phone || "";
+            const total = Number(o.total_amount || 0);
+            const status = o.status || "pending";
+            const payment = o.payment_mode || "UPI";
+
+            let itemsArr = [];
+            if (Array.isArray(o.items_json)) itemsArr = o.items_json;
+            else if (typeof o.items_json === "string") {
+              try {
+                itemsArr = JSON.parse(o.items_json);
+              } catch (e) {}
+            }
+
+            if (mode === "scheduled") {
+              if (!scheduledBuildings[bldg])
+                scheduledBuildings[bldg] = { totalRevenue: 0, orders: [] };
+              scheduledBuildings[bldg].totalRevenue += total;
+              scheduledBuildings[bldg].orders.push({
+                room,
+                guest,
+                phone,
+                total,
+                status,
+                payment,
+                items: itemsArr,
+              });
+            } else {
+              instantBills.push({
+                bldg,
+                room,
+                guest,
+                phone,
+                total,
+                status,
+                payment,
+                items: itemsArr,
+              });
+            }
+          });
+
+          // Render Scheduled Corporate Bulk Manifests
+          let schedHtml = "";
+          Object.keys(scheduledBuildings).forEach((bldgName) => {
+            const data = scheduledBuildings[bldgName];
+            let rows = "";
+            data.orders.forEach((ord) => {
+              const itemsStr = ord.items
+                .map((i) => `${i.name} (x${i.qty})`)
+                .join(", ");
+              rows += `
+                <tr class="border-b border-slate-700/20 text-[11px]">
+                  <td class="p-2 font-bold">${ord.room}</td>
+                  <td class="p-2">${ord.guest}<br/><span class="text-[9px] opacity-60 font-mono">${ord.phone}</span></td>
+                  <td class="p-2">${itemsStr}</td>
+                  <td class="p-2 font-black text-amber-500">₹${ord.total}</td>
+                  <td class="p-2"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${ord.status === "delivered" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">${ord.status}</span></td>
+                </tr>`;
+            });
+
+            schedHtml += `
+              <div class="p-4 rounded-2xl panel-card space-y-2 border border-slate-700/30">
+                <div class="flex justify-between items-center border-b border-slate-700/30 pb-2">
+                  <h5 class="font-extrabold text-sm text-indigo-400">🏢 ${bldgName} <span class="text-xs opacity-75 font-normal">(${data.orders.length} Users)</span></h5>
+                  <span class="font-black text-amber-500">Total: ₹${data.totalRevenue}</span>
+                </div>
+                <table class="w-full text-left text-xs">
+                  <thead><tr class="opacity-60 text-[9px] uppercase"><th>Room</th><th>Employee</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>`;
+          });
+          document.getElementById("dispatch-scheduled-container").innerHTML =
+            schedHtml ||
+            "<p class='text-xs opacity-60'>No scheduled corporate dispatch manifests.</p>";
+
+          // Render Instant Hotel Room Service Bills
+          let instHtml = "";
+          instantBills.forEach((bill) => {
+            const itemsStr = bill.items
+              .map((i) => `${i.name} (x${i.qty})`)
+              .join(", ");
+            instHtml += `
+              <div class="p-4 rounded-2xl panel-card space-y-2 border border-slate-700/30">
+                <div class="flex justify-between items-center border-b border-slate-700/30 pb-2">
+                  <h5 class="font-extrabold text-sm text-amber-400">🏨 ${bill.bldg} • Room: ${bill.room}</h5>
+                  <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300">${bill.payment}</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <div>
+                    <p class="font-bold">${bill.guest} <span class="text-[10px] opacity-60 font-mono">(${bill.phone})</span></p>
+                    <p class="text-[11px] opacity-75 mt-1">${itemsStr}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-base font-black text-amber-500">₹${bill.total}</p>
+                    <span class="text-[10px] font-bold ${bill.status === "delivered" ? "text-emerald-400" : "text-amber-400"}">${bill.status.toUpperCase()}</span>
+                  </div>
+                </div>
+              </div>`;
+          });
+          document.getElementById("dispatch-instant-container").innerHTML =
+            instHtml ||
+            "<p class='text-xs opacity-60'>No instant room service bills.</p>";
+        } catch (e) {
+          console.error("Error loading dispatch billing:", e);
+        }
+      }
       async function loadGlobalSettings() {
         try {
           const doc = await db.collection("settings").doc("global").get();
