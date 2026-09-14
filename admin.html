@@ -1421,13 +1421,17 @@
                 ? "bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl transition cursor-pointer shadow-md text-xs flex items-center gap-1.5"
                 : "font-bold px-4 py-2.5 rounded-xl transition cursor-pointer text-xs opacity-80 hover:opacity-100 flex items-center gap-1.5";
         });
-        if (tabId === "dashboard" || tabId === "kitchen")
+      if (tabId === "dashboard" || tabId === "kitchen") {
           loadAdminDashboardData();
-        else if (tabId === "menu") loadMasterCatalog();
-        else if (tabId === "pricing") populatePricingDropdowns();
-        else if (tabId === "buildings") loadBuildingsData();
-        else if (tabId === "crm") loadCrmData();
-      }
+        } else if (tabId === "menu") {
+          loadMasterCatalog();
+        } else if (tabId === "pricing") {
+          loadBuildingsData().then(() => populatePricingDropdowns());
+        } else if (tabId === "buildings") {
+          loadBuildingsData();
+        } else if (tabId === "crm") {
+          loadCrmData();
+        }
 
       function setTodayDateFilter() {
         const todayStr = new Date().toISOString().split("T")[0];
