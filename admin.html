@@ -151,6 +151,14 @@
               id="btn-tab-crm"
               class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
             >
+              <button
+                type="button"
+                onclick="switchTab('revenue')"
+                id="btn-tab-revenue"
+                class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
+              >
+                💰 Revenue Monitoring
+              </button>
               👥 CRM & Dues
             </button>
             <button
@@ -534,6 +542,104 @@
         </div>
       </div>
 
+      <!-- TAB: REVENUE MONITORING -->
+      <div id="tab-revenue" class="space-y-6 hidden">
+        <div class="panel-card p-6 rounded-3xl space-y-5">
+          <div class="flex justify-between items-center flex-wrap gap-3">
+            <div>
+              <h3 class="font-black text-sm uppercase text-amber-500">
+                💰 Financial & Revenue Monitoring
+              </h3>
+              <p class="text-xs opacity-75">
+                Real-time cash flow, digital UPI collections, and outstanding
+                ledger dues.
+              </p>
+            </div>
+            <button
+              onclick="loadRevenueData()"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow"
+            >
+              🔄 Refresh Analytics
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Total Gross Revenue</span
+              >
+              <p class="text-2xl font-black text-amber-500" id="rev-gross">
+                ₹0
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Instant UPI Collected</span
+              >
+              <p class="text-2xl font-black text-emerald-400" id="rev-upi">
+                ₹0
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Pay Later Ledger Total</span
+              >
+              <p class="text-2xl font-black text-indigo-400" id="rev-ledger">
+                ₹0
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl panel-card space-y-1">
+              <span class="text-[10px] opacity-75 font-bold uppercase"
+                >Unpaid Outstanding Dues</span
+              >
+              <p class="text-2xl font-black text-rose-400" id="rev-outstanding">
+                ₹0
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+            <div class="panel-card p-5 rounded-3xl space-y-3">
+              <h4 class="font-extrabold text-xs uppercase text-amber-500">
+                🏢 Revenue Breakdown by Building
+              </h4>
+              <div id="building-revenue-breakdown" class="space-y-2">
+                <p class="text-xs opacity-60">
+                  Calculating building revenues...
+                </p>
+              </div>
+            </div>
+            <div class="panel-card p-5 rounded-3xl space-y-3">
+              <h4 class="font-extrabold text-xs uppercase text-amber-500">
+                📅 Daily Cash Flow Log
+              </h4>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead
+                    class="bg-slate-900/40 text-amber-400 border-b border-slate-700/30 uppercase text-[9px]"
+                  >
+                    <tr>
+                      <th class="p-2">Date</th>
+                      <th class="p-2">Orders</th>
+                      <th class="p-2">Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="daily-revenue-table-body"
+                    class="divide-y divide-slate-700/30 text-[11px]"
+                  >
+                    <tr>
+                      <td colspan="3" class="p-3 text-center opacity-60">
+                        Loading daily trends...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <!-- REPORTS -->
       <div id="tab-reports" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-4">
@@ -956,6 +1062,7 @@
           "buildings",
           "crm",
           "reports",
+          "revenue",
         ];
         tabs.forEach((t) => {
           document
@@ -971,8 +1078,70 @@
         });
         if (tabId === "crm") loadCRMData();
         if (tabId === "buildings") loadMasterBuildings();
+        if (tabId === "revenue") loadRevenueData();
       }
 
+      async function loadRevenueData() {
+        try {
+          const snap = await db.collection("orders_rows").get();
+          let gross = 0,
+            upiTotal = 0,
+            ledgerTotal = 0,
+            outstanding = 0;
+          let buildingMap = {};
+          let dailyMap = {};
+
+          snap.forEach((doc) => {
+            const o = doc.data();
+            const amt = Number(o.total_amount || 0);
+            const mode = o.payment_mode || "UPI";
+            const bldg = o.buildingName || "Workspace";
+            const status = o.status || "pending";
+            const dateStr = o.created_at
+              ? new Date(o.created_at).toLocaleDateString()
+              : "Recent";
+
+            gross += amt;
+            if (mode === "UPI") {
+              upiTotal += amt;
+            } else {
+              ledgerTotal += amt;
+              if (status !== "delivered") outstanding += amt;
+            }
+
+            buildingMap[bldg] = (buildingMap[bldg] || 0) + amt;
+
+            if (!dailyMap[dateStr])
+              dailyMap[dateStr] = { count: 0, revenue: 0 };
+            dailyMap[dateStr].count += 1;
+            dailyMap[dateStr].revenue += amt;
+          });
+
+          document.getElementById("rev-gross").innerText = `₹${gross}`;
+          document.getElementById("rev-upi").innerText = `₹${upiTotal}`;
+          document.getElementById("rev-ledger").innerText = `₹${ledgerTotal}`;
+          document.getElementById("rev-outstanding").innerText =
+            `₹${outstanding}`;
+
+          let bldgHtml = "";
+          Object.keys(buildingMap).forEach((b) => {
+            bldgHtml += `<div class="p-3 rounded-2xl panel-card flex justify-between items-center text-xs"><span class="font-bold">${b}</span><span class="text-amber-500 font-black">₹${buildingMap[b]}</span></div>`;
+          });
+          document.getElementById("building-revenue-breakdown").innerHTML =
+            bldgHtml ||
+            "<p class='text-xs opacity-60'>No building revenue data.</p>";
+
+          let dailyHtml = "";
+          Object.keys(dailyMap).forEach((date) => {
+            dailyHtml += `<tr><td class="p-2 font-mono">${date}</td><td class="p-2">${dailyMap[date].count} Orders</td><td class="p-2 font-black text-amber-500">₹${dailyMap[date].revenue}</td></tr>`;
+          });
+          document.getElementById("daily-revenue-table-body").innerHTML =
+            dailyHtml ||
+            "<tr><td colspan='3' class='p-3 text-center opacity-60'>No daily records.</td></tr>";
+        } catch (e) {
+          console.error("Error loading revenue data:", e);
+        }
+      }
       async function loadGlobalSettings() {
         try {
           const doc = await db.collection("settings").doc("global").get();
