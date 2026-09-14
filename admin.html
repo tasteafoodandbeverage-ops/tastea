@@ -1260,16 +1260,19 @@
         try {
           const ordersSnap = await db.collection("orders_rows").get();
           const bldgSnap = await db.collection("buildings_rows").get();
-          let bldgSelectHtml = '<option value="all">All Buildings</option>';
-          bldgSnap.forEach((doc) => {
-            bldgSelectHtml += `<option value="${doc.data().name}">${doc.data().name}</option>`;
-          });
-          document.getElementById("dispatch-building-filter").innerHTML =
-            bldgSelectHtml;
 
-          let selectedBldg = document.getElementById(
+          const filterSelect = document.getElementById(
             "dispatch-building-filter",
-          ).value;
+          );
+          if (filterSelect) {
+            let bldgSelectHtml = '<option value="all">All Buildings</option>';
+            bldgSnap.forEach((doc) => {
+              bldgSelectHtml += `<option value="${doc.data().name}">${doc.data().name}</option>`;
+            });
+            filterSelect.innerHTML = bldgSelectHtml;
+          }
+
+          let selectedBldg = filterSelect ? filterSelect.value : "all";
           let schedHtml = "",
             instHtml = "";
 
@@ -1295,16 +1298,23 @@
             else instHtml += card;
           });
 
-          document.getElementById("dispatch-scheduled-container").innerHTML =
-            schedHtml ||
-            "<p class='text-xs opacity-60'>No scheduled bills.</p>";
-          document.getElementById("dispatch-instant-container").innerHTML =
-            instHtml || "<p class='text-xs opacity-60'>No instant bills.</p>";
+          const schedContainer = document.getElementById(
+            "dispatch-scheduled-container",
+          );
+          const instContainer = document.getElementById(
+            "dispatch-instant-container",
+          );
+          if (schedContainer)
+            schedContainer.innerHTML =
+              schedHtml ||
+              "<p class='text-xs opacity-60'>No scheduled bills.</p>";
+          if (instContainer)
+            instContainer.innerHTML =
+              instHtml || "<p class='text-xs opacity-60'>No instant bills.</p>";
         } catch (e) {
           console.error(e);
         }
       }
-
       async function loadCatalogGrid() {
         try {
           const snap = await db.collection("menu_items_rows").get();
