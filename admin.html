@@ -1674,30 +1674,41 @@
         const modal = document.getElementById("qrModal");
         const qrContainer = document.getElementById("qrcodeContainer");
         
-        document.getElementById("qr-standee-title").innerText = name;
+        const titleEl = document.getElementById("qr-standee-title");
+        if (titleEl) titleEl.innerText = name;
+
         const roomEl = document.getElementById("qr-standee-room");
         if (roomEl) roomEl.innerText = `${block ? block + ' • ' : ''}${floor} • ${room}`;
         
+        const badgeEl = document.getElementById("standee-mode-badge");
+        const lbl1 = document.getElementById("label-time-1");
+        const lbl2 = document.getElementById("label-time-2");
+        const val1 = document.getElementById("val-time-1");
+        const val2 = document.getElementById("val-time-2");
+        const feeEl = document.getElementById("val-delivery-fee");
+
         if (mode === 'scheduled') {
-          document.getElementById("standee-mode-badge").innerText = "☕ TASTEA CORPORATE SCHEDULED SNACKPASS";
-          document.getElementById("label-time-1").innerText = "Order Cutoff";
-          document.getElementById("label-time-2").innerText = "Delivery Time";
-          document.getElementById("val-time-1").innerText = closedTime || "10:00";
-          document.getElementById("val-time-2").innerText = deliveryTime || "10:30";
+          if (badgeEl) badgeEl.innerText = "☕ TASTEA CORPORATE SCHEDULED SNACKPASS";
+          if (lbl1) lbl1.innerText = "Order Cutoff";
+          if (lbl2) lbl2.innerText = "Delivery Time";
+          if (val1) val1.innerText = closedTime || "10:00";
+          if (val2) val2.innerText = deliveryTime || "10:30";
         } else {
-          document.getElementById("standee-mode-badge").innerText = "☕ TASTEA HOTEL ROOM SERVICE - F&B MENU";
-          document.getElementById("label-time-1").innerText = "Kitchen Open";
-          document.getElementById("label-time-2").innerText = "Kitchen Close";
-          document.getElementById("val-time-1").innerText = closedTime || "08:00";
-          document.getElementById("val-time-2").innerText = deliveryTime || "23:00";
+          if (badgeEl) badgeEl.innerText = "☕ TASTEA HOTEL ROOM SERVICE - F&B MENU";
+          if (lbl1) lbl1.innerText = "Kitchen Open";
+          if (lbl2) lbl2.innerText = "Kitchen Close";
+          if (val1) val1.innerText = closedTime || "08:00";
+          if (val2) val2.innerText = deliveryTime || "23:00";
         }
-        document.getElementById("val-delivery-fee").innerText = `₹${deliveryCharge || 0}`;
+        if (feeEl) feeEl.innerText = `₹${deliveryCharge || 0}`;
 
         const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
 
-        qrContainer.innerHTML = "";
-        new QRCode(qrContainer, { text: activeQrLocationUrl, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
-        modal.classList.remove("hidden");
+        if (qrContainer) {
+          qrContainer.innerHTML = "";
+          new QRCode(qrContainer, { text: activeQrLocationUrl, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+        }
+        if (modal) modal.classList.remove("hidden");
       }
       async function loadDispatchBilling() {
         try {
