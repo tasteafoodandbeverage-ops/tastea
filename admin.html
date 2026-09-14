@@ -79,18 +79,6 @@
         body * {
           visibility: hidden !important;
         }
-        #printable-manifest-area,
-        #printable-manifest-area * {
-          visibility: visible !important;
-        }
-        #printable-manifest-area {
-          position: absolute !important;
-          left: 0 !important;
-          top: 0 !important;
-          width: 100% !important;
-          background: white !important;
-          color: black !important;
-        }
         #printable-standee-card,
         #printable-standee-card * {
           visibility: visible !important;
@@ -107,6 +95,8 @@
           box-shadow: none !important;
           background: white !important;
           color: black !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
       }
     </style>
@@ -194,35 +184,11 @@
             </button>
             <button
               type="button"
-              onclick="switchTab('dispatch')"
-              id="btn-tab-dispatch"
-              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
-            >
-              📋 Dispatch & Bills
-            </button>
-            <button
-              type="button"
-              onclick="switchTab('revenue')"
-              id="btn-tab-revenue"
-              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
-            >
-              💰 Revenue
-            </button>
-            <button
-              type="button"
               onclick="switchTab('crm')"
               id="btn-tab-crm"
               class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
             >
               👥 CRM & Dues
-            </button>
-            <button
-              type="button"
-              onclick="switchTab('reports')"
-              id="btn-tab-reports"
-              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
-            >
-              📈 Reports
             </button>
           </div>
         </div>
@@ -310,16 +276,13 @@
           id="dashboard-orders-card"
           class="panel-card p-6 rounded-3xl space-y-4 border-l-4 border-l-indigo-500"
         >
-          <div class="flex justify-between items-center flex-wrap gap-2">
-            <div>
-              <h3 class="font-black text-sm uppercase text-indigo-500">
-                ⏰ Live Orders Desk
-              </h3>
-              <p class="text-xs opacity-75">
-                Real-time incoming orders with audio/visual notifications.
-              </p>
-            </div>
-            <div id="bulk-building-actions" class="flex gap-2 flex-wrap"></div>
+          <div>
+            <h3 class="font-black text-sm uppercase text-indigo-500">
+              ⏰ Live Orders Desk
+            </h3>
+            <p class="text-xs opacity-75">
+              Real-time incoming orders with audio/visual notifications.
+            </p>
           </div>
           <div
             class="overflow-x-auto w-full rounded-2xl border border-slate-700/30"
@@ -335,7 +298,6 @@
                   <th class="p-3">Items Summary</th>
                   <th class="p-3">Total</th>
                   <th class="p-3">Status</th>
-                  <th class="p-3 text-center">Action</th>
                 </tr>
               </thead>
               <tbody
@@ -343,7 +305,7 @@
                 class="divide-y divide-slate-700/30 text-[11px]"
               >
                 <tr>
-                  <td colspan="7" class="p-6 text-center opacity-60">
+                  <td colspan="6" class="p-6 text-center opacity-60">
                     Loading live orders...
                   </td>
                 </tr>
@@ -383,26 +345,32 @@
         </div>
       </div>
 
-      <!-- MASTER CATALOG & TODAY'S SPECIAL -->
+     <!-- MASTER CATALOG & TODAY'S SPECIAL -->
       <div id="tab-menu" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
           <div class="flex justify-between items-center flex-wrap gap-3">
             <div>
-              <h3 class="font-black text-sm uppercase text-amber-500">
-                🍲 Master Catalog & Today's Special
-              </h3>
-              <p class="text-xs opacity-75">
-                Mark items as <b>Today's Special</b> to make them instantly
-                available for customer ordering.
-              </p>
+              <h3 class="font-black text-sm uppercase text-amber-500">🍲 Master Catalog & Today's Special</h3>
+              <p class="text-xs opacity-75">Mark items as <b>Today's Special</b> or filter by category.</p>
             </div>
-            <button
-              onclick="openMenuItemModal()"
-              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs cursor-pointer shadow"
-            >
-              ➕ Add Master Item
-            </button>
+            <button onclick="openMenuItemModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs cursor-pointer shadow">➕ Add Master Item</button>
           </div>
+
+          <!-- CATALOG FILTER BAR -->
+          <div class="flex items-center gap-2 flex-wrap pb-2 border-b border-slate-700/30">
+            <span class="text-xs font-bold uppercase opacity-75 mr-2">Filter By:</span>
+            <button onclick="filterCatalog('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer shadow">All Items</button>
+            <button onclick="filterCatalog('Snack')" id="filter-btn-Snack" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer">Snack</button>
+            <button onclick="filterCatalog('Beverage')" id="filter-btn-Beverage" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer">Beverage</button>
+            <button onclick="filterCatalog('Food')" id="filter-btn-Food" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer">Food</button>
+            <button onclick="filterCatalog('special')" id="filter-btn-special" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer text-amber-400">⭐ Today's Special</button>
+          </div>
+
+          <div id="master-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+            <div class="p-4 rounded-2xl panel-card text-xs opacity-60">Loading catalog items...</div>
+          </div>
+        </div>
+      </div>
           <div
             id="master-menu-grid"
             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2"
@@ -442,100 +410,6 @@
         </div>
       </div>
 
-      <!-- DISPATCH & BILLS -->
-      <div id="tab-dispatch" class="space-y-6 hidden">
-        <div class="panel-card p-6 rounded-3xl space-y-5">
-          <div class="flex justify-between items-center flex-wrap gap-3">
-            <h3 class="font-black text-sm uppercase text-amber-500">
-              📋 Dispatch Slips & Building Delivery Bills
-            </h3>
-            <div class="flex gap-2 flex-wrap">
-              <select
-                id="dispatch-building-filter"
-                onchange="loadDispatchBilling()"
-                class="input-theme border rounded-xl p-2 text-xs font-bold"
-              >
-                <option value="all">All Buildings</option>
-              </select>
-              <button
-                onclick="window.print()"
-                class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow"
-              >
-                🖨️ Print Manifest
-              </button>
-            </div>
-          </div>
-          <div
-            id="printable-manifest-area"
-            class="grid grid-cols-1 lg:grid-cols-2 gap-6"
-          >
-            <div
-              class="panel-card p-5 rounded-3xl space-y-3 border-l-4 border-l-indigo-500"
-            >
-              <h4 class="font-extrabold text-xs uppercase text-indigo-400">
-                ⏰ Scheduled Corporate Deliveries
-              </h4>
-              <div id="dispatch-scheduled-container" class="space-y-3">
-                <p class="text-xs opacity-60">Loading...</p>
-              </div>
-            </div>
-            <div
-              class="panel-card p-5 rounded-3xl space-y-3 border-l-4 border-l-amber-500"
-            >
-              <h4 class="font-extrabold text-xs uppercase text-amber-500">
-                ⚡ Instant Hotel Room Service Bills
-              </h4>
-              <div id="dispatch-instant-container" class="space-y-3">
-                <p class="text-xs opacity-60">Loading...</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- REVENUE -->
-      <div id="tab-revenue" class="space-y-6 hidden">
-        <div class="panel-card p-6 rounded-3xl space-y-5">
-          <h3 class="font-black text-sm uppercase text-amber-500">
-            💰 Financial & Revenue Monitoring
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div class="p-5 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >Total Revenue</span
-              >
-              <p class="text-2xl font-black text-amber-500" id="rev-gross">
-                ₹0
-              </p>
-            </div>
-            <div class="p-5 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >UPI Collected</span
-              >
-              <p class="text-2xl font-black text-emerald-400" id="rev-upi">
-                ₹0
-              </p>
-            </div>
-            <div class="p-5 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >Pay Later Ledger</span
-              >
-              <p class="text-2xl font-black text-indigo-400" id="rev-ledger">
-                ₹0
-              </p>
-            </div>
-            <div class="p-5 rounded-2xl panel-card space-y-1">
-              <span class="text-[10px] opacity-75 font-bold uppercase"
-                >Outstanding Dues</span
-              >
-              <p class="text-2xl font-black text-rose-400" id="rev-outstanding">
-                ₹0
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- CRM & DUES -->
       <div id="tab-crm" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
@@ -560,41 +434,6 @@
                 <tr>
                   <td colspan="6" class="p-4 text-center opacity-60">
                     Loading CRM records...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- REPORTS -->
-      <div id="tab-reports" class="space-y-6 hidden">
-        <div class="panel-card p-6 rounded-3xl space-y-4">
-          <h3 class="font-black text-sm uppercase text-amber-500">
-            📈 Order & Payment Reports
-          </h3>
-          <div class="overflow-x-auto pt-4">
-            <table class="w-full text-left text-xs">
-              <thead
-                class="bg-slate-900/40 text-amber-400 border-b border-slate-700/30 uppercase text-[10px]"
-              >
-                <tr>
-                  <th class="p-3">Time</th>
-                  <th class="p-3">Customer</th>
-                  <th class="p-3">Location</th>
-                  <th class="p-3">Mode</th>
-                  <th class="p-3">Payment Status</th>
-                  <th class="p-3">Total</th>
-                </tr>
-              </thead>
-              <tbody
-                id="reports-table-body"
-                class="divide-y divide-slate-700/30 text-[11px]"
-              >
-                <tr>
-                  <td colspan="6" class="p-4 text-center opacity-60">
-                    Loading reports...
                   </td>
                 </tr>
               </tbody>
@@ -1023,16 +862,7 @@
       }
 
       function switchTab(tabId) {
-        const tabs = [
-          "dashboard",
-          "kitchen",
-          "menu",
-          "buildings",
-          "dispatch",
-          "revenue",
-          "crm",
-          "reports",
-        ];
+        const tabs = ["dashboard", "kitchen", "menu", "buildings", "crm"];
         tabs.forEach((t) => {
           const panel = document.getElementById(`tab-${t}`);
           if (panel) panel.classList.toggle("hidden", t !== tabId);
@@ -1046,10 +876,7 @@
         });
         if (tabId === "buildings") loadMasterBuildings();
         if (tabId === "crm") loadCRMData();
-        if (tabId === "revenue") loadRevenueData();
-        if (tabId === "dispatch") loadDispatchBilling();
         if (tabId === "menu") loadCatalogGrid();
-        if (tabId === "reports") loadReportsData();
         if (tabId === "kitchen") loadKitchenData();
       }
 
@@ -1078,7 +905,6 @@
           let scheduledHtml = "";
           let instantCount = 0,
             scheduledCount = 0;
-          let bulkBuildings = {};
 
           let ordersArr = [];
           ordersSnap.forEach((doc) => {
@@ -1089,26 +915,23 @@
           );
 
           ordersArr.forEach((o) => {
-            const docId = o.id;
-            const phone = o.phone || "";
-            const guest = o.guestName || "Guest";
-            const bldg = o.buildingName || "Workspace";
-            const block = o.blockNo ? `Block ${o.blockNo}` : "";
-            const floor = o.floorNo ? `Floor ${o.floorNo}` : "";
-            const room = o.roomNumber ? `Room ${o.roomNumber}` : "N/A";
-            const locationStr = [bldg, block, floor, room]
-              .filter(Boolean)
-              .join(" • ");
-
-            const total = Number(o.total_amount || 0);
-            const status = o.status || "pending";
-            const orderMode = o.order_mode || "instant";
             const timeStr = o.created_at
               ? new Date(o.created_at).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
                 })
               : "N/A";
+            const locationStr = [
+              o.buildingName,
+              o.blockNo ? `Block ${o.blockNo}` : "",
+              o.floorNo ? `Floor ${o.floorNo}` : "",
+              o.roomNumber ? `Room ${o.roomNumber}` : "N/A",
+            ]
+              .filter(Boolean)
+              .join(" • ");
+            const total = Number(o.total_amount || 0);
+            const status = o.status || "pending";
+            const orderMode = o.order_mode || "instant";
 
             let itemsArr = [];
             if (Array.isArray(o.items_json)) {
@@ -1124,7 +947,6 @@
             const itemsSummary =
               itemsArr.map((i) => `${i.name} (x${i.qty})`).join(", ") ||
               "Standard Items";
-            const nextStatus = status === "delivered" ? "pending" : "delivered";
             const statusBadge =
               status === "delivered"
                 ? '<span class="bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full text-[10px] font-bold">Delivered</span>'
@@ -1134,24 +956,15 @@
               <tr class="hover:bg-slate-800/40">
                 <td class="p-3 font-mono text-[10px]">${timeStr}</td>
                 <td class="p-3 font-bold">${locationStr}</td>
-                <td class="p-3">${guest}<br/><span class="text-[10px] font-mono opacity-60">${phone}</span></td>
+                <td class="p-3">${o.guestName || "Guest"}<br/><span class="text-[10px] font-mono opacity-60">${o.phone || ""}</span></td>
                 <td class="p-3 max-w-xs truncate">${itemsSummary}</td>
                 <td class="p-3 font-black text-amber-500">₹${total}</td>
                 <td class="p-3">${statusBadge}</td>
-                <td class="p-3 text-center flex items-center justify-center gap-1.5">
-                  <button onclick="updateOrderStatus('${docId}', '${nextStatus}')" class="bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-                    ${status === "delivered" ? "Mark Pending" : "Mark Delivered"}
-                  </button>
-                </td>
               </tr>`;
 
             if (orderMode === "scheduled") {
               scheduledCount++;
               scheduledHtml += rowHtml;
-              if (status !== "delivered") {
-                if (!bulkBuildings[bldg]) bulkBuildings[bldg] = [];
-                bulkBuildings[bldg].push(docId);
-              }
             } else {
               instantCount++;
               scheduledHtml += rowHtml;
@@ -1162,7 +975,7 @@
           document.getElementById("stat-scheduled").innerText = scheduledCount;
           document.getElementById("scheduled-orders-table-body").innerHTML =
             scheduledHtml ||
-            `<tr><td colspan="7" class="p-6 text-center opacity-60">No orders found.</td></tr>`;
+            `<tr><td colspan="6" class="p-6 text-center opacity-60">No orders found.</td></tr>`;
         } catch (e) {
           console.error(e);
         }
@@ -1218,103 +1031,6 @@
         }
       }
 
-      async function loadReportsData() {
-        try {
-          const snap = await db.collection("orders_rows").get();
-          let html = "";
-          snap.forEach((doc) => {
-            const o = doc.data();
-            const timeStr = o.created_at
-              ? new Date(o.created_at).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              : "N/A";
-            const locationStr = [
-              o.buildingName,
-              o.blockNo ? `Block ${o.blockNo}` : "",
-              o.floorNo ? `Floor ${o.floorNo}` : "",
-              o.roomNumber ? `Room ${o.roomNumber}` : "",
-            ]
-              .filter(Boolean)
-              .join(" • ");
-            html += `
-              <tr class="hover:bg-slate-800/40">
-                <td class="p-3 font-mono text-[10px]">${timeStr}</td>
-                <td class="p-3 font-bold">${o.guestName || "Guest"}</td>
-                <td class="p-3">${locationStr}</td>
-                <td class="p-3 uppercase text-[10px] font-bold">${o.payment_mode || "UPI"}</td>
-                <td class="p-3 text-emerald-400 font-bold">${o.payment_status || "Paid"}</td>
-                <td class="p-3 font-black text-amber-500">₹${o.total_amount || 0}</td>
-              </tr>`;
-          });
-          document.getElementById("reports-table-body").innerHTML =
-            html ||
-            "<tr><td colspan='6' class='p-4 text-center opacity-60'>No reports found.</td></tr>";
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      async function loadDispatchBilling() {
-        try {
-          const ordersSnap = await db.collection("orders_rows").get();
-          const bldgSnap = await db.collection("buildings_rows").get();
-
-          const filterSelect = document.getElementById(
-            "dispatch-building-filter",
-          );
-          if (filterSelect) {
-            let bldgSelectHtml = '<option value="all">All Buildings</option>';
-            bldgSnap.forEach((doc) => {
-              bldgSelectHtml += `<option value="${doc.data().name}">${doc.data().name}</option>`;
-            });
-            filterSelect.innerHTML = bldgSelectHtml;
-          }
-
-          let selectedBldg = filterSelect ? filterSelect.value : "all";
-          let schedHtml = "",
-            instHtml = "";
-
-          ordersSnap.forEach((doc) => {
-            const o = doc.data();
-            if (selectedBldg !== "all" && o.buildingName !== selectedBldg)
-              return;
-
-            let itemsStr = "Items";
-            if (Array.isArray(o.items_json))
-              itemsStr = o.items_json
-                .map((i) => `${i.name} (x${i.qty})`)
-                .join(", ");
-
-            const card = `
-              <div class="p-3 rounded-2xl panel-card space-y-1 text-xs border border-slate-700/30">
-                <div class="flex justify-between font-bold"><span class="text-amber-500">${o.buildingName || "Workspace"}</span><span>₹${o.total_amount || 0}</span></div>
-                <p class="opacity-75">${o.guestName || "Guest"} • Room/Floor: ${o.roomNumber || "N/A"}</p>
-                <p class="text-[11px] font-semibold">${itemsStr}</p>
-              </div>`;
-
-            if (o.order_mode === "scheduled") schedHtml += card;
-            else instHtml += card;
-          });
-
-          const schedContainer = document.getElementById(
-            "dispatch-scheduled-container",
-          );
-          const instContainer = document.getElementById(
-            "dispatch-instant-container",
-          );
-          if (schedContainer)
-            schedContainer.innerHTML =
-              schedHtml ||
-              "<p class='text-xs opacity-60'>No scheduled bills.</p>";
-          if (instContainer)
-            instContainer.innerHTML =
-              instHtml || "<p class='text-xs opacity-60'>No instant bills.</p>";
-        } catch (e) {
-          console.error(e);
-        }
-      }
       async function loadCatalogGrid() {
         try {
           const snap = await db.collection("menu_items_rows").get();
@@ -1362,7 +1078,76 @@
           console.error(e);
         }
       }
+let currentCatalogFilter = 'all';
+      let masterCatalogCache = [];
 
+      async function loadCatalogGrid() {
+        try {
+          const snap = await db.collection("menu_items_rows").get();
+          masterCatalogCache = [];
+          snap.forEach(doc => {
+            masterCatalogCache.push({ id: doc.id, ...doc.data() });
+          });
+          renderCatalogFiltered();
+        } catch (e) { console.error(e); }
+      }
+
+      function filterCatalog(category) {
+        currentCatalogFilter = category;
+        ["all", "Snack", "Beverage", "Food", "special"].forEach(cat => {
+          const btn = document.getElementById(`filter-btn-${cat}`);
+          if (btn) {
+            if (cat === category) {
+              btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer shadow";
+            } else {
+              btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer";
+            }
+          }
+        });
+        renderCatalogFiltered();
+      }
+
+      function renderCatalogFiltered() {
+        let menuHtml = "";
+        const filtered = masterCatalogCache.filter(item => {
+          if (currentCatalogFilter === 'all') return true;
+          if (currentCatalogFilter === 'special') return item.is_todays_special === true;
+          return (item.category || "").toLowerCase().includes(currentCatalogFilter.toLowerCase());
+        });
+
+        filtered.forEach(item => {
+          const itemId = item.id;
+          const isNonVeg = (item.dietary || "Veg").toLowerCase().includes("non");
+          const dietaryClass = isNonVeg ? "text-rose-400 bg-rose-500/10" : "text-emerald-400 bg-emerald-500/10";
+          const isSpecial = item.is_todays_special || false;
+          
+          menuHtml += `
+            <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs border ${isSpecial ? 'border-amber-500 shadow-amber-500/10 shadow-lg' : 'border-slate-700/30'}">
+              <div class="flex items-center gap-3">
+                <img src="${item.image || 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80'}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || 'Veg'}</span>
+                    <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || 'Snack'}</span>
+                    ${isSpecial ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">⭐ Special</span>' : ''}
+                  </div>
+                  <h5 class="font-extrabold text-sm mt-0.5">${item.name}</h5>
+                  <p class="text-amber-500 font-black">₹${item.basePrice || item.price || 30}</p>
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t border-slate-700/30">
+                <button onclick="toggleTodaysSpecial('${itemId}', ${!isSpecial})" class="w-full py-2 rounded-xl font-black text-xs cursor-pointer shadow ${isSpecial ? 'bg-amber-500 text-slate-950 hover:bg-amber-400' : 'bg-slate-800 text-amber-400 hover:bg-slate-700'}">
+                  ${isSpecial ? '⭐ Remove from Today\'s Special' : '⭐ Set as Today\'s Special'}
+                </button>
+                <div class="flex gap-2">
+                  <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || 'Veg'}', '${item.image || ''}', '${item.category || 'Snack'}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
+                  <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
+                </div>
+              </div>
+            </div>`;
+        });
+        document.getElementById("master-menu-grid").innerHTML = menuHtml || "<p class='text-xs opacity-60'>No catalog items found for this filter.</p>";
+      }
       async function toggleTodaysSpecial(itemId, makeSpecial) {
         try {
           await db
@@ -1638,7 +1423,9 @@
         document.getElementById("menuItemModal").classList.remove("hidden");
       }
       async function saveCatalogItem() {
-        const id = document.getElementById("edit-item-id").value;
+        const id =
+          document.getElementById("edit-item-id-input")?.value ||
+          document.getElementById("edit-item-id").value;
         const name = document.getElementById("item-name-input").value.trim();
         const basePrice = Number(
           document.getElementById("item-price-input").value,
@@ -1667,13 +1454,6 @@
         if (!confirm("Delete item?")) return;
         await db.collection("menu_items_rows").doc(id).delete();
         loadCatalogGrid();
-      }
-      async function updateOrderStatus(orderId, newStatus) {
-        await db
-          .collection("orders_rows")
-          .doc(orderId)
-          .update({ status: newStatus });
-        loadAdminData();
       }
     </script>
   </body>
