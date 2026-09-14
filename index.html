@@ -71,6 +71,19 @@
         border-color: #cbd5e1;
       }
 
+      @keyframes pulse-fast {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .animate-pulse-fast {
+        animation: pulse-fast 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
       .no-scrollbar::-webkit-scrollbar {
         display: none;
       }
@@ -114,6 +127,75 @@
           >
             Open QR Scanner 🚀
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER LEDGER & ORDER HISTORY MODAL -->
+    <div
+      id="ledger-modal"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4 border border-amber-500/20 max-h-[85vh] overflow-y-auto"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-700/30 pb-3"
+        >
+          <div>
+            <h3
+              class="font-extrabold text-sm uppercase text-amber-500 dark:text-amber-400"
+            >
+              📋 My Ledger & Order History
+            </h3>
+            <p id="ledger-user-subtitle" class="text-[11px] opacity-75">
+              Track dues & past orders
+            </p>
+          </div>
+          <button
+            onclick="
+              document.getElementById('ledger-modal').classList.add('hidden')
+            "
+            class="font-bold text-xs cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="space-y-4">
+          <div
+            class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex justify-between items-center"
+          >
+            <div>
+              <p class="text-[10px] uppercase font-bold text-amber-500">
+                Total Unpaid Ledger Dues
+              </p>
+              <p
+                class="text-xl font-black text-amber-400"
+                id="ledger-total-due"
+              >
+                ₹0
+              </p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase font-bold opacity-75">
+                Credit Limit
+              </p>
+              <p class="text-sm font-black" id="ledger-credit-limit">₹500</p>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase opacity-75">
+              Recent Orders
+            </h4>
+            <div
+              id="customer-orders-history-list"
+              class="space-y-2 max-h-60 overflow-y-auto"
+            >
+              <p class="text-xs text-center opacity-60 py-4">
+                Loading your order history...
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -305,7 +387,6 @@
 
         if (!qrBuilding || !qrRoom) {
           if (!lastScanDate || lastScanDate !== todayStr || !savedBuilding) {
-            // Keep the QR scanner fallback screen visible
             return;
           }
         } else {
@@ -319,7 +400,7 @@
         const activeRoom =
           qrRoom || localStorage.getItem("tastea_room") || "Room 101";
 
-        // Render full storefront UI
+        // Render full storefront UI with flashing available slots and Ledger button
         document.getElementById("app-wrapper").innerHTML = `
           <header class="glass-header sticky top-0 z-40 px-4 py-3.5">
             <div class="max-w-md mx-auto flex justify-between items-center">
@@ -333,6 +414,9 @@
                 </div>
               </div>
               <div class="flex items-center gap-2">
+                <button onclick="openLedgerModal()" class="glass-card px-2.5 py-2 rounded-2xl text-[11px] font-bold text-amber-500 dark:text-amber-400 flex items-center gap-1 cursor-pointer" title="My Ledger">
+                  <i class="fa-solid fa-file-invoice-dollar"></i> Ledger
+                </button>
                 <button onclick="toggleTheme()" class="w-9 h-9 rounded-2xl glass-card flex items-center justify-center text-amber-500 dark:text-amber-400 text-xs cursor-pointer shadow-inner" title="Toggle Theme">
                   <i id="theme-icon" class="fa-solid fa-moon"></i>
                 </button>
@@ -345,7 +429,10 @@
 
           <div class="max-w-md mx-auto w-full px-4 pt-4">
             <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold border-l-4 border-l-amber-500">
-              <span class="text-amber-600 dark:text-amber-300 font-bold">⚡ Custom Building Pricing Active</span>
+              <span class="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-fast"></span> 
+                <span id="flashing-slot-status">Flashing Available Slots Active</span>
+              </span>
               <span class="text-[10px] opacity-75 px-2.5 py-1 rounded-xl">${qrDeliveryCharge > 0 ? "Delivery: ₹" + qrDeliveryCharge : "Free Delivery"}</span>
             </div>
           </div>
@@ -416,20 +503,20 @@
           .start(
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 250, height: 250 } },
-            (decodedText, decodedResult) => {
+            (decodedText) => {
               html5QrCode
                 .stop()
                 .then(() => {
                   window.location.href = decodedText;
                 })
-                .catch((err) => {
+                .catch(() => {
                   window.location.href = decodedText;
                 });
             },
-            (errorMessage) => {},
+            () => {},
           )
-          .catch((err) => {
-            alert("Camera permission denied or not supported on this browser.");
+          .catch(() => {
+            alert("Camera permission denied or not supported.");
             document
               .getElementById("scan-trigger-btn")
               .classList.remove("hidden");
@@ -528,7 +615,8 @@
           qrBuilding || localStorage.getItem("tastea_building") || "Building 1";
 
         itemsToDisplay.forEach((item) => {
-          let itemPrice = item.price || item.basePrice || 30;
+          const basePrice = Number(item.basePrice || item.price || 30);
+          let itemPrice = basePrice;
           if (
             item.building_prices &&
             typeof item.building_prices === "object"
@@ -539,13 +627,29 @@
           }
 
           const qtyInCart = cart[item.id] ? cart[item.id].qty : 0;
+          const availableSlots =
+            item.available_slots !== undefined ? item.available_slots : 40;
+          const dietary = item.dietary || item.diet || "Veg";
+          const dietaryColor = dietary.toLowerCase().includes("non")
+            ? "text-rose-400 bg-rose-500/10"
+            : "text-emerald-400 bg-emerald-500/10";
+
+          // Strikethrough discounted price comparison
+          const hasDiscount = itemPrice < basePrice;
 
           html += `
             <div class="glass-card p-4 rounded-3xl flex justify-between items-center gap-4 transition hover:border-amber-500/40">
-              <div class="space-y-1 flex-1">
-                <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
+              <div class="space-y-1.5 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
+                  <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${dietaryColor}">${dietary}</span>
+                </div>
                 <h3 class="font-extrabold text-sm">${item.name}</h3>
-                <p class="text-xs font-black text-amber-600 dark:text-amber-300">₹${itemPrice} <span class="text-[9px] opacity-60 font-normal">(Base: ₹${item.basePrice || 30})</span></p>
+                <div class="flex items-center gap-2">
+                  <p class="text-xs font-black text-amber-600 dark:text-amber-300">₹${itemPrice}</p>
+                  ${hasDiscount ? `<p class="text-[10px] line-through opacity-50">₹${basePrice}</p>` : ""}
+                  <span class="text-[9px] text-indigo-400 font-bold ml-1 animate-pulse-fast">⚡ ${availableSlots} slots left</span>
+                </div>
               </div>
               <div>
                 ${
@@ -603,6 +707,65 @@
         if (barEl) barEl.classList.toggle("hidden", totalQty === 0);
       }
 
+      async function openLedgerModal() {
+        const phone = localStorage.getItem("tastea_user_phone");
+        const name = localStorage.getItem("tastea_user_name") || "Guest";
+        if (!phone) {
+          alert("Please sign in first to view your ledger.");
+          openAuthModal();
+          return;
+        }
+
+        document.getElementById("ledger-user-subtitle").innerText =
+          `${name} (${phone})`;
+        document.getElementById("ledger-credit-limit").innerText =
+          `₹${globalCreditLimit}`;
+
+        try {
+          const snap = await db
+            .collection("orders_rows")
+            .where("phone", "==", phone)
+            .get();
+          let totalDues = 0;
+          let historyHtml = "";
+
+          snap.forEach((doc) => {
+            const o = doc.data();
+            const amt = Number(o.total_amount || 0);
+            const mode = o.payment_mode || "UPI";
+            const status = o.status || "pending";
+            if (mode === "Pay Later" && status !== "delivered") {
+              totalDues += amt;
+            }
+
+            let itemsStr = "Items";
+            if (Array.isArray(o.items_json)) {
+              itemsStr = o.items_json
+                .map((i) => `${i.name} (x${i.qty})`)
+                .join(", ");
+            }
+
+            historyHtml += `
+              <div class="p-3 rounded-2xl glass-card flex justify-between items-center text-xs">
+                <div>
+                  <p class="font-bold text-amber-400">₹${amt} • <span class="uppercase text-[9px] opacity-75">${mode}</span></p>
+                  <p class="text-[10px] opacity-75 truncate max-w-[200px]">${itemsStr}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300">${status}</span>
+              </div>`;
+          });
+
+          document.getElementById("ledger-total-due").innerText =
+            `₹${totalDues}`;
+          document.getElementById("customer-orders-history-list").innerHTML =
+            historyHtml ||
+            `<p class="text-xs text-center opacity-60 py-4">No order history found.</p>`;
+          document.getElementById("ledger-modal").classList.remove("hidden");
+        } catch (e) {
+          alert("Could not load ledger history.");
+        }
+      }
+
       function openCheckoutModal() {
         let html = "";
         let subtotal = 0;
@@ -642,7 +805,7 @@
         if (dispEl) dispEl.innerText = name.split(" ")[0];
         document.getElementById("auth-modal").classList.add("hidden");
 
-        const adminPhone = "919842100000"; // Replace with your admin WhatsApp number
+        const adminPhone = "919842100000";
         const activeBldg =
           qrBuilding || localStorage.getItem("tastea_building") || "Workspace";
         const waMsg = encodeURIComponent(
