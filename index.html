@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en" id="html-root">
   <head>
-    <meta charset="UTF-8" />
-    <title>Tastea - புத்துணர்ச்சி மையம் | Fresh Brews & Snacks</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#f59e0b" />
     <link rel="apple-touch-icon" href="logo.png" />
-
+    <meta charset="UTF-8" />
+    <title>Tastea Food and Beverage</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script
       src="https://unpkg.com/html5-qrcode"
@@ -77,8 +77,7 @@
             Standee QR Required
           </h1>
           <p class="text-xs opacity-75 leading-relaxed">
-            Please scan your room, desk, or floor QR standee to verify your
-            delivery location.
+            Please scan your OFFICE QR standee to verify your delivery location.
           </p>
           <div
             id="reader"
@@ -89,7 +88,7 @@
             id="scan-trigger-btn"
             class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow-lg cursor-pointer transition"
           >
-            Open QR Scanner 🚀
+            CLICK TO OPEN QR SCANNER 🚀
           </button>
         </div>
       </div>
@@ -129,7 +128,7 @@
       </div>
     </div>
 
-    <!-- WHATSAPP SIGN-IN MODAL (Upon first QR scan) -->
+    <!-- WHATSAPP SIGN-IN MODAL -->
     <div
       id="auth-modal"
       class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
@@ -147,9 +146,7 @@
             <h3 class="font-extrabold text-sm uppercase text-amber-600">
               Welcome to Tastea!
             </h3>
-            <p class="text-[10px] opacity-75">
-              Verify WhatsApp to enable 1-Tap ordering
-            </p>
+            <p class="text-[10px] opacity-75">Verify WhatsApp Number</p>
           </div>
         </div>
         <div class="space-y-3">
@@ -160,7 +157,7 @@
             <input
               type="text"
               id="auth-name"
-              placeholder="Suresh Kannan"
+              placeholder="Abinaya Lakshmi"
               class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-semibold"
             />
           </div>
@@ -171,7 +168,7 @@
             <input
               type="tel"
               id="auth-phone"
-              placeholder="9842100000"
+              placeholder="8754991879"
               class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-semibold"
             />
           </div>
@@ -216,10 +213,69 @@
         </div>
 
         <div class="space-y-4">
+          <!-- 1. Ledger Dues & Credit Summary -->
           <div
-            class="p-4 rounded-2xl glass-card space-y-2 border border-amber-500/30"
+            class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3"
           >
-            <h4 class="text-xs font-extrabold uppercase text-amber-700">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p class="text-[9px] uppercase font-bold text-amber-600">
+                  Credit Limit
+                </p>
+                <p class="text-sm font-black" id="ledger-credit-limit">₹0</p>
+              </div>
+              <div>
+                <p class="text-[9px] uppercase font-bold text-rose-600">
+                  Unpaid Dues
+                </p>
+                <p
+                  class="text-sm font-black text-rose-600"
+                  id="ledger-total-due"
+                >
+                  ₹0
+                </p>
+              </div>
+              <div>
+                <p class="text-[9px] uppercase font-bold text-emerald-600">
+                  Available
+                </p>
+                <p
+                  class="text-sm font-black text-emerald-600"
+                  id="ledger-available-limit"
+                >
+                  ₹0
+                </p>
+              </div>
+            </div>
+            <button
+              onclick="payLedgerDuesViaRazorpay()"
+              id="pay-dues-btn"
+              class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase shadow-md cursor-pointer transition hidden"
+            >
+              Pay Dues via UPI ⚡
+            </button>
+          </div>
+
+          <!-- 2. Recent Order History -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase opacity-75">
+              Recent Order History
+            </h4>
+            <div
+              id="customer-orders-history-list"
+              class="space-y-2 max-h-48 overflow-y-auto"
+            >
+              <p class="text-xs text-center opacity-60 py-4">
+                Loading order history...
+              </p>
+            </div>
+          </div>
+
+          <!-- 3. Profile Details Edit -->
+          <div
+            class="p-4 rounded-2xl glass-card space-y-2 border border-slate-200"
+          >
+            <h4 class="text-xs font-extrabold uppercase opacity-75">
               Profile Details
             </h4>
             <div class="space-y-2">
@@ -237,73 +293,10 @@
               />
               <button
                 onclick="updateUserProfile()"
-                class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2 rounded-xl text-xs uppercase cursor-pointer shadow"
+                class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-black py-2 rounded-xl text-xs uppercase cursor-pointer shadow"
               >
                 Update Profile
               </button>
-            </div>
-          </div>
-
-          <div
-            class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-center space-y-2"
-          >
-            <h4 class="font-extrabold text-xs uppercase text-indigo-700">
-              🔔 Enable Instant Push Notifications
-            </h4>
-            <p class="text-[11px] opacity-75">
-              Install app and enable notifications for live kitchen delivery
-              alerts.
-            </p>
-            <button
-              onclick="requestFcmPermission()"
-              class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-xs uppercase cursor-pointer shadow"
-            >
-              Enable Notifications ⚡
-            </button>
-          </div>
-
-          <div
-            class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3"
-          >
-            <div class="flex justify-between items-center">
-              <div>
-                <p class="text-[10px] uppercase font-bold text-amber-600">
-                  Unpaid Ledger Dues
-                </p>
-                <p
-                  class="text-xl font-black text-amber-600"
-                  id="ledger-total-due"
-                >
-                  ₹0
-                </p>
-              </div>
-              <div>
-                <p class="text-[10px] uppercase font-bold opacity-75">
-                  Credit Limit
-                </p>
-                <p class="text-sm font-black" id="ledger-credit-limit">₹0</p>
-              </div>
-            </div>
-            <button
-              onclick="payLedgerDuesViaRazorpay()"
-              id="pay-dues-btn"
-              class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase shadow-md cursor-pointer transition hidden"
-            >
-              Pay Dues via UPI ⚡
-            </button>
-          </div>
-
-          <div class="space-y-2">
-            <h4 class="text-xs font-bold uppercase opacity-75">
-              Recent Order History
-            </h4>
-            <div
-              id="customer-orders-history-list"
-              class="space-y-2 max-h-48 overflow-y-auto"
-            >
-              <p class="text-xs text-center opacity-60 py-4">
-                Loading order history...
-              </p>
             </div>
           </div>
         </div>
@@ -325,7 +318,7 @@
             <h3
               class="font-extrabold text-sm uppercase tracking-wider text-amber-600"
             >
-              1-Tap Order Confirmation
+              Order Confirmation
             </h3>
             <p class="text-[11px] opacity-75">
               Building & Floor delivery verification
@@ -419,6 +412,7 @@
       };
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
+      const messaging = firebase.messaging();
 
       const urlParams = new URLSearchParams(window.location.search);
       let qrBuilding = urlParams.get("building") || "";
@@ -428,32 +422,64 @@
       let qrMode = urlParams.get("mode") || "";
       let qrDeliveryCharge = Number(urlParams.get("charge") || 0);
 
+      if (qrBuilding) {
+        localStorage.setItem("tastea_building", qrBuilding);
+        localStorage.setItem("tastea_block", qrBlock);
+        localStorage.setItem("tastea_floor", qrFloor);
+        localStorage.setItem("tastea_room", qrRoom);
+        localStorage.setItem("tastea_mode", qrMode || "scheduled");
+        localStorage.setItem("tastea_charge", qrDeliveryCharge);
+      } else {
+        qrBuilding = localStorage.getItem("tastea_building") || "";
+        qrBlock = localStorage.getItem("tastea_block") || "";
+        qrFloor = localStorage.getItem("tastea_floor") || "";
+        qrRoom = localStorage.getItem("tastea_room") || "";
+        qrMode = localStorage.getItem("tastea_mode") || "scheduled";
+        qrDeliveryCharge = Number(localStorage.getItem("tastea_charge") || 0);
+      }
+
       let todaysSpecialCache = [];
       let menuOfMonthCache = [];
       let cart = {};
       let activeCategory = "Snack";
-      let globalCreditLimit = 0; // Starts from 0 amount for new users
+      let globalCreditLimit = 0;
       let currentUnpaidDuesAmount = 0;
-      let buildingTimings = { closedTime: "10:00", deliveryTime: "10:30" };
+      let buildingTimings = { closedTime: "12:00", deliveryTime: "16:00" };
       let buildingPricesMap = {};
 
-      window.addEventListener("DOMContentLoaded", async () => {
-        if (!qrBuilding) {
-          qrBuilding = localStorage.getItem("tastea_building") || "";
-          qrBlock = localStorage.getItem("tastea_block") || "";
-          qrFloor = localStorage.getItem("tastea_floor") || "";
-          qrRoom = localStorage.getItem("tastea_room") || "";
-          qrMode = localStorage.getItem("tastea_mode") || "scheduled";
-          qrDeliveryCharge = Number(localStorage.getItem("tastea_charge") || 0);
-        } else {
-          localStorage.setItem("tastea_building", qrBuilding);
-          localStorage.setItem("tastea_block", qrBlock);
-          localStorage.setItem("tastea_floor", qrFloor);
-          localStorage.setItem("tastea_room", qrRoom);
-          localStorage.setItem("tastea_mode", qrMode);
-          localStorage.setItem("tastea_charge", qrDeliveryCharge);
+      function formatTimeTo12Hour(time24) {
+        if (!time24) return "12:00 PM";
+        let timeStr = String(time24).trim();
+        if (!timeStr.includes(":")) {
+          timeStr += ":00";
         }
+        let parts = timeStr.split(":");
+        let hours = Number(parts[0]) || 0;
+        let minutes = Number(parts[1]) || 0;
 
+        let period = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        let formattedMinutes = minutes < 10 ? "0" + minutes : minutes;
+        return `${hours}:${formattedMinutes} ${period}`;
+      }
+
+      function checkIfBatchClosed(buildingClosedTime) {
+        if (!buildingClosedTime) return false;
+        let timeStr = String(buildingClosedTime).trim();
+        if (!timeStr.includes(":")) timeStr += ":00";
+        let [closeHour, closeMinute] = timeStr.split(":").map(Number);
+
+        const now = new Date();
+        const currentHours = now.getHours();
+        const currentMinutes = now.getMinutes();
+        const currentTimeVal = currentHours * 60 + currentMinutes;
+        const closeTimeVal = (closeHour || 12) * 60 + (closeMinute || 0);
+
+        return currentTimeVal >= closeTimeVal;
+      }
+
+      window.addEventListener("DOMContentLoaded", async () => {
         if (!qrBuilding) return;
 
         const savedPhone = localStorage.getItem("tastea_user_phone");
@@ -464,6 +490,7 @@
             localStorage.getItem("tastea_user_name") || "Guest",
             savedPhone,
           );
+          registerDeviceToken(savedPhone);
         }
 
         try {
@@ -486,16 +513,35 @@
           console.error(e);
         }
 
+        const isBatchClosed = checkIfBatchClosed(buildingTimings.closedTime);
+        const displayCutoffTime = formatTimeTo12Hour(
+          buildingTimings.closedTime,
+        );
+        const displayDeliveryTime = formatTimeTo12Hour(
+          buildingTimings.deliveryTime,
+        );
+
         const locationDisplayStr = [qrBuilding, qrBlock, qrFloor, qrRoom]
           .filter(Boolean)
           .join(" • ");
-        const timeRuleLabel =
-          qrMode === "scheduled"
-            ? `Order Cutoff: ${buildingTimings.closedTime} | Delivery Time: ${buildingTimings.deliveryTime}`
-            : `Kitchen Open: ${buildingTimings.closedTime} - Close: ${buildingTimings.deliveryTime}`;
-        const userNameDisplay = localStorage.getItem("tastea_user_name")
-          ? localStorage.getItem("tastea_user_name").split(" ")[0]
-          : "My Accounts";
+
+        let bannerHtml = "";
+        if (isBatchClosed) {
+          bannerHtml = `
+            <div class="p-4 rounded-3xl bg-rose-500/10 border-2 border-rose-500 text-center space-y-1.5 shadow-lg">
+              <p class="text-[10px] font-black uppercase text-rose-600 tracking-wider">🔒 Batch Closed for Today (${locationDisplayStr})</p>
+              <p class="text-xs font-black text-slate-900">Order Closed Time (${displayCutoffTime}) has passed.</p>
+              <p class="text-xs font-black text-rose-600 block">See you tomorrow @ 8:00 AM</p>
+            </div>`;
+        } else {
+          bannerHtml = `
+            <div class="p-3.5 rounded-2xl border-2 border-amber-500 animate-flash-banner shadow-lg text-center space-y-1">
+              <p class="text-[10px] font-black uppercase text-amber-800 tracking-wider">🏢 Active Scan: ${locationDisplayStr}</p>
+              <p class="text-xs font-black text-slate-900">⏰ Order Closing Time: ${displayCutoffTime} | Delivery: ${displayDeliveryTime}</p>
+            </div>`;
+        }
+
+        const userNameDisplay = "My Account";
 
         document.getElementById("app-wrapper").innerHTML = `
           <header class="glass-header sticky top-0 z-40 px-3 py-3">
@@ -516,12 +562,9 @@
               </div>
             </div>
           </header>
-
+        
           <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
-            <div class="p-3.5 rounded-2xl border-2 border-amber-500 animate-flash-banner shadow-lg text-center space-y-1">
-              <p class="text-[10px] font-black uppercase text-amber-800 tracking-wider">🏢 Active Scan: ${locationDisplayStr}</p>
-              <p class="text-xs font-black text-slate-900">⏰ ${timeRuleLabel}</p>
-            </div>
+            ${bannerHtml}
 
             <div class="space-y-2">
               <div class="flex justify-between items-center px-1">
@@ -602,7 +645,7 @@
             await db.collection("customers_rows").add({
               name,
               phone,
-              custom_credit_limit: 0, // Starts from zero amount for very new user
+              custom_credit_limit: 0,
               created_at: new Date().toISOString(),
             });
           }
@@ -611,14 +654,50 @@
         }
       }
 
+      async function registerDeviceToken(phone) {
+        try {
+          const currentToken = await messaging
+            .getToken({
+              vapidKey: "BOM_PUBLIC_VAPID_KEY_OR_OMIT_IF_USING_COMPAT",
+            })
+            .catch(() => null);
+          if (currentToken) {
+            await db.collection("devices_rows").add({
+              phone,
+              fcm_token: currentToken,
+              registered_at: new Date().toISOString(),
+            });
+          }
+        } catch (e) {
+          console.log("FCM auto-registration in background:", e);
+        }
+      }
+
       function startCameraScanner() {
-        document.getElementById("scan-trigger-btn").classList.add("hidden");
-        document.getElementById("reader").classList.remove("hidden");
+        const triggerBtn = document.getElementById("scan-trigger-btn");
+        const readerDiv = document.getElementById("reader");
+
+        if (triggerBtn) triggerBtn.classList.add("hidden");
+        if (readerDiv) readerDiv.classList.remove("hidden");
+
+        if (typeof Html5Qrcode === "undefined") {
+          showPopup(
+            "Scanner Error",
+            "QR Scanner library failed to load. Please check your internet connection and refresh the page.",
+            "❌",
+          );
+          if (triggerBtn) triggerBtn.classList.remove("hidden");
+          if (readerDiv) readerDiv.classList.add("hidden");
+          return;
+        }
+
         const html5QrCode = new Html5Qrcode("reader");
+        const qrConfig = { fps: 10, qrbox: { width: 250, height: 250 } };
+
         html5QrCode
           .start(
             { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 250, height: 250 } },
+            qrConfig,
             (decodedText) => {
               html5QrCode
                 .stop()
@@ -629,18 +708,17 @@
                   window.location.href = decodedText;
                 });
             },
-            () => {},
+            (errorMessage) => {},
           )
-          .catch(() => {
+          .catch((err) => {
+            console.error("Camera start error:", err);
             showPopup(
               "Camera Permission",
-              "Camera access was denied or is not supported.",
+              "Camera access was denied or is not supported on this browser. Please allow camera permissions in your settings.",
               "⚠️",
             );
-            document
-              .getElementById("scan-trigger-btn")
-              .classList.remove("hidden");
-            document.getElementById("reader").classList.add("hidden");
+            if (triggerBtn) triggerBtn.classList.remove("hidden");
+            if (readerDiv) readerDiv.classList.add("hidden");
           });
       }
 
@@ -704,6 +782,26 @@
             : "text-emerald-600 bg-emerald-500/10";
           const hasDiscount = itemPrice < basePrice;
 
+          const isBatchClosed = checkIfBatchClosed(buildingTimings.closedTime);
+
+          let actionButtonHtml = "";
+          if (isBatchClosed) {
+            actionButtonHtml = `
+              <div class="text-center">
+                <span class="text-[9px] font-black uppercase text-rose-500 bg-rose-500/10 px-2 py-1 rounded-xl block">Closed</span>
+                <span class="text-[9px] font-bold text-slate-500 mt-0.5 block">Opens Tomorrow @ 8:00 AM</span>
+              </div>`;
+          } else {
+            actionButtonHtml =
+              qtyInCart === 0
+                ? `<button onclick="addToCart('${item.id}', '${item.name}', ${itemPrice})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-md shadow-amber-500/20 cursor-pointer transition">+ Add</button>`
+                : `<div class="flex items-center gap-2 glass-card border border-amber-500/30 px-2.5 py-1.5 rounded-2xl">
+                   <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-amber-500/20 text-amber-600 font-black text-xs flex items-center justify-center cursor-pointer">-</button>
+                   <span class="text-xs font-black w-4 text-center">${qtyInCart}</span>
+                   <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center cursor-pointer">+</button>
+                 </div>`;
+          }
+
           html += `
             <div class="glass-card p-4 rounded-3xl flex items-center gap-4 transition hover:border-amber-500/40 border-2 border-amber-500/40 shadow-lg">
               <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-16 h-16 rounded-2xl object-cover border border-amber-500/30 shadow-md flex-shrink-0" />
@@ -719,19 +817,7 @@
                 </div>
               </div>
               <div>
-                ${
-                  qtyInCart === 0
-                    ? `
-                  <button onclick="addToCart('${item.id}', '${item.name}', ${itemPrice})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-md shadow-amber-500/20 cursor-pointer transition">+ Add</button>
-                `
-                    : `
-                  <div class="flex items-center gap-2 glass-card border border-amber-500/30 px-2.5 py-1.5 rounded-2xl">
-                    <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-amber-500/20 text-amber-600 font-black text-xs flex items-center justify-center cursor-pointer">-</button>
-                    <span class="text-xs font-black w-4 text-center">${qtyInCart}</span>
-                    <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center cursor-pointer">+</button>
-                  </div>
-                `
-                }
+                ${actionButtonHtml}
               </div>
             </div>`;
         });
@@ -831,25 +917,23 @@
         document.getElementById("acc-name").value = name;
         document.getElementById("acc-phone").value = phone || "";
 
+        let userLimit = 0;
         try {
           const cSnap = await db
             .collection("customers_rows")
             .where("phone", "==", phone)
             .get();
           if (!cSnap.empty) {
-            globalCreditLimit = Number(
-              cSnap.docs[0].data().custom_credit_limit || 0,
-            );
+            userLimit = Number(cSnap.docs[0].data().custom_credit_limit || 0);
           }
         } catch (e) {
           console.error(e);
         }
 
-        document.getElementById("ledger-credit-limit").innerText =
-          `₹${globalCreditLimit}`;
-
         if (!phone) {
+          document.getElementById("ledger-credit-limit").innerText = "₹0";
           document.getElementById("ledger-total-due").innerText = "₹0";
+          document.getElementById("ledger-available-limit").innerText = "₹0";
           document.getElementById("pay-dues-btn").classList.add("hidden");
           document.getElementById("customer-orders-history-list").innerHTML =
             `<p class="text-xs text-center opacity-60 py-4">Please verify your WhatsApp profile.</p>`;
@@ -894,6 +978,13 @@
           currentUnpaidDuesAmount = totalDues;
           document.getElementById("ledger-total-due").innerText =
             `₹${totalDues}`;
+          document.getElementById("ledger-credit-limit").innerText =
+            `₹${userLimit}`;
+
+          const availableLimit = Math.max(0, userLimit - totalDues);
+          document.getElementById("ledger-available-limit").innerText =
+            `₹${availableLimit}`;
+
           const payBtn = document.getElementById("pay-dues-btn");
           if (totalDues > 0) payBtn.classList.remove("hidden");
           else payBtn.classList.add("hidden");
@@ -946,6 +1037,7 @@
         if (disp) disp.innerText = name.split(" ")[0];
 
         checkAndRegisterCustomer(name, phone);
+        registerDeviceToken(phone);
 
         const adminPhone = "918754991879";
         const currentUrl = window.location.href;
@@ -970,7 +1062,7 @@
         if (currentUnpaidDuesAmount <= 0) return;
 
         const options = {
-          key: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
+          key: "rzp_live_Tajh1q82Y7hRNG",
           amount: currentUnpaidDuesAmount * 100,
           currency: "INR",
           name: "Tastea Ledger Settlement",
@@ -1013,45 +1105,23 @@
         rzp.open();
       }
 
-      function requestFcmPermission() {
-        if ("Notification" in window) {
-          Notification.requestPermission().then((permission) => {
-            if (permission === "granted") {
-              showPopup(
-                "Notifications Enabled",
-                "🔔 You will now receive instant push notifications from the kitchen!",
-                "✅",
-              );
-            } else {
-              showPopup(
-                "Permission Denied",
-                "Please enable notifications in your browser settings.",
-                "⚠️",
-              );
-            }
-          });
-        } else {
-          showPopup(
-            "Not Supported",
-            "Push notifications are not supported on this browser.",
-            "❌",
-          );
-        }
-      }
-
       function showPopup(title, message, icon = "🎉") {
         document.getElementById("popup-title").innerText = title;
         document.getElementById("popup-message").innerText = message;
         document.getElementById("popup-icon").innerText = icon;
+        document.getElementById("popup-modal").classList.add("hidden");
         document.getElementById("popup-modal").classList.remove("hidden");
       }
 
       async function submitOrderToFirestore() {
         const phone = localStorage.getItem("tastea_user_phone");
         const guestName = localStorage.getItem("tastea_user_name") || "Guest";
-        const paymentMethod = document.querySelector(
+        const paymentMethodEl = document.querySelector(
           'input[name="payment-method"]:checked',
-        ).value;
+        );
+        const paymentMethod = paymentMethodEl
+          ? paymentMethodEl.value
+          : "Pay Later";
 
         if (!phone) {
           document.getElementById("checkout-modal").classList.add("hidden");
@@ -1067,48 +1137,20 @@
         });
         const totalAmount = subtotal + qrDeliveryCharge;
 
-        // Check credit limit for Pay Later
-        if (paymentMethod === "Pay Later") {
-          try {
-            const userSnap = await db
-              .collection("customers_rows")
-              .where("phone", "==", phone)
-              .get();
-            if (!userSnap.empty) {
-              const userData = userSnap.docs[0].data();
-              globalCreditLimit = Number(userData.custom_credit_limit || 0);
-            }
-
-            const ordersSnap = await db
-              .collection("orders_rows")
-              .where("phone", "==", phone)
-              .get();
-            let unpaidDues = 0;
-            ordersSnap.forEach((doc) => {
-              const o = doc.data();
-              if (o.payment_mode === "Pay Later" && o.status !== "delivered") {
-                unpaidDues += Number(o.total_amount || 0);
-              }
-            });
-
-            if (unpaidDues + totalAmount > globalCreditLimit) {
-              document.getElementById("checkout-modal").classList.add("hidden");
-              showPopup(
-                "Credit Limit Exceeded",
-                `Your existing dues (₹${unpaidDues}) + this order (₹${totalAmount}) exceed your allotted credit limit of ₹${globalCreditLimit}. Please clear your dues or pay via UPI.`,
-                "⚠️",
-              );
-              return;
-            }
-          } catch (e) {
-            console.error(e);
-          }
+        if (totalAmount <= 0) {
+          showPopup(
+            "Cart Empty",
+            "Please add items to your cart before ordering.",
+            "⚠️",
+          );
+          return;
         }
 
         if (paymentMethod === "UPI") {
+          document.getElementById("checkout-modal").classList.add("hidden");
           const options = {
-            key: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
-            amount: totalAmount * 100,
+            key: "rzp_live_Tajh1q82Y7hRNG",
+            amount: Math.round(totalAmount * 100),
             currency: "INR",
             name: "Tastea SnackPass",
             description: `1-Tap Order for ${qrBuilding}`,
@@ -1126,8 +1168,106 @@
             theme: { color: "#f59e0b" },
           };
           const rzp = new Razorpay(options);
+          rzp.on("payment.failed", function (response) {
+            showPopup("Payment Failed", response.error.description, "❌");
+          });
           rzp.open();
         } else {
+          let allowedCredit = 0;
+          let unpaidDues = 0;
+          try {
+            const userSnap = await db
+              .collection("customers_rows")
+              .where("phone", "==", phone)
+              .get();
+            if (!userSnap.empty) {
+              const userData = userSnap.docs[0].data();
+              if (userData.custom_credit_limit !== undefined) {
+                allowedCredit = Number(userData.custom_credit_limit);
+              }
+            }
+
+            const ordersSnap = await db
+              .collection("orders_rows")
+              .where("phone", "==", phone)
+              .get();
+            ordersSnap.forEach((doc) => {
+              const o = doc.data();
+              if (o.payment_mode === "Pay Later" && o.status !== "delivered") {
+                unpaidDues += Number(o.total_amount || 0);
+              }
+            });
+
+            if (unpaidDues + totalAmount > allowedCredit) {
+              document.getElementById("checkout-modal").classList.add("hidden");
+
+              const totalAmountToPay = unpaidDues + totalAmount;
+
+              const options = {
+                key: "rzp_live_Tajh1q82Y7hRNG",
+                amount: Math.round(totalAmountToPay * 100),
+                currency: "INR",
+                name: "Tastea SnackPass",
+                description: `Clearing Dues (₹${unpaidDues}) + New Order (₹${totalAmount})`,
+                handler: async function (response) {
+                  try {
+                    const snap = await db
+                      .collection("orders_rows")
+                      .where("phone", "==", phone)
+                      .get();
+                    const batch = db.batch();
+                    snap.forEach((doc) => {
+                      const o = doc.data();
+                      if (
+                        o.payment_mode === "Pay Later" &&
+                        o.status !== "delivered"
+                      ) {
+                        batch.update(doc.ref, {
+                          status: "delivered",
+                          payment_status: "settled_via_upi",
+                          settlement_payment_id: response.razorpay_payment_id,
+                        });
+                      }
+                    });
+                    await batch.commit();
+                  } catch (err) {
+                    console.error(err);
+                  }
+
+                  await saveOrderRecordToFirebase(
+                    response.razorpay_payment_id,
+                    "paid",
+                    itemsArr,
+                    totalAmount,
+                    guestName,
+                    phone,
+                  );
+                },
+                prefill: { name: guestName, contact: phone },
+                theme: { color: "#f59e0b" },
+              };
+
+              const rzp = new Razorpay(options);
+              rzp.on("payment.failed", function (response) {
+                showPopup("Payment Failed", response.error.description, "❌");
+              });
+
+              showPopup(
+                "Credit Limit Reached / UPI Payment",
+                `Your credit limit is exhausted or you have pending dues. Please pay ₹${totalAmountToPay} via UPI to place this order.`,
+                "⚡",
+              );
+
+              setTimeout(() => {
+                rzp.open();
+              }, 1500);
+
+              return;
+            }
+          } catch (e) {
+            console.error(e);
+          }
+
           await saveOrderRecordToFirebase(
             null,
             "pending",

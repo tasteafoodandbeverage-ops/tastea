@@ -138,7 +138,7 @@
               <i id="theme-icon" class="fa-solid fa-moon"></i>
             </button>
             <button
-              onclick="loadAdminData()"
+              onclick="refreshAllAdminData()"
               class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer shadow"
             >
               🔄 Refresh
@@ -146,6 +146,7 @@
           </div>
         </div>
 
+        <!-- NAVIGATION TABS -->
         <div class="w-full overflow-x-auto no-scrollbar py-1">
           <div
             class="bg-slate-950 p-1.5 rounded-2xl border border-slate-800 flex items-center gap-2 min-w-max"
@@ -190,6 +191,14 @@
             >
               👥 CRM & Dues
             </button>
+            <button
+              type="button"
+              onclick="switchTab('social')"
+              id="btn-tab-social"
+              class="font-bold px-3.5 py-2 rounded-xl transition cursor-pointer text-xs text-slate-300 hover:text-white"
+            >
+              📱 Social & Reels
+            </button>
           </div>
         </div>
       </div>
@@ -198,77 +207,63 @@
     <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 space-y-6 flex-1 pb-24">
       <!-- DASHBOARD -->
       <div id="tab-dashboard" class="space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div
-            class="panel-card p-5 rounded-3xl flex items-center justify-between"
-          >
-            <div>
-              <span class="text-[10px] text-indigo-500 font-extrabold uppercase"
-                >📦 Total Orders</span
-              >
-              <p class="text-2xl font-black mt-1" id="stat-orders">0</p>
-            </div>
-            <div
-              class="w-10 h-10 rounded-2xl bg-indigo-500/20 flex items-center justify-center text-indigo-500 text-sm font-bold"
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+          <div class="p-4 rounded-2xl panel-card border border-slate-700/30">
+            <p class="text-xs opacity-60 font-bold uppercase">Total Orders</p>
+            <h3
+              id="stat-total-orders"
+              class="text-2xl font-black mt-1 text-white"
             >
-              📦
-            </div>
+              0
+            </h3>
+          </div>
+          <div class="p-4 rounded-2xl panel-card border border-slate-700/30">
+            <p class="text-xs opacity-60 font-bold uppercase">
+              Instant Hotel Orders
+            </p>
+            <h3
+              id="stat-instant-orders"
+              class="text-2xl font-black mt-1 text-amber-400"
+            >
+              0
+            </h3>
+          </div>
+          <div class="p-4 rounded-2xl panel-card border border-slate-700/30">
+            <p class="text-xs opacity-60 font-bold uppercase">
+              Corporate Batches
+            </p>
+            <h3
+              id="stat-scheduled-orders"
+              class="text-2xl font-black mt-1 text-blue-400"
+            >
+              0
+            </h3>
           </div>
           <div
-            class="panel-card p-5 rounded-3xl flex items-center justify-between"
+            class="p-4 rounded-2xl panel-card border border-amber-500/30 bg-amber-500/5"
           >
-            <div>
-              <span
-                class="text-[10px] text-emerald-500 font-extrabold uppercase"
-                >⚡ Instant (Hotel)</span
-              >
-              <p
-                class="text-2xl font-black mt-1 text-emerald-500"
-                id="stat-instant"
-              >
-                0
-              </p>
-            </div>
-            <div
-              class="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-500 text-sm font-bold"
+            <p class="text-xs opacity-80 font-bold uppercase text-amber-400">
+              Total Revenue
+            </p>
+            <h3
+              id="stat-total-revenue"
+              class="text-2xl font-black mt-1 text-amber-400"
             >
-              ⚡
-            </div>
+              ₹0
+            </h3>
           </div>
           <div
-            class="panel-card p-5 rounded-3xl flex items-center justify-between"
+            class="p-4 rounded-2xl panel-card border border-rose-500/30 bg-rose-500/5"
           >
-            <div>
-              <span class="text-[10px] text-amber-500 font-extrabold uppercase"
-                >⏰ Scheduled (Employee)</span
-              >
-              <p
-                class="text-2xl font-black mt-1 text-amber-500"
-                id="stat-scheduled"
-              >
-                0
-              </p>
-            </div>
-            <div
-              class="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center text-amber-500 text-sm font-bold"
+            <p class="text-xs opacity-80 font-bold uppercase text-rose-400">
+              Pending Dues / Credit
+            </p>
+            <h3
+              id="stat-pending-dues"
+              class="text-2xl font-black mt-1 text-rose-400"
             >
-              ⏰
-            </div>
-          </div>
-          <div
-            class="panel-card p-5 rounded-3xl flex items-center justify-between"
-          >
-            <div>
-              <span class="text-[10px] text-rose-500 font-extrabold uppercase"
-                >💬 WhatsApp Alerts</span
-              >
-              <p class="text-2xl font-black mt-1 text-rose-500">Active</p>
-            </div>
-            <div
-              class="w-10 h-10 rounded-2xl bg-rose-500/20 flex items-center justify-center text-rose-500 text-sm font-bold"
-            >
-              💬
-            </div>
+              ₹0
+            </h3>
           </div>
         </div>
 
@@ -345,32 +340,70 @@
         </div>
       </div>
 
-     <!-- MASTER CATALOG & TODAY'S SPECIAL -->
+      <!-- MASTER CATALOG & TODAY'S SPECIAL -->
       <div id="tab-menu" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
           <div class="flex justify-between items-center flex-wrap gap-3">
             <div>
-              <h3 class="font-black text-sm uppercase text-amber-500">🍲 Master Catalog & Today's Special</h3>
-              <p class="text-xs opacity-75">Mark items as <b>Today's Special</b> or filter by category.</p>
+              <h3 class="font-black text-sm uppercase text-amber-500">
+                🍲 Master Catalog & Today's Special
+              </h3>
+              <p class="text-xs opacity-75">
+                Mark items as <b>Today's Special</b> or filter by category.
+              </p>
             </div>
-            <button onclick="openMenuItemModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs cursor-pointer shadow">➕ Add Master Item</button>
+            <button
+              onclick="openMenuItemModal()"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs cursor-pointer shadow"
+            >
+              ➕ Add Master Item
+            </button>
           </div>
 
           <!-- CATALOG FILTER BAR -->
-          <div class="flex items-center gap-2 flex-wrap pb-2 border-b border-slate-700/30">
-            <span class="text-xs font-bold uppercase opacity-75 mr-2">Filter By:</span>
-            <button onclick="filterCatalog('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer shadow">All Items</button>
-            <button onclick="filterCatalog('Snack')" id="filter-btn-Snack" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer">Snack</button>
-            <button onclick="filterCatalog('Beverage')" id="filter-btn-Beverage" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer">Beverage</button>
-            <button onclick="filterCatalog('Food')" id="filter-btn-Food" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer">Food</button>
-            <button onclick="filterCatalog('special')" id="filter-btn-special" class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer text-amber-400">⭐ Today's Special</button>
+          <div
+            class="flex items-center gap-2 flex-wrap pb-2 border-b border-slate-700/30"
+          >
+            <span class="text-xs font-bold uppercase opacity-75 mr-2"
+              >Filter By:</span
+            >
+            <button
+              onclick="filterCatalog('all')"
+              id="filter-btn-all"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer shadow"
+            >
+              All Items
+            </button>
+            <button
+              onclick="filterCatalog('Snack')"
+              id="filter-btn-Snack"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer"
+            >
+              Snack
+            </button>
+            <button
+              onclick="filterCatalog('Beverage')"
+              id="filter-btn-Beverage"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer"
+            >
+              Beverage
+            </button>
+            <button
+              onclick="filterCatalog('Food')"
+              id="filter-btn-Food"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer"
+            >
+              Food
+            </button>
+            <button
+              onclick="filterCatalog('special')"
+              id="filter-btn-special"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer text-amber-400"
+            >
+              🟢 Active Today
+            </button>
           </div>
 
-          <div id="master-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-            <div class="p-4 rounded-2xl panel-card text-xs opacity-60">Loading catalog items...</div>
-          </div>
-        </div>
-      </div>
           <div
             id="master-menu-grid"
             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2"
@@ -413,20 +446,28 @@
       <!-- CRM & DUES -->
       <div id="tab-crm" class="space-y-6 hidden">
         <div class="panel-card p-6 rounded-3xl space-y-5">
-          <h3 class="font-black text-sm uppercase text-amber-500">
-            👥 CRM, Enrolled Date & Credit Limit Management
-          </h3>
+          <div class="flex justify-between items-center flex-wrap gap-3">
+            <div>
+              <h3 class="font-black text-sm uppercase text-amber-500">
+                👥 CRM, Enrolled Date & Credit Limit Management
+              </h3>
+              <p class="text-xs opacity-75">
+                Monitor customer credit limits, live unpaid dues, and available
+                balances.
+              </p>
+            </div>
+          </div>
           <div class="overflow-x-auto pt-2">
             <table class="w-full text-left text-xs">
               <thead
                 class="bg-slate-900/40 text-amber-400 border-b border-slate-700/30 uppercase text-[10px]"
               >
                 <tr>
-                  <th class="p-3">Customer Name</th>
-                  <th class="p-3">Phone</th>
-                  <th class="p-3">Enrolled Date & Time</th>
-                  <th class="p-3">Credit Limit (₹)</th>
-                  <th class="p-3">Unpaid Dues (₹)</th>
+                  <th class="p-3">Customer Name / Phone</th>
+                  <th class="p-3">Enrolled Date</th>
+                  <th class="p-3">Credit Limit</th>
+                  <th class="p-3">Unpaid Dues</th>
+                  <th class="p-3">Available Balance</th>
                   <th class="p-3 text-center">Actions</th>
                 </tr>
               </thead>
@@ -438,6 +479,65 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOCIAL & REELS MANAGER TAB -->
+      <div id="tab-social" class="space-y-6 hidden">
+        <div
+          class="panel-card p-6 rounded-3xl space-y-5 max-w-xl mx-auto border border-amber-500/30"
+        >
+          <div
+            class="flex items-center gap-3 border-b border-slate-700/30 pb-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm"
+            >
+              <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+              <h3 class="font-black text-sm uppercase text-amber-400">
+                Reels & Social Media Manager
+              </h3>
+              <p class="text-xs opacity-75">
+                Publish YouTube Shorts/Video URLs directly to Landing Page
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+                >Reel Title / Description</label
+              >
+              <input
+                type="text"
+                id="admin-reel-title"
+                placeholder="Special Tea Brewing Reel"
+                class="w-full input-theme border rounded-xl p-3 text-xs font-bold"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+                >YouTube Embed URL (e.g.,
+                https://www.youtube.com/embed/...)</label
+              >
+              <input
+                type="url"
+                id="admin-reel-url"
+                placeholder="https://www.youtube.com/embed/..."
+                class="w-full input-theme border rounded-xl p-3 text-xs font-bold"
+              />
+            </div>
+            <button
+              onclick="saveReelLinkToFirestore()"
+              class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl text-xs uppercase cursor-pointer shadow-lg transition"
+            >
+              Publish Reel to Landing Page 🚀
+            </button>
           </div>
         </div>
       </div>
@@ -513,22 +613,24 @@
             <div>
               <label
                 class="block text-[9px] font-bold uppercase opacity-75 mb-1"
-                >Cutoff Time</label
+                >Cutoff Time (24-Hour)</label
               >
               <input
-                type="time"
+                type="text"
                 id="b-closed-time"
+                placeholder="e.g. 11:00 or 15:30"
                 class="w-full input-theme border rounded-xl p-2 text-xs font-bold"
               />
             </div>
             <div>
               <label
                 class="block text-[9px] font-bold uppercase opacity-75 mb-1"
-                >Delivery Time</label
+                >Delivery Time (24-Hour)</label
               >
               <input
-                type="time"
+                type="text"
                 id="b-delivery-time"
+                placeholder="e.g. 11:30 or 16:00"
                 class="w-full input-theme border rounded-xl p-2 text-xs font-bold"
               />
             </div>
@@ -616,13 +718,13 @@
             >
               <p>
                 FSSAI:
-                <span class="font-bold text-slate-900">22426584000044</span
-                >[cite: 1]
+                <span class="font-bold text-slate-900">22426584000044</span>
               </p>
               <p>
                 MSME:
-                <span class="font-bold text-slate-900">UDYAM-TN-18-0104740</span
-                >[cite: 2]
+                <span class="font-bold text-slate-900"
+                  >UDYAM-TN-18-0104740</span
+                >
               </p>
             </div>
           </div>
@@ -644,11 +746,6 @@
             >
               Block • Floor • Room
             </p>
-          </div>
-          <div
-            class="flex items-center justify-center my-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-inner"
-          >
-            <div id="qrcodeContainer"></div>
           </div>
           <div
             class="grid grid-cols-3 gap-2 w-full bg-amber-50 p-2 rounded-2xl border border-amber-200 text-[10px] font-bold text-slate-800"
@@ -827,8 +924,7 @@
       let lastKnownOrderCount = 0;
 
       window.addEventListener("DOMContentLoaded", () => {
-        loadAdminData();
-        loadGlobalSettings();
+        refreshAllAdminData();
         db.collection("orders_rows").onSnapshot((snapshot) => {
           let currentCount = snapshot.size;
           if (lastKnownOrderCount > 0 && currentCount > lastKnownOrderCount) {
@@ -840,9 +936,17 @@
             }
           }
           lastKnownOrderCount = currentCount;
-          loadAdminData();
+          refreshAllAdminData();
         });
       });
+
+      function refreshAllAdminData() {
+        loadAdminData();
+        loadDashboardFinancials();
+        loadCRMData();
+        loadCatalogGrid();
+        loadKitchenData();
+      }
 
       function playOrderAlertSound() {
         const audio = document.getElementById("alert-audio");
@@ -862,7 +966,14 @@
       }
 
       function switchTab(tabId) {
-        const tabs = ["dashboard", "kitchen", "menu", "buildings", "crm"];
+        const tabs = [
+          "dashboard",
+          "kitchen",
+          "menu",
+          "buildings",
+          "crm",
+          "social",
+        ];
         tabs.forEach((t) => {
           const panel = document.getElementById(`tab-${t}`);
           if (panel) panel.classList.toggle("hidden", t !== tabId);
@@ -897,10 +1008,69 @@
         }
       }
 
+      // LOAD DASHBOARD FINANCIALS SAFELY
+      async function loadDashboardFinancials() {
+        try {
+          const ordersSnap = await Promise.race([
+            db.collection("orders_rows").get(),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Timeout")), 5000),
+            ),
+          ]);
+          let totalRevenue = 0;
+          let totalPendingDues = 0;
+
+          ordersSnap.forEach((doc) => {
+            const order = doc.data();
+            const total = Number(
+              order.total_amount || order.total || order.final_amount || 0,
+            );
+            const paymentMethod = (
+              order.paymentMethod ||
+              order.payment_method ||
+              order.mode ||
+              order.payment ||
+              ""
+            ).toLowerCase();
+
+            totalRevenue += total;
+
+            if (
+              paymentMethod.includes("later") ||
+              paymentMethod.includes("credit") ||
+              paymentMethod.includes("pay_later") ||
+              paymentMethod.includes("pending") ||
+              !paymentMethod.includes("online")
+            ) {
+              totalPendingDues += total;
+            }
+          });
+
+          const revEl = document.getElementById("stat-total-revenue");
+          const duesEl = document.getElementById("stat-pending-dues");
+          if (revEl)
+            revEl.innerText = `₹${totalRevenue.toLocaleString("en-IN")}`;
+          if (duesEl)
+            duesEl.innerText = `₹${totalPendingDues.toLocaleString("en-IN")}`;
+        } catch (e) {
+          console.error("Error loading financial stats:", e);
+        }
+      }
+
+      // LOAD ADMIN DASHBOARD DATA SAFELY
       async function loadAdminData() {
         try {
-          const ordersSnap = await db.collection("orders_rows").get();
-          document.getElementById("stat-orders").innerText = ordersSnap.size;
+          const ordersSnap = await Promise.race([
+            db.collection("orders_rows").get(),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Timeout")), 5000),
+            ),
+          ]);
+
+          const ordersCountEl = document.getElementById("stat-orders");
+          const totalOrdersEl = document.getElementById("stat-total-orders");
+          if (ordersCountEl) ordersCountEl.innerText = ordersSnap.size;
+          if (totalOrdersEl) totalOrdersEl.innerText = ordersSnap.size;
 
           let scheduledHtml = "";
           let instantCount = 0,
@@ -929,7 +1099,7 @@
             ]
               .filter(Boolean)
               .join(" • ");
-            const total = Number(o.total_amount || 0);
+            const total = Number(o.total_amount || o.total || 0);
             const status = o.status || "pending";
             const orderMode = o.order_mode || "instant";
 
@@ -952,7 +1122,7 @@
                 ? '<span class="bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full text-[10px] font-bold">Delivered</span>'
                 : '<span class="bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full text-[10px] font-bold animate-pulse">Pending</span>';
 
-            const rowHtml = `
+            scheduledHtml += `
               <tr class="hover:bg-slate-800/40">
                 <td class="p-3 font-mono text-[10px]">${timeStr}</td>
                 <td class="p-3 font-bold">${locationStr}</td>
@@ -962,36 +1132,40 @@
                 <td class="p-3">${statusBadge}</td>
               </tr>`;
 
-            if (orderMode === "scheduled") {
-              scheduledCount++;
-              scheduledHtml += rowHtml;
-            } else {
-              instantCount++;
-              scheduledHtml += rowHtml;
-            }
+            if (orderMode === "scheduled") scheduledCount++;
+            else instantCount++;
           });
 
-          document.getElementById("stat-instant").innerText = instantCount;
-          document.getElementById("stat-scheduled").innerText = scheduledCount;
-          document.getElementById("scheduled-orders-table-body").innerHTML =
-            scheduledHtml ||
-            `<tr><td colspan="6" class="p-6 text-center opacity-60">No orders found.</td></tr>`;
+          const instEl = document.getElementById("stat-instant-orders");
+          const schedEl = document.getElementById("stat-scheduled-orders");
+          const instBox = document.getElementById("stat-instant");
+          const schedBox = document.getElementById("stat-scheduled");
+          const tableBody = document.getElementById(
+            "scheduled-orders-table-body",
+          );
+
+          if (instEl) instEl.innerText = instantCount;
+          if (schedEl) schedEl.innerText = scheduledCount;
+          if (instBox) instBox.innerText = instantCount;
+          if (schedBox) schedBox.innerText = scheduledCount;
+          if (tableBody)
+            tableBody.innerHTML =
+              scheduledHtml ||
+              `<tr><td colspan="6" class="p-6 text-center opacity-60">No orders found.</td></tr>`;
         } catch (e) {
-          console.error(e);
+          console.error("Error loading admin data:", e);
         }
       }
-
       async function loadKitchenData() {
         try {
-          const ordersSnap = await db
-            .collection("orders_rows")
-            .where("status", "!=", "delivered")
-            .get();
-          let instantTotals = {},
-            scheduledTotals = {};
+          const ordersSnap = await db.collection("orders_rows").get();
+          let instantTotals = {};
+          let scheduledTotals = {};
 
           ordersSnap.forEach((doc) => {
             const o = doc.data();
+            if ((o.status || "").toLowerCase() === "delivered") return;
+
             let itemsArr = [];
             if (Array.isArray(o.items_json)) itemsArr = o.items_json;
             else if (typeof o.items_json === "string") {
@@ -1001,12 +1175,11 @@
             }
 
             itemsArr.forEach((i) => {
-              if (o.order_mode === "instant") {
-                instantTotals[i.name] =
-                  (instantTotals[i.name] || 0) + Number(i.qty || 1);
+              const qty = Number(i.qty || i.quantity || 1);
+              if ((o.order_mode || "").toLowerCase() === "instant") {
+                instantTotals[i.name] = (instantTotals[i.name] || 0) + qty;
               } else {
-                scheduledTotals[i.name] =
-                  (scheduledTotals[i.name] || 0) + Number(i.qty || 1);
+                scheduledTotals[i.name] = (scheduledTotals[i.name] || 0) + qty;
               }
             });
           });
@@ -1027,80 +1200,123 @@
             schedHtml ||
             "<p class='text-xs opacity-60'>No upcoming corporate batches.</p>";
         } catch (e) {
-          console.error(e);
+          console.error("Error loading kitchen data:", e);
         }
       }
 
-      async function loadCatalogGrid() {
+      async function loadCRMData() {
         try {
-          const snap = await db.collection("menu_items_rows").get();
-          let menuHtml = "";
-          snap.forEach((doc) => {
-            const item = doc.data();
-            const itemId = doc.id;
-            const isNonVeg = (item.dietary || "Veg")
-              .toLowerCase()
-              .includes("non");
-            const dietaryClass = isNonVeg
-              ? "text-rose-400 bg-rose-500/10"
-              : "text-emerald-400 bg-emerald-500/10";
-            const isSpecial = item.is_todays_special || false;
+          const ordersSnap = await db.collection("orders_rows").get();
+          let customerDuesMap = {};
 
-            menuHtml += `
-              <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs border ${isSpecial ? "border-amber-500 shadow-amber-500/10 shadow-lg" : "border-slate-700/30"}">
-                <div class="flex items-center gap-3">
-                  <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || "Veg"}</span>
-                      <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || "Snack"}</span>
-                      ${isSpecial ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">⭐ Today\'s Special</span>' : ""}
-                    </div>
-                    <h5 class="font-extrabold text-sm mt-0.5">${item.name}</h5>
-                    <p class="text-amber-500 font-black">₹${item.basePrice || item.price || 30}</p>
-                  </div>
-                </div>
-                <div class="space-y-1.5 pt-2 border-t border-slate-700/30">
-                  <button onclick="toggleTodaysSpecial('${itemId}', ${!isSpecial})" class="w-full py-2 rounded-xl font-black text-xs cursor-pointer shadow ${isSpecial ? "bg-amber-500 text-slate-950 hover:bg-amber-400" : "bg-slate-800 text-amber-400 hover:bg-slate-700"}">
-                    ${isSpecial ? "⭐ Remove from Today's Special" : "⭐ Set as Today's Special"}
-                  </button>
-                  <div class="flex gap-2">
-                    <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
-                    <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
-                  </div>
-                </div>
-              </div>`;
+          ordersSnap.forEach((doc) => {
+            const order = doc.data();
+            let rawPhone = (order.phone || order.guestPhone || "").replace(
+              /\D/g,
+              "",
+            );
+            const phone =
+              rawPhone.length >= 10 ? rawPhone.slice(-10) : rawPhone;
+
+            const paymentMethod = (
+              order.paymentMethod ||
+              order.payment_method ||
+              order.mode ||
+              order.payment ||
+              ""
+            ).toLowerCase();
+            const total = Number(
+              order.total_amount || order.total || order.final_amount || 0,
+            );
+
+            if (
+              phone &&
+              (paymentMethod.includes("later") ||
+                paymentMethod.includes("credit") ||
+                paymentMethod.includes("pay_later") ||
+                paymentMethod.includes("pending") ||
+                !paymentMethod.includes("online"))
+            ) {
+              customerDuesMap[phone] = (customerDuesMap[phone] || 0) + total;
+            }
           });
-          document.getElementById("master-menu-grid").innerHTML =
-            menuHtml ||
-            "<p class='text-xs opacity-60'>No catalog items found.</p>";
+
+          const snap = await db.collection("customers_rows").get();
+          let html = "";
+          snap.forEach((doc) => {
+            const c = doc.data();
+            const cId = doc.id;
+            let rawCustPhone = (c.phone || "").replace(/\D/g, "");
+            const custPhone =
+              rawCustPhone.length >= 10
+                ? rawCustPhone.slice(-10)
+                : rawCustPhone;
+
+            const enrolled = c.created_at
+              ? new Date(c.created_at).toLocaleString()
+              : "N/A";
+            const creditLimit = Number(
+              c.custom_credit_limit !== undefined ? c.custom_credit_limit : 500,
+            );
+
+            const unpaidDues =
+              customerDuesMap[custPhone] ||
+              Number(c.ledgerBalance || c.currentDue || 0);
+            const availableBalance = Math.max(0, creditLimit - unpaidDues);
+
+            html += `
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-3 font-bold">
+                  ${c.name || "Guest"}
+                  <br/><span class="text-[10px] font-mono opacity-60">${c.phone || "No Phone"}</span>
+                </td>
+                <td class="p-3 text-[11px] opacity-75">${enrolled}</td>
+                <td class="p-3">
+                  <input type="number" id="crm-limit-${cId}" value="${creditLimit}" class="w-24 input-theme border rounded-lg p-1 font-bold text-xs" />
+                </td>
+                <td class="p-3 font-black text-rose-400">₹${unpaidDues.toLocaleString("en-IN")}</td>
+                <td class="p-3 font-black text-emerald-400">₹${availableBalance.toLocaleString("en-IN")}</td>
+                <td class="p-3 text-center flex items-center justify-center gap-1.5">
+                  <button onclick="updateCrmLimit('${cId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-lg text-xs cursor-pointer shadow">Save</button>
+                  <button onclick="deleteCrmCustomer('${cId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-2.5 py-1 rounded-lg text-xs cursor-pointer">Delete</button>
+                </td>
+              </tr>`;
+          });
+          document.getElementById("crm-table-body").innerHTML =
+            html ||
+            "<tr><td colspan='6' class='p-4 text-center opacity-60'>No CRM records found.</td></tr>";
         } catch (e) {
-          console.error(e);
+          console.error("Error loading CRM:", e);
         }
       }
-let currentCatalogFilter = 'all';
+
+      let currentCatalogFilter = "all";
       let masterCatalogCache = [];
 
       async function loadCatalogGrid() {
         try {
           const snap = await db.collection("menu_items_rows").get();
           masterCatalogCache = [];
-          snap.forEach(doc => {
+          snap.forEach((doc) => {
             masterCatalogCache.push({ id: doc.id, ...doc.data() });
           });
           renderCatalogFiltered();
-        } catch (e) { console.error(e); }
+        } catch (e) {
+          console.error(e);
+        }
       }
 
       function filterCatalog(category) {
         currentCatalogFilter = category;
-        ["all", "Snack", "Beverage", "Food", "special"].forEach(cat => {
+        ["all", "Snack", "Beverage", "Food", "special"].forEach((cat) => {
           const btn = document.getElementById(`filter-btn-${cat}`);
           if (btn) {
             if (cat === category) {
-              btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer shadow";
+              btn.className =
+                "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer shadow";
             } else {
-              btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer";
+              btn.className =
+                "px-3 py-1.5 rounded-xl text-xs font-bold panel-card hover:bg-slate-800 cursor-pointer";
             }
           }
         });
@@ -1109,51 +1325,67 @@ let currentCatalogFilter = 'all';
 
       function renderCatalogFiltered() {
         let menuHtml = "";
-        const filtered = masterCatalogCache.filter(item => {
-          if (currentCatalogFilter === 'all') return true;
-          if (currentCatalogFilter === 'special') return item.is_todays_special === true;
-          return (item.category || "").toLowerCase().includes(currentCatalogFilter.toLowerCase());
+        const filtered = masterCatalogCache.filter((item) => {
+          if (currentCatalogFilter === "all") return true;
+          if (currentCatalogFilter === "special")
+            return item.is_todays_special === true;
+          return (item.category || "")
+            .toLowerCase()
+            .includes(currentCatalogFilter.toLowerCase());
         });
 
-        filtered.forEach(item => {
+        if (filtered.length === 0) {
+          document.getElementById("master-menu-grid").innerHTML = `
+            <div class="col-span-full p-8 text-center panel-card rounded-2xl text-slate-400 text-xs">
+              ⚠️ No active items found in this category. Assign items for today's production to view them here!
+            </div>`;
+          return;
+        }
+
+        filtered.forEach((item) => {
           const itemId = item.id;
-          const isNonVeg = (item.dietary || "Veg").toLowerCase().includes("non");
-          const dietaryClass = isNonVeg ? "text-rose-400 bg-rose-500/10" : "text-emerald-400 bg-emerald-500/10";
-          const isSpecial = item.is_todays_special || false;
-          
+          const isNonVeg = (item.dietary || "Veg")
+            .toLowerCase()
+            .includes("non");
+          const dietaryClass = isNonVeg
+            ? "text-rose-400 bg-rose-500/10"
+            : "text-emerald-400 bg-emerald-500/10";
+          const isDailyActive = item.is_todays_special || false;
+
           menuHtml += `
-            <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs border ${isSpecial ? 'border-amber-500 shadow-amber-500/10 shadow-lg' : 'border-slate-700/30'}">
+            <div class="p-4 rounded-2xl panel-card flex flex-col justify-between gap-3 text-xs border ${isDailyActive ? "border-amber-500 shadow-amber-500/10 shadow-lg" : "border-slate-700/30"}">
               <div class="flex items-center gap-3">
-                <img src="${item.image || 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80'}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
+                <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-12 h-12 rounded-xl object-cover border border-slate-700/30" />
                 <div class="flex-1">
                   <div class="flex items-center gap-2">
-                    <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || 'Veg'}</span>
-                    <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || 'Snack'}</span>
-                    ${isSpecial ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">⭐ Special</span>' : ''}
+                    <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${dietaryClass}">${item.dietary || "Veg"}</span>
+                    <span class="text-[9px] font-extrabold uppercase opacity-60">${item.category || "Snack"}</span>
+                    ${isDailyActive ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">🟢 Active Today</span>' : '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⏸️ Off</span>'}
                   </div>
                   <h5 class="font-extrabold text-sm mt-0.5">${item.name}</h5>
                   <p class="text-amber-500 font-black">₹${item.basePrice || item.price || 30}</p>
                 </div>
               </div>
               <div class="space-y-1.5 pt-2 border-t border-slate-700/30">
-                <button onclick="toggleTodaysSpecial('${itemId}', ${!isSpecial})" class="w-full py-2 rounded-xl font-black text-xs cursor-pointer shadow ${isSpecial ? 'bg-amber-500 text-slate-950 hover:bg-amber-400' : 'bg-slate-800 text-amber-400 hover:bg-slate-700'}">
-                  ${isSpecial ? '⭐ Remove from Today\'s Special' : '⭐ Set as Today\'s Special'}
+                <button onclick="toggleDailyProduction('${itemId}', ${!isDailyActive})" class="w-full py-2 rounded-xl font-black text-xs cursor-pointer shadow ${isDailyActive ? "bg-amber-500 text-slate-950 hover:bg-amber-400" : "bg-slate-800 text-amber-400 hover:bg-slate-700"}">
+                  ${isDailyActive ? "🟢 Remove from Today's Production" : "⚡ Assign for Today's Production"}
                 </button>
                 <div class="flex gap-2">
-                  <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || 'Veg'}', '${item.image || ''}', '${item.category || 'Snack'}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
+                  <button onclick="openMenuItemModal('${itemId}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice || item.price || 30}, '${item.dietary || "Veg"}', '${item.image || ""}', '${item.category || "Snack"}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Edit</button>
                   <button onclick="deleteCatalogItem('${itemId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Delete</button>
                 </div>
               </div>
             </div>`;
         });
-        document.getElementById("master-menu-grid").innerHTML = menuHtml || "<p class='text-xs opacity-60'>No catalog items found for this filter.</p>";
+        document.getElementById("master-menu-grid").innerHTML = menuHtml;
       }
-      async function toggleTodaysSpecial(itemId, makeSpecial) {
+
+      async function toggleDailyProduction(itemId, makeActive) {
         try {
           await db
             .collection("menu_items_rows")
             .doc(itemId)
-            .update({ is_todays_special: makeSpecial });
+            .update({ is_todays_special: makeActive });
           loadCatalogGrid();
         } catch (e) {
           alert("Error: " + e.message);
@@ -1178,8 +1410,10 @@ let currentCatalogFilter = 'all';
                 </div>
                 <div class="flex gap-2 flex-wrap">
                   <button onclick="openBuildingModal('${bId}')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Edit</button>
-                  <button onclick="generateBuildingBulkQR('${b.name}', '${b.pincode}', '${b.mode}', '${b.closedTime}', '${b.deliveryTime}', '${b.deliveryCharge}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">📱 Standee QR</button>
                   <button onclick="deleteMasterBuilding('${bId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Delete</button>
+                  <button onclick="promptAndDownloadQRCode('${b.name}', '${b.block || ""}', '${b.mode || "scheduled"}', ${b.deliveryCharge || 0})" class="bg-amber-500/20 hover:bg-amber-500 text-amber-400 hover:text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer transition">
+                    📥 Download QR Code
+                  </button>
                 </div>
               </div>`;
           });
@@ -1188,6 +1422,29 @@ let currentCatalogFilter = 'all';
             "<p class='text-xs opacity-60'>No buildings configured.</p>";
         } catch (e) {
           console.error(e);
+        }
+      }
+
+      async function saveReelLinkToFirestore() {
+        const title = document.getElementById("admin-reel-title").value.trim();
+        const url = document.getElementById("admin-reel-url").value.trim();
+
+        if (!title || !url) {
+          alert("Please fill in both title and video URL.");
+          return;
+        }
+
+        try {
+          await db.collection("reels_rows").add({
+            title: title,
+            video_url: url,
+            created_at: new Date().toISOString(),
+          });
+          alert("Reel successfully published to landing page!");
+          document.getElementById("admin-reel-title").value = "";
+          document.getElementById("admin-reel-url").value = "";
+        } catch (e) {
+          alert("Error publishing reel: " + e.message);
         }
       }
 
@@ -1204,28 +1461,31 @@ let currentCatalogFilter = 'all';
           "building-prices-assignment-container",
         );
         container.innerHTML =
-          "<p class='text-xs opacity-60'>Loading items...</p>";
+          "<p class='text-xs opacity-60'>Loading all master catalog items...</p>";
 
         db.collection("menu_items_rows")
           .get()
           .then((snap) => {
             let priceInputsHtml = "";
-            snap.forEach((doc) => {
-              const item = doc.data();
-              const itemId = doc.id;
-              priceInputsHtml += `
-              <div class="flex items-center justify-between gap-3 bg-slate-900/30 p-2.5 rounded-xl border border-slate-700/30">
-                <span class="font-bold text-xs flex-1">${item.name} <span class="opacity-60 text-[10px]">(Base: ₹${item.basePrice || item.price || 30})</span></span>
-                <input type="number" placeholder="Offer Price (₹)" id="building-price-${itemId}" class="w-32 input-theme border rounded-lg p-1.5 text-xs font-bold" />
-              </div>`;
-            });
-            container.innerHTML =
-              priceInputsHtml ||
-              "<p class='text-xs opacity-60'>No items found.</p>";
+            if (snap.empty) {
+              container.innerHTML =
+                "<p class='text-xs opacity-60'>No items found in Master Catalog.</p>";
+            } else {
+              snap.forEach((doc) => {
+                const item = doc.data();
+                const itemId = doc.id;
+                priceInputsHtml += `
+                <div class="flex items-center justify-between gap-3 bg-slate-900/30 p-2.5 rounded-xl border border-slate-700/30">
+                  <span class="font-bold text-xs flex-1">${item.name} <span class="opacity-60 text-[10px]">(Base: ₹${item.basePrice || item.price || 30})</span></span>
+                  <input type="number" placeholder="Custom Price (₹)" id="building-price-${itemId}" class="w-32 input-theme border rounded-lg p-1.5 text-xs font-bold" />
+                </div>`;
+              });
+              container.innerHTML = priceInputsHtml;
+            }
 
             if (id) {
               document.getElementById("building-modal-title").innerText =
-                "🏢 Edit Master Building";
+                "🏢 Edit Master Building & Prices";
               db.collection("buildings_rows")
                 .doc(id)
                 .get()
@@ -1254,8 +1514,17 @@ let currentCatalogFilter = 'all';
                     }
                   }
                 });
+            } else {
+              document.getElementById("building-modal-title").innerText =
+                "🏢 Add Master Building";
             }
+          })
+          .catch((err) => {
+            container.innerHTML =
+              "<p class='text-xs text-rose-400'>Error loading catalog items.</p>";
+            console.error(err);
           });
+
         document.getElementById("buildingModal").classList.remove("hidden");
       }
 
@@ -1310,77 +1579,6 @@ let currentCatalogFilter = 'all';
         loadMasterBuildings();
       }
 
-      function generateBuildingBulkQR(
-        name,
-        pincode,
-        mode,
-        closedTime,
-        deliveryTime,
-        deliveryCharge,
-      ) {
-        const block =
-          prompt("Enter Block / Building Section:", "Block A") || "";
-        const floor = prompt("Enter Floor Number:", "Floor 1") || "";
-        const room = prompt("Enter Room / Desk Number:", "Room 101") || "";
-
-        const modal = document.getElementById("qrModal");
-        const qrContainer = document.getElementById("qrcodeContainer");
-
-        document.getElementById("qr-standee-title").innerText = name;
-        document.getElementById("qr-standee-room").innerText =
-          `${block ? block + " • " : ""}${floor} • ${room}`;
-
-        const activeQrLocationUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(name)}&block=${encodeURIComponent(block)}&floor=${encodeURIComponent(floor)}&room=${encodeURIComponent(room)}&mode=${encodeURIComponent(mode)}&charge=${encodeURIComponent(deliveryCharge)}`;
-
-        if (qrContainer) {
-          qrContainer.innerHTML = "";
-          new QRCode(qrContainer, {
-            text: activeQrLocationUrl,
-            width: 140,
-            height: 140,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H,
-          });
-        }
-        if (modal) modal.classList.remove("hidden");
-      }
-
-      async function loadCRMData() {
-        try {
-          const snap = await db.collection("customers_rows").get();
-          let html = "";
-          snap.forEach((doc) => {
-            const c = doc.data();
-            const cId = doc.id;
-            const enrolled = c.created_at
-              ? new Date(c.created_at).toLocaleString()
-              : "N/A";
-            const limit =
-              c.custom_credit_limit !== undefined ? c.custom_credit_limit : 0;
-            html += `
-              <tr class="hover:bg-slate-800/40">
-                <td class="p-3 font-bold">${c.name || "Guest"}</td>
-                <td class="p-3 font-mono">${c.phone || "N/A"}</td>
-                <td class="p-3 text-[11px] opacity-75">${enrolled}</td>
-                <td class="p-3">
-                  <input type="number" id="crm-limit-${cId}" value="${limit}" class="w-24 input-theme border rounded-lg p-1 font-bold text-xs" />
-                </td>
-                <td class="p-3 font-black text-rose-400">₹0</td>
-                <td class="p-3 text-center flex items-center justify-center gap-1.5">
-                  <button onclick="updateCrmLimit('${cId}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                  <button onclick="deleteCrmCustomer('${cId}')" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold px-2.5 py-1 rounded-lg text-xs cursor-pointer">Delete</button>
-                </td>
-              </tr>`;
-          });
-          document.getElementById("crm-table-body").innerHTML =
-            html ||
-            "<tr><td colspan='6' class='p-4 text-center opacity-60'>No CRM records found.</td></tr>";
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
       async function updateCrmLimit(cId) {
         const val = Number(document.getElementById(`crm-limit-${cId}`).value);
         try {
@@ -1388,7 +1586,7 @@ let currentCatalogFilter = 'all';
             .collection("customers_rows")
             .doc(cId)
             .update({ custom_credit_limit: val });
-          alert("Credit limit updated successfully!");
+          alert("Credit limit saved successfully!");
           loadCRMData();
         } catch (e) {
           alert("Error: " + e.message);
@@ -1422,10 +1620,52 @@ let currentCatalogFilter = 'all';
         document.getElementById("item-category-input").value = category;
         document.getElementById("menuItemModal").classList.remove("hidden");
       }
+
+      async function promptAndDownloadQRCode(
+        buildingName,
+        blockNo,
+        bMode,
+        deliveryCharge,
+      ) {
+        const floorNo = prompt(
+          `Enter Floor / Room Name for ${buildingName}:`,
+          "First Floor",
+        );
+        if (!floorNo) return;
+
+        const tempDiv = document.createElement("div");
+        tempDiv.style.display = "none";
+        document.body.appendChild(tempDiv);
+
+        const qrTargetUrl = `https://tasteasnacks.in/index.html?building=${encodeURIComponent(buildingName)}&block=${encodeURIComponent(blockNo)}&floor=${encodeURIComponent(floorNo)}&mode=${encodeURIComponent(bMode)}&charge=${deliveryCharge}`;
+
+        new QRCode(tempDiv, {
+          text: qrTargetUrl,
+          width: 300,
+          height: 300,
+        });
+
+        setTimeout(() => {
+          const qrCanvas = tempDiv.querySelector("canvas");
+          if (!qrCanvas) {
+            alert("QR Generation failed. Please try again.");
+            document.body.removeChild(tempDiv);
+            return;
+          }
+
+          const imageURL = qrCanvas.toDataURL("image/png");
+          const a = document.createElement("a");
+          a.href = imageURL;
+          a.download = `QR_${buildingName}_${floorNo}.png`.replace(/\s+/g, "_");
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          document.body.removeChild(tempDiv);
+        }, 300);
+      }
+
       async function saveCatalogItem() {
-        const id =
-          document.getElementById("edit-item-id-input")?.value ||
-          document.getElementById("edit-item-id").value;
+        const id = document.getElementById("edit-item-id")?.value;
         const name = document.getElementById("item-name-input").value.trim();
         const basePrice = Number(
           document.getElementById("item-price-input").value,
@@ -1450,7 +1690,9 @@ let currentCatalogFilter = 'all';
         document.getElementById("menuItemModal").classList.add("hidden");
         loadCatalogGrid();
       }
+
       async function deleteCatalogItem(id) {
+        id = id || document.getElementById("edit-item-id").value;
         if (!confirm("Delete item?")) return;
         await db.collection("menu_items_rows").doc(id).delete();
         loadCatalogGrid();
