@@ -44,23 +44,78 @@
         color: #0f172a;
         border-color: #cbd5e1;
       }
-      @keyframes flash-banner {
+      /* Veg & Non-Veg Symbol Styling */
+      .veg-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 10px;
+        height: 10px;
+        border: 1.5px solid #16a34a;
+        border-radius: 2px;
+        background: #ffffff;
+        flex-shrink: 0;
+      }
+      .veg-dot {
+        width: 3px;
+        height: 3px;
+        background-color: #16a34a;
+        border-radius: 50%;
+      }
+      .nonveg-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 10px;
+        height: 10px;
+        border: 1.5px solid #dc2626;
+        border-radius: 2px;
+        background: #ffffff;
+        flex-shrink: 0;
+      }
+      .nonveg-dot {
+        width: 3px;
+        height: 3px;
+        background-color: #dc2626;
+        border-radius: 50%;
+      }
+      @keyframes flash-red-alert {
         0%,
         100% {
-          background-color: rgba(245, 158, 11, 0.15);
-          border-color: rgba(245, 158, 11, 0.6);
+          background-color: rgba(239, 68, 68, 0.2);
+          border-color: rgba(239, 68, 68, 0.6);
         }
         50% {
-          background-color: rgba(245, 158, 11, 0.35);
-          border-color: rgba(245, 158, 11, 1);
+          background-color: rgba(239, 68, 68, 0.45);
+          border-color: rgba(239, 68, 68, 1);
         }
       }
-      .animate-flash-banner {
-        animation: flash-banner 1.5s infinite;
+      .animate-flash-red {
+        animation: flash-red-alert 1.2s infinite;
+      }
+      @keyframes party-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+      }
+      .animate-party {
+        animation: party-pulse 2s infinite ease-in-out;
+      }
+      input[name="payment-method"]:checked + span {
+        color: #d97706;
+      }
+      label:has(input[name="payment-method"]:checked) {
+        border: 2px solid #f59e0b !important;
+        background-color: rgba(245, 158, 11, 0.08);
       }
     </style>
   </head>
-  <body class="flex flex-col min-h-screen pb-28">
+  <body class="flex flex-col min-h-screen pb-32">
+    <!-- APP WRAPPER -->
     <div id="app-wrapper" class="flex flex-col flex-1">
       <div class="flex flex-col items-center justify-center min-h-screen p-4">
         <div
@@ -91,40 +146,6 @@
             CLICK TO OPEN QR SCANNER 🚀
           </button>
         </div>
-      </div>
-    </div>
-
-    <!-- POPUP NOTIFICATION MODAL -->
-    <div
-      id="popup-modal"
-      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
-    >
-      <div
-        class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 text-center border-2 border-amber-500/50 shadow-2xl"
-      >
-        <div
-          id="popup-icon"
-          class="w-14 h-14 rounded-full bg-amber-500/20 text-amber-600 mx-auto flex items-center justify-center text-2xl font-black"
-        >
-          🎉
-        </div>
-        <h3
-          id="popup-title"
-          class="font-extrabold text-base uppercase text-amber-700"
-        >
-          Notification
-        </h3>
-        <p id="popup-message" class="text-xs opacity-80 leading-relaxed">
-          Message content goes here.
-        </p>
-        <button
-          onclick="
-            document.getElementById('popup-modal').classList.add('hidden')
-          "
-          class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase tracking-wider cursor-pointer shadow-md"
-        >
-          Got It 👍
-        </button>
       </div>
     </div>
 
@@ -211,9 +232,7 @@
             ✕
           </button>
         </div>
-
         <div class="space-y-4">
-          <!-- 1. Ledger Dues & Credit Summary -->
           <div
             class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3"
           >
@@ -222,7 +241,7 @@
                 <p class="text-[9px] uppercase font-bold text-amber-600">
                   Credit Limit
                 </p>
-                <p class="text-sm font-black" id="ledger-credit-limit">₹0</p>
+                <p class="text-sm font-black" id="ledger-credit-limit">₹50</p>
               </div>
               <div>
                 <p class="text-[9px] uppercase font-bold text-rose-600">
@@ -243,7 +262,7 @@
                   class="text-sm font-black text-emerald-600"
                   id="ledger-available-limit"
                 >
-                  ₹0
+                  ₹50
                 </p>
               </div>
             </div>
@@ -252,11 +271,9 @@
               id="pay-dues-btn"
               class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase shadow-md cursor-pointer transition hidden"
             >
-              Pay Dues via UPI ⚡
+              Pay Clear Dues via UPI ⚡
             </button>
           </div>
-
-          <!-- 2. Recent Order History -->
           <div class="space-y-2">
             <h4 class="text-xs font-bold uppercase opacity-75">
               Recent Order History
@@ -270,8 +287,6 @@
               </p>
             </div>
           </div>
-
-          <!-- 3. Profile Details Edit -->
           <div
             class="p-4 rounded-2xl glass-card space-y-2 border border-slate-200"
           >
@@ -303,6 +318,97 @@
       </div>
     </div>
 
+    <!-- BULK ENQUIRY MODAL -->
+    <div
+      id="bulk-modal"
+      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 border border-amber-500/30"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-200 pb-2"
+        >
+          <h3 class="font-extrabold text-xs uppercase text-amber-600">
+            🎉 Special Price / Party Enquiry
+          </h3>
+          <button
+            onclick="
+              document.getElementById('bulk-modal').classList.add('hidden')
+            "
+            class="font-bold text-xs cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="space-y-3">
+          <p class="text-[11px] font-bold text-slate-700 leading-relaxed">
+            Planning a celebration, event, or office party? Get
+            <span class="text-amber-600 font-black">Special Prices</span> for
+            bulk orders & flask tea!
+          </p>
+          <div>
+            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1"
+              >Event / Bulk Requirements (Qty, Items, Time)</label
+            >
+            <textarea
+              id="bulk-notes"
+              placeholder="Birthday party, 30 tea flasks & samosas needed..."
+              class="w-full input-theme border rounded-xl px-3 py-2 text-xs font-bold h-24 resize-none"
+            ></textarea>
+          </div>
+          <button
+            onclick="sendBulkEnquiryWhatsApp()"
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow flex items-center justify-center gap-2"
+          >
+            <i class="fa-brands fa-whatsapp text-sm"></i> Send Enquiry via
+            WhatsApp 🚀
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDIT LIMIT WARNING POPUP MODAL -->
+    <div
+      id="credit-limit-modal"
+      class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 border-2 border-rose-500/50 shadow-2xl text-center"
+      >
+        <div
+          class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-600 flex items-center justify-center mx-auto text-xl font-black"
+        >
+          ⚠️
+        </div>
+        <h3 class="font-extrabold text-sm uppercase text-rose-600">
+          Credit Limit Exceeded
+        </h3>
+        <p id="credit-limit-msg" class="text-xs opacity-80 leading-relaxed">
+          Your order value exceeds your available credit limit. Please pay
+          online via UPI to proceed.
+        </p>
+        <div class="space-y-2 pt-2">
+          <button
+            onclick="payViaUPIFromModal()"
+            class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs uppercase tracking-wider cursor-pointer shadow-lg"
+          >
+            Pay Now via UPI ⚡
+          </button>
+          <button
+            onclick="
+              document
+                .getElementById('credit-limit-modal')
+                .classList.add('hidden')
+            "
+            class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 rounded-2xl text-xs uppercase cursor-pointer"
+          >
+            Close ✕
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- CHECKOUT MODAL -->
     <div
       id="checkout-modal"
@@ -317,10 +423,11 @@
           <div>
             <h3
               class="font-extrabold text-sm uppercase tracking-wider text-amber-600"
+              id="checkout-modal-title"
             >
               Order Confirmation
             </h3>
-            <p class="text-[11px] opacity-75">
+            <p class="text-[11px] opacity-75" id="checkout-modal-subtitle">
               Building & Floor delivery verification
             </p>
           </div>
@@ -333,7 +440,6 @@
             ✕
           </button>
         </div>
-
         <div class="space-y-4">
           <div>
             <label
@@ -347,7 +453,6 @@
               class="w-full input-theme border rounded-2xl px-4 py-3 text-xs outline-none font-bold opacity-90 cursor-not-allowed"
             />
           </div>
-
           <div class="space-y-2">
             <label class="block text-[10px] font-extrabold uppercase opacity-75"
               >Review Items</label
@@ -357,26 +462,40 @@
               class="space-y-2 p-3 rounded-2xl glass-card max-h-40 overflow-y-auto"
             ></div>
           </div>
-
+          <div
+            id="available-balance-banner"
+            class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex justify-between items-center text-xs font-bold"
+          >
+            <span>Available Credit Balance:</span>
+            <span id="modal-available-balance" class="text-amber-600 font-black"
+              >₹0</span
+            >
+          </div>
           <div class="space-y-2">
             <label class="block text-[10px] font-extrabold uppercase opacity-75"
               >Payment Mode</label
             >
             <div class="grid grid-cols-2 gap-3">
               <label
-                class="flex items-center gap-2.5 p-3 rounded-2xl glass-card border border-amber-500/50 cursor-pointer"
+                class="flex flex-col p-3.5 rounded-2xl glass-card border border-slate-300 cursor-pointer transition"
               >
-                <input
-                  type="radio"
-                  name="payment-method"
-                  value="Pay Later"
-                  checked
-                  class="accent-amber-500"
-                />
-                <span class="text-xs font-bold">📋 Pay Later / Ledger</span>
+                <div class="flex items-center gap-2.5">
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value="Pay Later"
+                    checked
+                    class="accent-amber-500"
+                  />
+                  <span class="text-xs font-bold">📋 Pay Later</span>
+                </div>
+                <span
+                  class="text-[10px] font-semibold text-emerald-600 mt-1 pl-5"
+                  >Credit Order</span
+                >
               </label>
               <label
-                class="flex items-center gap-2.5 p-3 rounded-2xl glass-card cursor-pointer"
+                class="flex items-center gap-2.5 p-3.5 rounded-2xl glass-card border border-slate-300 cursor-pointer transition"
               >
                 <input
                   type="radio"
@@ -384,17 +503,17 @@
                   value="UPI"
                   class="accent-amber-500"
                 />
-                <span class="text-xs font-bold">⚡ Razorpay UPI</span>
+                <span class="text-xs font-bold">⚡ Pay Now (UPI)</span>
               </label>
             </div>
           </div>
         </div>
-
         <button
           onclick="submitOrderToFirestore()"
-          class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow-xl shadow-amber-500/20 cursor-pointer transition"
+          id="confirm-order-btn"
+          class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black py-4 rounded-2xl text-xs uppercase tracking-wider shadow-xl shadow-amber-500/20 cursor-pointer transition"
         >
-          Confirm 1-Tap Order 🚀
+          CONFIRM ORDER 🚀
         </button>
       </div>
     </div>
@@ -412,56 +531,63 @@
       };
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
-      const messaging = firebase.messaging();
+
+      function getFormattedDate(dateObj) {
+        return dateObj.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
 
       const urlParams = new URLSearchParams(window.location.search);
-      let qrBuilding = urlParams.get("building") || "";
-      let qrBlock = urlParams.get("block") || "";
-      let qrFloor = urlParams.get("floor") || "";
-      let qrRoom = urlParams.get("room") || "";
-      let qrMode = urlParams.get("mode") || "";
-      let qrDeliveryCharge = Number(urlParams.get("charge") || 0);
+      let qrBuilding =
+        urlParams.get("building") ||
+        localStorage.getItem("tastea_building") ||
+        "";
+      let qrBlock =
+        urlParams.get("block") || localStorage.getItem("tastea_block") || "";
+      let qrFloor =
+        urlParams.get("floor") || localStorage.getItem("tastea_floor") || "";
+      let qrRoom =
+        urlParams.get("room") || localStorage.getItem("tastea_room") || "";
+      let qrMode =
+        urlParams.get("mode") ||
+        localStorage.getItem("tastea_mode") ||
+        "scheduled";
+      let qrDeliveryCharge = Number(
+        urlParams.get("charge") || localStorage.getItem("tastea_charge") || 0,
+      );
 
       if (qrBuilding) {
         localStorage.setItem("tastea_building", qrBuilding);
         localStorage.setItem("tastea_block", qrBlock);
         localStorage.setItem("tastea_floor", qrFloor);
         localStorage.setItem("tastea_room", qrRoom);
-        localStorage.setItem("tastea_mode", qrMode || "scheduled");
+        localStorage.setItem("tastea_mode", qrMode);
         localStorage.setItem("tastea_charge", qrDeliveryCharge);
-      } else {
-        qrBuilding = localStorage.getItem("tastea_building") || "";
-        qrBlock = localStorage.getItem("tastea_block") || "";
-        qrFloor = localStorage.getItem("tastea_floor") || "";
-        qrRoom = localStorage.getItem("tastea_room") || "";
-        qrMode = localStorage.getItem("tastea_mode") || "scheduled";
-        qrDeliveryCharge = Number(localStorage.getItem("tastea_charge") || 0);
       }
-
       let todaysSpecialCache = [];
       let menuOfMonthCache = [];
       let cart = {};
       let activeCategory = "Snack";
-      let globalCreditLimit = 0;
-      let currentUnpaidDuesAmount = 0;
       let buildingTimings = { closedTime: "12:00", deliveryTime: "16:00" };
       let buildingPricesMap = {};
+      let currentUnpaidDues = 0;
+      let customerCreditLimit = 50;
+      let availableCreditBalance = 50;
 
       function formatTimeTo12Hour(time24) {
         if (!time24) return "12:00 PM";
         let timeStr = String(time24).trim();
-        if (!timeStr.includes(":")) {
-          timeStr += ":00";
-        }
+        if (!timeStr.includes(":")) timeStr += ":00";
         let parts = timeStr.split(":");
         let hours = Number(parts[0]) || 0;
         let minutes = Number(parts[1]) || 0;
-
         let period = hours >= 12 ? "PM" : "AM";
         hours = hours % 12;
         hours = hours ? hours : 12;
-        let formattedMinutes = minutes < 10 ? "0" + minutes : minutes;
-        return `${hours}:${formattedMinutes} ${period}`;
+        return `${hours}:${minutes < 10 ? "0" + minutes : minutes} ${period}`;
       }
 
       function checkIfBatchClosed(buildingClosedTime) {
@@ -471,28 +597,38 @@
         let [closeHour, closeMinute] = timeStr.split(":").map(Number);
 
         const now = new Date();
-        const currentHours = now.getHours();
-        const currentMinutes = now.getMinutes();
-        const currentTimeVal = currentHours * 60 + currentMinutes;
-        const closeTimeVal = (closeHour || 12) * 60 + (closeMinute || 0);
+        const currentHour = now.getHours();
 
+        // Midnight Reset (12:00 AM to 5:00 AM) automatically re-opens storefront for the new day
+        if (currentHour >= 0 && currentHour < 5) {
+          return false;
+        }
+
+        const currentTimeVal = currentHour * 60 + now.getMinutes();
+        const closeTimeVal = (closeHour || 12) * 60 + (closeMinute || 0);
         return currentTimeVal >= closeTimeVal;
       }
 
       window.addEventListener("DOMContentLoaded", async () => {
-        if (!qrBuilding) return;
+        if (!qrBuilding) {
+          return;
+        }
 
         const savedPhone = localStorage.getItem("tastea_user_phone");
         if (!savedPhone) {
           document.getElementById("auth-modal").classList.remove("hidden");
+          return;
         } else {
-          checkAndRegisterCustomer(
+          await checkAndRegisterCustomer(
             localStorage.getItem("tastea_user_name") || "Guest",
             savedPhone,
           );
-          registerDeviceToken(savedPhone);
         }
 
+        initializeStorefront();
+      });
+
+      async function initializeStorefront() {
         try {
           const bSnap = await db
             .collection("buildings_rows")
@@ -513,6 +649,8 @@
           console.error(e);
         }
 
+        await fetchCustomerLedgerData();
+
         const isBatchClosed = checkIfBatchClosed(buildingTimings.closedTime);
         const displayCutoffTime = formatTimeTo12Hour(
           buildingTimings.closedTime,
@@ -520,120 +658,110 @@
         const displayDeliveryTime = formatTimeTo12Hour(
           buildingTimings.deliveryTime,
         );
+        const todayDateFormatted = getFormattedDate(new Date());
 
-        const locationDisplayStr = [qrBuilding, qrBlock, qrFloor, qrRoom]
+        let bannerHtml = isBatchClosed
+          ? `
+                      <div class="p-4 rounded-3xl bg-gradient-to-r from-rose-950 via-slate-900 to-slate-900 text-white border-2 border-rose-500/50 space-y-1 shadow-xl animate-flash-red text-center">
+                        <p class="text-xs font-black tracking-widest text-rose-400 uppercase">TODAY'S ORDER CLOSED AT ${displayCutoffTime}</p>
+                        <h2 class="text-sm font-extrabold uppercase text-rose-200 tracking-wider">MEET YOU TOMORROW</h2>
+                      </div>`
+          : `
+                      <div class="p-3.5 rounded-2xl border-2 border-amber-500 shadow-lg text-center space-y-1">
+                        <p class="text-xs font-black text-slate-900">⏰ Order Closing: ${displayCutoffTime} | Delivery: ${displayDeliveryTime}</p>
+                      </div>`;
+
+        let bulkPartyBannerHtml = `
+                      <div onclick="document.getElementById('bulk-modal').classList.remove('hidden')" class="p-4 rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 shadow-xl flex items-center justify-between px-5 cursor-pointer animate-party border-2 border-amber-300">
+                        <div class="flex items-center gap-3">
+                          <span class="text-xl">🎉</span>
+                          <div>
+                            <h3 class="text-xs font-black uppercase tracking-wider">Celebrations, Events & Parties?</h3>
+                            <p class="text-[10px] font-bold opacity-90">Special Prices for Bulk Orders & Flask Tea! 📦</p>
+                          </div>
+                        </div>
+                        <span class="bg-slate-950 text-amber-400 text-[10px] font-black px-3 py-2 rounded-xl shadow uppercase flex-shrink-0">Enquire</span>
+                      </div>`;
+
+        let locationSubtitle = [
+          qrBuilding,
+          qrFloor,
+          qrRoom ? `Rm ${qrRoom}` : "",
+          qrBlock,
+        ]
           .filter(Boolean)
           .join(" • ");
+        let mainContentHtml = `
+                      ${bannerHtml}
+                      <div class="space-y-2">
+                        <div class="flex justify-between items-center px-1">
+                          <h2 class="text-xs font-extrabold uppercase tracking-widest opacity-60">Explore Categories</h2>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                         <!-- Ensure your button matches your exact scanner function name -->
+                          <button onclick="filterCategory('Snack')" id="cat-btn-Snack" class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-1.5 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=100&auto=format&fit=crop&q=80" class="w-10 h-10 rounded-xl object-cover shadow" />
+                            <span class="text-xs font-extrabold">Snack</span>
+                          </button>
+                          <button onclick="filterCategory('Beverage')" id="cat-btn-Beverage" class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-1.5 text-center transition cursor-pointer opacity-75">
+                            <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=100&auto=format&fit=crop&q=80" class="w-10 h-10 rounded-xl object-cover shadow" />
+                            <span class="text-xs font-extrabold">Beverage</span>
+                          </button>
+                          <button onclick="filterCategory('Food')" id="cat-btn-Food" class="cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-1.5 text-center transition cursor-pointer opacity-75">
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=100&auto=format&fit=crop&q=80" class="w-10 h-10 rounded-xl object-cover shadow" />
+                            <span class="text-xs font-extrabold">Food</span>
+                          </button>
+                        </div>
+                      </div>
 
-        let bannerHtml = "";
-        if (isBatchClosed) {
-          bannerHtml = `
-            <div class="p-4 rounded-3xl bg-rose-500/10 border-2 border-rose-500 text-center space-y-1.5 shadow-lg">
-              <p class="text-[10px] font-black uppercase text-rose-600 tracking-wider">🔒 Batch Closed for Today (${locationDisplayStr})</p>
-              <p class="text-xs font-black text-slate-900">Order Closed Time (${displayCutoffTime}) has passed.</p>
-              <p class="text-xs font-black text-rose-600 block">See you tomorrow @ 8:00 AM</p>
-            </div>`;
-        } else {
-          bannerHtml = `
-            <div class="p-3.5 rounded-2xl border-2 border-amber-500 animate-flash-banner shadow-lg text-center space-y-1">
-              <p class="text-[10px] font-black uppercase text-amber-800 tracking-wider">🏢 Active Scan: ${locationDisplayStr}</p>
-              <p class="text-xs font-black text-slate-900">⏰ Order Closing Time: ${displayCutoffTime} | Delivery: ${displayDeliveryTime}</p>
-            </div>`;
-        }
+                      <div class="space-y-3">
+                        <h2 id="special-section-title" class="text-xs font-extrabold uppercase tracking-widest text-amber-600 px-1">⭐ Today's Special (${todayDateFormatted})</h2>
+                        <div id="storefront-menu-grid" class="grid grid-cols-1 gap-3.5">
+                          <div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">Loading items...</div>
+                        </div>
+                      </div>
 
-        const userNameDisplay = "My Account";
+                      ${bulkPartyBannerHtml}
+
+                      <div class="space-y-3 pt-2">
+                        <h2 class="text-xs font-extrabold uppercase tracking-widest text-amber-600 px-1">👨‍🍳 Chef Special Menus</h2>
+                        <div id="menu-of-month-grid" class="grid grid-cols-3 gap-2.5">
+                          <p class="text-xs opacity-60 col-span-3 text-center py-2">Loading chef menus...</p>
+                        </div>
+                      </div>`;
 
         document.getElementById("app-wrapper").innerHTML = `
-          <header class="glass-header sticky top-0 z-40 px-3 py-3">
-            <div class="max-w-md mx-auto flex justify-between items-center">
-              <div class="flex items-center space-x-2.5">
-                <img src="logo.png" alt="Tastea Logo" class="w-9 h-9 rounded-xl object-cover shadow-md border border-amber-500/30" />
-                <div>
-                  <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
-                    Tastea <span class="text-[9px] bg-amber-500/20 text-amber-600 px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider">${qrMode.toUpperCase()}</span>
-                  </h1>
-                  <p class="text-[10px] text-amber-600 font-medium truncate max-w-[150px]">${locationDisplayStr}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="openAccountModal()" class="glass-card px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-inner">
-                  <i class="fa-solid fa-user-gear text-amber-600"></i> <span id="user-display-name">${userNameDisplay}</span>
-                </button>
-              </div>
-            </div>
-          </header>
-        
-          <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">
-            ${bannerHtml}
-
-            <div class="space-y-2">
-              <div class="flex justify-between items-center px-1">
-                <h2 class="text-xs font-extrabold uppercase tracking-widest opacity-60">Explore Categories</h2>
-                <span class="text-[10px] text-amber-600 font-bold">Fresh & Hot ☕</span>
-              </div>
-              <div class="grid grid-cols-3 gap-3">
-                <button onclick="filterCategory('Snack')" id="cat-btn-Snack" class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg">
-                  <div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md border border-amber-500/30">
-                    <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80" alt="Snacks" class="w-full h-full object-cover" />
-                  </div>
-                  <span class="text-xs font-extrabold">Snack</span>
-                </button>
-                <button onclick="filterCategory('Beverage')" id="cat-btn-Beverage" class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75">
-                  <div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md border border-amber-500/30">
-                    <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=150&auto=format&fit=crop&q=80" alt="Beverage" class="w-full h-full object-cover" />
-                  </div>
-                  <span class="text-xs font-extrabold">Beverage</span>
-                </button>
-                <button onclick="filterCategory('Food')" id="cat-btn-Food" class="cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75">
-                  <div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md border border-amber-500/30">
-                    <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=150&auto=format&fit=crop&q=80" alt="Food" class="w-full h-full object-cover" />
-                  </div>
-                  <span class="text-xs font-extrabold">Food</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-3">
-              <h2 class="text-xs font-extrabold uppercase tracking-widest text-amber-600 px-1">⭐ Today's Special</h2>
-              <div id="storefront-menu-grid" class="grid grid-cols-1 gap-3.5">
-                <div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">Loading Today's Special...</div>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-3xl bg-gradient-to-r from-amber-500/20 to-indigo-500/20 border border-amber-500/40 text-center space-y-2 shadow-md">
-              <h4 class="font-black text-xs uppercase text-amber-800">🎉 Planning a Party or Bulk Meeting Order?</h4>
-              <p class="text-[11px] opacity-75">Get custom flasks, catering packages, and bulk snack boxes for your office or event.</p>
-              <button onclick="openBulkEnquiryWhatsApp()" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-black px-5 py-2.5 rounded-2xl text-xs uppercase shadow cursor-pointer transition">
-                💬 Bulk Order Party Enquiry
-              </button>
-            </div>
-
-            <div class="space-y-3 pt-2">
-              <h2 class="text-xs font-extrabold uppercase tracking-widest opacity-60 px-1">📅 Menu of the Month (Upcoming Catalog)</h2>
-              <div id="menu-of-month-grid" class="grid grid-cols-3 gap-2.5">
-                <p class="text-xs opacity-60 col-span-3 text-center py-2">Loading upcoming items...</p>
-              </div>
-            </div>
-          </main>
-
-          <div id="floating-cart-bar" class="fixed bottom-4 left-0 right-0 z-40 px-4 hidden">
-            <div class="max-w-md mx-auto glass-card p-3.5 rounded-3xl shadow-2xl flex justify-between items-center border border-amber-500/30">
-              <div class="flex items-center gap-3 pl-2">
-                <div class="w-10 h-10 rounded-2xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-sm shadow-md" id="cart-item-count">0</div>
-                <div>
-                  <p class="text-[11px] opacity-75 font-bold uppercase tracking-wider">Total Amount</p>
-                  <p class="text-base font-black text-amber-600" id="cart-total-price">₹0</p>
-                </div>
-              </div>
-              <button onclick="openCheckoutModal()" class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black px-6 py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/25 transition cursor-pointer flex items-center gap-2">
-                <span>Review Order</span> <i class="fa-solid fa-arrow-right"></i>
-              </button>
-            </div>
-          </div>
-        `;
+                      <header class="glass-header sticky top-0 z-40 px-3 py-3">
+                        <div class="max-w-md mx-auto flex justify-between items-center">
+                          <div class="flex items-center space-x-2.5">
+                            <img src="logo.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover shadow-md border border-amber-500/30" />
+                            <div>
+                              <h1 class="font-extrabold text-xs tracking-tight">Tastea <span class="text-[9px] bg-amber-500/20 text-amber-600 px-1.5 py-0.2 rounded-full uppercase">${qrMode}</span></h1>
+            <p class="text-[10px] text-amber-600 font-medium truncate max-w-[180px]">${locationSubtitle || "Select Location"}</p>                </div>
+                          </div>
+                          <button onclick="openAccountModal()" class="glass-card px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-user-gear text-amber-600"></i> <span id="user-display-name">My Account</span>
+                          </button>
+                        </div>
+                      </header>
+                      <main class="max-w-md mx-auto w-full p-4 space-y-5 flex-1">${mainContentHtml}</main>
+                      <div id="floating-cart-bar" class="fixed bottom-4 left-0 right-0 z-40 px-4 hidden">
+                        <div class="max-w-md mx-auto glass-card p-4 rounded-3xl shadow-2xl flex justify-between items-center border-2 border-amber-500/50 bg-white/95">
+                          <div class="flex items-center gap-3 pl-2">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-base shadow-md" id="cart-item-count">0</div>
+                            <div>
+                              <p class="text-[10px] opacity-75 font-bold uppercase" id="cart-bar-label">Total Amount</p>
+                              <p class="text-lg font-black text-amber-600" id="cart-total-price">₹0</p>
+                            </div>
+                          </div>
+                          <button onclick="openCheckoutModal()" class="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black px-7 py-3.5 rounded-2xl text-xs uppercase shadow-lg cursor-pointer flex items-center gap-2">
+                            <span>ORDER</span> <i class="fa-solid fa-arrow-right"></i>
+                          </button>
+                        </div>
+                      </div>`;
 
         loadStorefrontCatalogs();
-      });
+      }
 
       async function checkAndRegisterCustomer(name, phone) {
         try {
@@ -645,7 +773,7 @@
             await db.collection("customers_rows").add({
               name,
               phone,
-              custom_credit_limit: 0,
+              custom_credit_limit: 50,
               created_at: new Date().toISOString(),
             });
           }
@@ -654,72 +782,108 @@
         }
       }
 
-      async function registerDeviceToken(phone) {
+      async function fetchCustomerLedgerData() {
+        const phone = localStorage.getItem("tastea_user_phone");
+        if (!phone) return;
+        let cleanPhone = phone.replace(/\D/g, "");
+        if (cleanPhone.length >= 10) cleanPhone = cleanPhone.slice(-10);
+
         try {
-          const currentToken = await messaging
-            .getToken({
-              vapidKey: "BOM_PUBLIC_VAPID_KEY_OR_OMIT_IF_USING_COMPAT",
-            })
-            .catch(() => null);
-          if (currentToken) {
-            await db.collection("devices_rows").add({
-              phone,
-              fcm_token: currentToken,
-              registered_at: new Date().toISOString(),
-            });
-          }
+          const custSnap = await db.collection("customers_rows").get();
+          customerCreditLimit = 50;
+          custSnap.forEach((doc) => {
+            const c = doc.data();
+            let cPhone = (c.phone || "").replace(/\D/g, "");
+            if (cPhone.length >= 10) cPhone = cPhone.slice(-10);
+            if (cPhone === cleanPhone && c.custom_credit_limit !== undefined) {
+              customerCreditLimit = Number(c.custom_credit_limit);
+            }
+          });
+
+          const ordersSnap = await db.collection("orders_rows").get();
+          let unpaidDues = 0;
+          ordersSnap.forEach((doc) => {
+            const o = doc.data();
+            let oPhone = (o.phone || o.guestPhone || "").replace(/\D/g, "");
+            if (oPhone.length >= 10) oPhone = oPhone.slice(-10);
+
+            if (oPhone === cleanPhone) {
+              const total = Number(o.total_amount || o.total || 0);
+              const pStatus = (
+                o.payment_status ||
+                o.paymentStatus ||
+                ""
+              ).toLowerCase();
+              const pMethod = (
+                o.paymentMethod ||
+                o.payment_method ||
+                o.mode ||
+                ""
+              ).toLowerCase();
+              const isPaidNow =
+                pStatus.includes("paid") ||
+                pMethod.includes("online") ||
+                pMethod.includes("cash") ||
+                pMethod.includes("upi");
+
+              if (
+                !isPaidNow &&
+                total > 0 &&
+                (o.status || "").toLowerCase() !== "delivered"
+              ) {
+                unpaidDues += total;
+              }
+            }
+          });
+          currentUnpaidDues = unpaidDues;
+          availableCreditBalance = Math.max(
+            0,
+            customerCreditLimit - unpaidDues,
+          );
         } catch (e) {
-          console.log("FCM auto-registration in background:", e);
+          console.error(e);
         }
       }
 
       function startCameraScanner() {
         const triggerBtn = document.getElementById("scan-trigger-btn");
         const readerDiv = document.getElementById("reader");
-
         if (triggerBtn) triggerBtn.classList.add("hidden");
         if (readerDiv) readerDiv.classList.remove("hidden");
-
-        if (typeof Html5Qrcode === "undefined") {
-          showPopup(
-            "Scanner Error",
-            "QR Scanner library failed to load. Please check your internet connection and refresh the page.",
-            "❌",
-          );
-          if (triggerBtn) triggerBtn.classList.remove("hidden");
-          if (readerDiv) readerDiv.classList.add("hidden");
-          return;
-        }
-
         const html5QrCode = new Html5Qrcode("reader");
-        const qrConfig = { fps: 10, qrbox: { width: 250, height: 250 } };
-
         html5QrCode
           .start(
             { facingMode: "environment" },
-            qrConfig,
+            { fps: 10, qrbox: { width: 250, height: 250 } },
             (decodedText) => {
-              html5QrCode
-                .stop()
-                .then(() => {
-                  window.location.href = decodedText;
-                })
-                .catch(() => {
-                  window.location.href = decodedText;
-                });
+              html5QrCode.stop().then(() => {
+                window.location.href += decodedText;
+              });
             },
-            (errorMessage) => {},
           )
-          .catch((err) => {
-            console.error("Camera start error:", err);
-            showPopup(
-              "Camera Permission",
-              "Camera access was denied or is not supported on this browser. Please allow camera permissions in your settings.",
-              "⚠️",
-            );
+          .catch(() => {
             if (triggerBtn) triggerBtn.classList.remove("hidden");
             if (readerDiv) readerDiv.classList.add("hidden");
           });
+      }
+
+      async function verifyAndSaveUser() {
+        const name = document.getElementById("auth-name").value.trim();
+        const phone = document.getElementById("auth-phone").value.trim();
+        if (!name || phone.length < 10) {
+          alert("Please enter valid name and phone.");
+          return;
+        }
+        localStorage.setItem("tastea_user_name", name);
+        localStorage.setItem("tastea_user_phone", phone);
+        await db.collection("customers_rows").add({
+          name,
+          phone,
+          custom_credit_limit: 50,
+          created_at: new Date().toISOString(),
+        });
+        document.getElementById("auth-modal").classList.add("hidden");
+        initializeStorefront();
       }
 
       async function loadStorefrontCatalogs() {
@@ -745,12 +909,11 @@
         activeCategory = cat;
         ["Snack", "Beverage", "Food"].forEach((c) => {
           const btn = document.getElementById(`cat-btn-${c}`);
-          if (btn) {
+          if (btn)
             btn.className =
               c === cat
-                ? "cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg"
-                : "cat-card glass-card p-2.5 rounded-3xl flex flex-col items-center gap-2 text-center transition cursor-pointer hover:border-amber-500/40 opacity-75";
-          }
+                ? "cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-1.5 text-center transition cursor-pointer border border-amber-500/50 bg-amber-500/10 shadow-lg"
+                : "cat-card glass-card p-3 rounded-3xl flex flex-col items-center gap-1.5 text-center transition cursor-pointer opacity-75";
         });
         renderMenuGrid();
         renderMenuOfMonthGrid();
@@ -760,7 +923,6 @@
         const container = document.getElementById("storefront-menu-grid");
         if (!container) return;
         let html = "";
-
         const filtered = todaysSpecialCache.filter((i) =>
           (i.category || "")
             .toLowerCase()
@@ -768,88 +930,108 @@
         );
         const itemsToDisplay =
           filtered.length > 0 ? filtered : todaysSpecialCache;
+        const isBatchClosed = checkIfBatchClosed(buildingTimings.closedTime);
 
         itemsToDisplay.forEach((item) => {
           const basePrice = Number(item.basePrice || item.price || 30);
-          let itemPrice = basePrice;
-          if (buildingPricesMap[item.id] !== undefined)
-            itemPrice = Number(buildingPricesMap[item.id]);
+          const itemPrice =
+            buildingPricesMap &&
+            buildingPricesMap[item.id] !== undefined &&
+            buildingPricesMap[item.id] !== ""
+              ? Number(buildingPricesMap[item.id])
+              : basePrice;
 
+          let priceDisplayHtml =
+            itemPrice < basePrice
+              ? `<span class="line-through text-xs opacity-50 mr-1.5">₹${basePrice}</span> <span class="text-xs font-black text-amber-600">₹${itemPrice}</span>`
+              : `<span class="text-xs font-black text-amber-600">₹${itemPrice}</span>`;
+
+          const isNonVeg = (item.dietary || "").toLowerCase().includes("non");
+          const dietaryBadge = isNonVeg
+            ? `<span class="nonveg-symbol ml-1" title="Non-Veg"><span class="nonveg-dot"></span></span>`
+            : `<span class="veg-symbol ml-1" title="Veg"><span class="veg-dot"></span></span>`;
+
+          const imageUrl =
+            item.image ||
+            "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80";
           const qtyInCart = cart[item.id] ? cart[item.id].qty : 0;
-          const dietary = item.dietary || "Veg";
-          const dietaryColor = dietary.toLowerCase().includes("non")
-            ? "text-rose-600 bg-rose-500/10"
-            : "text-emerald-600 bg-emerald-500/10";
-          const hasDiscount = itemPrice < basePrice;
 
-          const isBatchClosed = checkIfBatchClosed(buildingTimings.closedTime);
-
-          let actionButtonHtml = "";
           if (isBatchClosed) {
-            actionButtonHtml = `
-              <div class="text-center">
-                <span class="text-[9px] font-black uppercase text-rose-500 bg-rose-500/10 px-2 py-1 rounded-xl block">Closed</span>
-                <span class="text-[9px] font-bold text-slate-500 mt-0.5 block">Opens Tomorrow @ 8:00 AM</span>
-              </div>`;
+            html += `<div class="glass-card p-3 rounded-3xl flex items-center gap-3 border border-slate-300 bg-slate-100/90 opacity-80 shadow-sm col-span-full">
+                          <img src="${imageUrl}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shadow-sm grayscale" />
+                          <div class="space-y-0.5 flex-1">
+                            <h4 class="font-bold text-xs text-slate-700">${item.name} ${dietaryBadge}</h4>
+                            <p class="text-[10px] font-black text-slate-500">${priceDisplayHtml}</p>
+                          </div>
+                          <span class="px-3 py-1 bg-rose-600 text-white font-black text-[9px] uppercase rounded-xl animate-flash-red flex-shrink-0 shadow">CLOSED TODAY</span>
+                        </div>`;
           } else {
-            actionButtonHtml =
+            const btnHtml =
               qtyInCart === 0
-                ? `<button onclick="addToCart('${item.id}', '${item.name}', ${itemPrice})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shadow-md shadow-amber-500/20 cursor-pointer transition">+ Add</button>`
-                : `<div class="flex items-center gap-2 glass-card border border-amber-500/30 px-2.5 py-1.5 rounded-2xl">
-                   <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-amber-500/20 text-amber-600 font-black text-xs flex items-center justify-center cursor-pointer">-</button>
-                   <span class="text-xs font-black w-4 text-center">${qtyInCart}</span>
-                   <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center cursor-pointer">+</button>
-                 </div>`;
+                ? `<button onclick="addToCart('${item.id}', '${item.name}', ${itemPrice})" class="bg-amber-500 text-slate-950 font-black px-4 py-2 rounded-2xl text-xs cursor-pointer shadow">Add</button>`
+                : `<div class="flex items-center gap-2 glass-card px-2 py-1 rounded-2xl">
+                             <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-xl bg-amber-500/20 text-amber-600 font-bold cursor-pointer">-</button>
+                             <span class="text-xs font-black">${qtyInCart}</span>
+                             <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-xl bg-amber-500 text-slate-950 font-bold cursor-pointer">+</button>
+                           </div>`;
+            html += `<div class="glass-card p-4 rounded-3xl flex items-center gap-4 border-2 border-amber-500/40 shadow-lg col-span-full">
+                          <img src="${imageUrl}" class="w-16 h-16 rounded-2xl object-cover border border-amber-500/30 shadow-md" />
+                          <div class="space-y-1 flex-1">
+                            <h3 class="font-extrabold text-sm">${item.name} ${dietaryBadge}</h3>
+                            <p>${priceDisplayHtml}</p>
+                          </div>
+                          <div>${btnHtml}</div>
+                        </div>`;
           }
-
-          html += `
-            <div class="glass-card p-4 rounded-3xl flex items-center gap-4 transition hover:border-amber-500/40 border-2 border-amber-500/40 shadow-lg">
-              <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-16 h-16 rounded-2xl object-cover border border-amber-500/30 shadow-md flex-shrink-0" />
-              <div class="space-y-1 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md">${item.category || activeCategory}</span>
-                  <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${dietaryColor}">${dietary}</span>
-                </div>
-                <h3 class="font-extrabold text-sm">${item.name}</h3>
-                <div class="flex items-center gap-2">
-                  <p class="text-xs font-black text-amber-600">₹${itemPrice}</p>
-                  ${hasDiscount ? `<p class="text-[10px] line-through opacity-50 font-bold">₹${basePrice}</p>` : ""}
-                </div>
-              </div>
-              <div>
-                ${actionButtonHtml}
-              </div>
-            </div>`;
         });
+        container.className = isBatchClosed
+          ? "grid grid-cols-1 gap-2.5"
+          : "grid grid-cols-1 gap-3.5";
         container.innerHTML =
           html ||
-          `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs">No Today's Special items available right now.</div>`;
+          `<div class="glass-card p-6 rounded-3xl text-center opacity-60 text-xs col-span-full">No items available.</div>`;
       }
 
       function renderMenuOfMonthGrid() {
         const container = document.getElementById("menu-of-month-grid");
         if (!container) return;
         let html = "";
-        const filtered = menuOfMonthCache.filter((i) =>
+        const filteredChef = menuOfMonthCache.filter((i) =>
           (i.category || "")
             .toLowerCase()
             .includes(activeCategory.toLowerCase()),
         );
-        const itemsToDisplay =
-          filtered.length > 0 ? filtered : menuOfMonthCache;
+        const chefItemsToDisplay =
+          filteredChef.length > 0 ? filteredChef : menuOfMonthCache;
 
-        itemsToDisplay.forEach((item) => {
+        chefItemsToDisplay.forEach((item) => {
           const basePrice = Number(item.basePrice || item.price || 30);
-          html += `
-            <div class="glass-card p-2 rounded-2xl flex flex-col items-center text-center space-y-1.5 border border-slate-200">
-              <img src="${item.image || "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"}" class="w-full h-20 rounded-xl object-cover border border-slate-200 shadow-sm" />
-              <h4 class="font-bold text-[11px] truncate w-full">${item.name}</h4>
-              <p class="text-[10px] font-black text-amber-600">₹${basePrice}</p>
-            </div>`;
+          const itemPrice =
+            buildingPricesMap &&
+            buildingPricesMap[item.id] !== undefined &&
+            buildingPricesMap[item.id] !== ""
+              ? Number(buildingPricesMap[item.id])
+              : basePrice;
+
+          let priceDisplayHtml = `<span class="text-[10px] font-black text-amber-600">₹${itemPrice}</span>`;
+          const isNonVeg = (item.dietary || "").toLowerCase().includes("non");
+          const dietaryBadge = isNonVeg
+            ? `<span class="nonveg-symbol" title="Non-Veg"><span class="nonveg-dot"></span></span>`
+            : `<span class="veg-symbol" title="Veg"><span class="veg-dot"></span></span>`;
+
+          const imageUrl =
+            item.image ||
+            "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80";
+
+          html += `<div class="glass-card p-2.5 rounded-2xl flex flex-col items-center text-center space-y-1 border border-slate-200 shadow-sm">
+                        <img src="${imageUrl}" class="w-12 h-12 rounded-xl object-cover shadow-sm border border-slate-200" />
+                        <h4 class="font-bold text-[11px] truncate w-full flex items-center justify-center gap-1"><span class="truncate">${item.name}</span> ${dietaryBadge}</h4>
+                        <p>${priceDisplayHtml}</p>
+                      </div>`;
         });
         container.innerHTML =
           html ||
-          `<p class='text-xs opacity-60 col-span-3 text-center py-2'>No upcoming items.</p>`;
+          `<p class='text-xs opacity-60 col-span-3 text-center py-2'>No chef menus available.</p>`;
       }
 
       function addToCart(id, name, price) {
@@ -859,9 +1041,10 @@
       }
 
       function updateCartQty(id, delta) {
-        if (!cart[id]) return;
-        cart[id].qty += delta;
-        if (cart[id].qty <= 0) delete cart[id];
+        if (cart[id]) {
+          cart[id].qty += delta;
+          if (cart[id].qty <= 0) delete cart[id];
+        }
         updateCartUI();
         renderMenuGrid();
       }
@@ -873,262 +1056,167 @@
           totalQty += i.qty;
           totalPrice += i.price * i.qty;
         });
-        const countEl = document.getElementById("cart-item-count");
-        const priceEl = document.getElementById("cart-total-price");
-        const barEl = document.getElementById("floating-cart-bar");
-        if (countEl) countEl.innerText = totalQty;
-        if (priceEl) priceEl.innerText = `₹${totalPrice + qrDeliveryCharge}`;
-        if (barEl) barEl.classList.toggle("hidden", totalQty === 0);
+        document.getElementById("cart-item-count").innerText = totalQty;
+        document.getElementById("cart-total-price").innerText =
+          `₹${totalPrice + qrDeliveryCharge}`;
+        document
+          .getElementById("floating-cart-bar")
+          .classList.toggle("hidden", totalQty === 0);
       }
 
-      function openCheckoutModal() {
-        const phone = localStorage.getItem("tastea_user_phone");
-        if (!phone) {
-          showPopup(
-            "Sign In Required",
-            "Please verify your WhatsApp number first.",
-            "👤",
-          );
-          document.getElementById("auth-modal").classList.remove("hidden");
+      function sendBulkEnquiryWhatsApp() {
+        const name =
+          localStorage.getItem("tastea_user_name") || "Guest Manager";
+        const phone = localStorage.getItem("tastea_user_phone") || "N/A";
+        const notes = document.getElementById("bulk-notes").value.trim();
+        if (!notes) {
+          alert("Please enter your event requirements.");
           return;
         }
-
-        let html = "";
-        let subtotal = 0;
-        Object.values(cart).forEach((i) => {
-          subtotal += i.price * i.qty;
-          html += `<div class="flex justify-between items-center text-xs font-semibold opacity-80"><span>${i.name} (x${i.qty})</span><span class="text-amber-600 font-black">₹${i.price * i.qty}</span></div>`;
-        });
-        if (qrDeliveryCharge > 0) {
-          html += `<div class="flex justify-between items-center text-xs font-semibold opacity-60 pt-1 border-t border-slate-200"><span>Delivery Charge</span><span class="text-amber-600 font-black">₹${qrDeliveryCharge}</span></div>`;
-        }
-        document.getElementById("checkout-items-list").innerHTML = html;
-        const locationDisplayStr = [qrBuilding, qrBlock, qrFloor, qrRoom]
-          .filter(Boolean)
-          .join(" • ");
-        document.getElementById("customer-location-display").value =
-          locationDisplayStr;
-        document.getElementById("checkout-modal").classList.remove("hidden");
+        const msg = `🎉 *SPECIAL PRICE / PARTY ENQUIRY* 🎉%0A*Name:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Requirements:* ${encodeURIComponent(notes)}%0A*Location:* ${encodeURIComponent(qrBuilding)}`;
+        window.open(`https://wa.me/918754991879?text=${msg}`, "_blank");
+        document.getElementById("bulk-modal").classList.add("hidden");
       }
 
       async function openAccountModal() {
         const phone = localStorage.getItem("tastea_user_phone");
-        const name = localStorage.getItem("tastea_user_name") || "Guest";
-        document.getElementById("acc-name").value = name;
-        document.getElementById("acc-phone").value = phone || "";
-
-        let userLimit = 0;
-        try {
-          const cSnap = await db
-            .collection("customers_rows")
-            .where("phone", "==", phone)
-            .get();
-          if (!cSnap.empty) {
-            userLimit = Number(cSnap.docs[0].data().custom_credit_limit || 0);
-          }
-        } catch (e) {
-          console.error(e);
-        }
-
         if (!phone) {
-          document.getElementById("ledger-credit-limit").innerText = "₹0";
-          document.getElementById("ledger-total-due").innerText = "₹0";
-          document.getElementById("ledger-available-limit").innerText = "₹0";
-          document.getElementById("pay-dues-btn").classList.add("hidden");
-          document.getElementById("customer-orders-history-list").innerHTML =
-            `<p class="text-xs text-center opacity-60 py-4">Please verify your WhatsApp profile.</p>`;
-          document.getElementById("account-modal").classList.remove("hidden");
+          document.getElementById("auth-modal").classList.remove("hidden");
           return;
         }
 
+        let cleanPhone = phone.replace(/\D/g, "");
+        if (cleanPhone.length >= 10) cleanPhone = cleanPhone.slice(-10);
+
+        document.getElementById("acc-name").value =
+          localStorage.getItem("tastea_user_name") || "";
+        document.getElementById("acc-phone").value = phone;
+        document.getElementById("account-user-subtitle").innerText =
+          `Phone: ${phone}`;
+        document.getElementById("account-modal").classList.remove("hidden");
+
         try {
-          const snap = await db
-            .collection("orders_rows")
-            .where("phone", "==", phone)
-            .get();
-          let totalDues = 0;
+          await fetchCustomerLedgerData();
           let historyHtml = "";
 
-          snap.forEach((doc) => {
+          const ordersSnap = await db.collection("orders_rows").get();
+          ordersSnap.forEach((doc) => {
             const o = doc.data();
-            const amt = Number(o.total_amount || 0);
-            const mode = o.payment_mode || "UPI";
-            const status = o.status || "pending";
-            if (mode === "Pay Later" && status !== "delivered") {
-              totalDues += amt;
-            }
+            let oPhone = (o.phone || o.guestPhone || "").replace(/\D/g, "");
+            if (oPhone.length >= 10) oPhone = oPhone.slice(-10);
 
-            let itemsStr = "Items";
-            if (Array.isArray(o.items_json)) {
-              itemsStr = o.items_json
-                .map((i) => `${i.name} (x${i.qty})`)
-                .join(", ");
+            if (oPhone === cleanPhone) {
+              const total = Number(o.total_amount || o.total || 0);
+              const dateStr = o.created_at
+                ? new Date(o.created_at).toLocaleDateString()
+                : "N/A";
+              historyHtml += `<div class="p-2.5 rounded-xl glass-card flex justify-between items-center text-xs">
+                            <div><strong class="text-amber-600">₹${total}</strong><br/><span class="text-[10px] opacity-60">${dateStr}</span></div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 uppercase">${o.status || "Pending"}</span>
+                          </div>`;
             }
-
-            historyHtml += `
-              <div class="p-3 rounded-2xl glass-card flex justify-between items-center text-xs">
-                <div>
-                  <p class="font-bold text-amber-600">₹${amt} • <span class="uppercase text-[9px] opacity-75">${mode}</span></p>
-                  <p class="text-[10px] opacity-75 truncate max-w-[180px]">${itemsStr}</p>
-                </div>
-                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-600">${status}</span>
-              </div>`;
           });
 
-          currentUnpaidDuesAmount = totalDues;
-          document.getElementById("ledger-total-due").innerText =
-            `₹${totalDues}`;
           document.getElementById("ledger-credit-limit").innerText =
-            `₹${userLimit}`;
-
-          const availableLimit = Math.max(0, userLimit - totalDues);
+            `₹${customerCreditLimit}`;
+          document.getElementById("ledger-total-due").innerText =
+            `₹${currentUnpaidDues}`;
           document.getElementById("ledger-available-limit").innerText =
-            `₹${availableLimit}`;
+            `₹${availableCreditBalance}`;
 
-          const payBtn = document.getElementById("pay-dues-btn");
-          if (totalDues > 0) payBtn.classList.remove("hidden");
-          else payBtn.classList.add("hidden");
+          const payDuesBtn = document.getElementById("pay-dues-btn");
+          if (currentUnpaidDues > 0) {
+            payDuesBtn.classList.remove("hidden");
+            payDuesBtn.innerText = `Pay Clear Dues (₹${currentUnpaidDues}) via UPI ⚡`;
+          } else {
+            payDuesBtn.classList.add("hidden");
+          }
 
           document.getElementById("customer-orders-history-list").innerHTML =
             historyHtml ||
-            `<p class="text-xs text-center opacity-60 py-4">No order history found.</p>`;
-          document.getElementById("account-modal").classList.remove("hidden");
+            `<p class="text-xs text-center opacity-60 py-2">No past orders found.</p>`;
         } catch (e) {
           console.error(e);
         }
       }
 
-      function updateUserProfile() {
-        const name = document.getElementById("acc-name").value.trim();
-        const phone = document.getElementById("acc-phone").value.trim();
-        if (!name || !phone) {
-          showPopup(
-            "Missing Details",
-            "Please enter both name and phone number.",
-            "⚠️",
-          );
-          return;
-        }
-
-        localStorage.setItem("tastea_user_name", name);
-        localStorage.setItem("tastea_user_phone", phone);
-        showPopup(
-          "Profile Updated",
-          "Your profile details have been saved successfully!",
-          "✅",
-        );
-        document.getElementById("account-modal").classList.add("hidden");
-        const disp = document.getElementById("user-display-name");
-        if (disp) disp.innerText = name.split(" ")[0];
-      }
-
-      function verifyAndSaveUser() {
-        const name = document.getElementById("auth-name").value.trim();
-        const phone = document.getElementById("auth-phone").value.trim();
-        if (!name || !phone) {
-          alert("Please enter both name and phone number.");
-          return;
-        }
-
-        localStorage.setItem("tastea_user_name", name);
-        localStorage.setItem("tastea_user_phone", phone);
-        document.getElementById("auth-modal").classList.add("hidden");
-        const disp = document.getElementById("user-display-name");
-        if (disp) disp.innerText = name.split(" ")[0];
-
-        checkAndRegisterCustomer(name, phone);
-        registerDeviceToken(phone);
-
-        const adminPhone = "918754991879";
-        const currentUrl = window.location.href;
-        const msg = encodeURIComponent(
-          `Hello Tastea Team, I have verified my WhatsApp account. Name: ${name}, Phone: ${phone}. Here is my active order session: ${currentUrl}`,
-        );
-        window.open(`https://wa.me/${adminPhone}?text=${msg}`, "_blank");
-      }
-
-      function openBulkEnquiryWhatsApp() {
-        const phone = "918754991879";
-        const activeBldg = qrBuilding || "Workspace";
-        const msg = encodeURIComponent(
-          `Hello Tastea Team, I would like to enquire about bulk party orders / catering packages for ${activeBldg}. Please share details.`,
-        );
-        window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
-      }
-
-      function payLedgerDuesViaRazorpay() {
+      async function payLedgerDuesViaRazorpay() {
         const phone = localStorage.getItem("tastea_user_phone");
         const name = localStorage.getItem("tastea_user_name") || "Guest";
-        if (currentUnpaidDuesAmount <= 0) return;
+        if (!currentUnpaidDues || currentUnpaidDues <= 0) {
+          alert("No pending dues to clear!");
+          return;
+        }
 
         const options = {
           key: "rzp_live_Tajh1q82Y7hRNG",
-          amount: currentUnpaidDuesAmount * 100,
+          amount: Math.round(currentUnpaidDues * 100),
           currency: "INR",
-          name: "Tastea Ledger Settlement",
-          description: `Clearing unpaid Pay Later dues for ${name}`,
+          name: "Tastea Food & Beverage",
+          description: "Clear Pending Dues",
           handler: async function (response) {
-            try {
-              const snap = await db
-                .collection("orders_rows")
-                .where("phone", "==", phone)
-                .get();
-              const batch = db.batch();
-              snap.forEach((doc) => {
-                const o = doc.data();
-                if (
-                  o.payment_mode === "Pay Later" &&
-                  o.status !== "delivered"
-                ) {
-                  batch.update(doc.ref, {
-                    status: "delivered",
-                    payment_status: "settled_via_upi",
-                    settlement_payment_id: response.razorpay_payment_id,
-                  });
-                }
-              });
-              await batch.commit();
-              showPopup(
-                "Dues Cleared!",
-                "🎉 Ledger dues successfully settled via UPI! Credit limit fully restored.",
-                "✅",
-              );
-              document.getElementById("account-modal").classList.add("hidden");
-            } catch (e) {
-              showPopup("Settlement Error", e.message, "❌");
-            }
+            alert("Dues cleared successfully via UPI!");
+            document.getElementById("account-modal").classList.add("hidden");
+            window.location.reload();
           },
           prefill: { name: name, contact: phone },
           theme: { color: "#f59e0b" },
         };
-        const rzp = new Razorpay(options);
-        rzp.open();
+        try {
+          const rzp = new Razorpay(options);
+          rzp.open();
+        } catch (err) {
+          alert("Razorpay could not be initiated.");
+        }
       }
 
-      function showPopup(title, message, icon = "🎉") {
-        document.getElementById("popup-title").innerText = title;
-        document.getElementById("popup-message").innerText = message;
-        document.getElementById("popup-icon").innerText = icon;
-        document.getElementById("popup-modal").classList.add("hidden");
-        document.getElementById("popup-modal").classList.remove("hidden");
+      async function updateUserProfile() {
+        const name = document.getElementById("acc-name").value.trim();
+        const phone = document.getElementById("acc-phone").value.trim();
+        if (!name || !phone) {
+          alert("Please enter name and phone.");
+          return;
+        }
+        localStorage.setItem("tastea_user_name", name);
+        localStorage.setItem("tastea_user_phone", phone);
+        alert("Profile updated successfully!");
+        document.getElementById("account-modal").classList.add("hidden");
+        window.location.reload();
+      }
+
+      async function openCheckoutModal() {
+        const phone = localStorage.getItem("tastea_user_phone");
+        if (!phone) {
+          document.getElementById("auth-modal").classList.remove("hidden");
+          return;
+        }
+
+        await fetchCustomerLedgerData();
+
+        document.getElementById("customer-location-display").value = [
+          qrBuilding,
+          qrBlock,
+          qrFloor,
+          qrRoom,
+        ]
+          .filter(Boolean)
+          .join(" • ");
+
+        let itemsHtml = "";
+        let subtotal = 0;
+        Object.values(cart).forEach((i) => {
+          subtotal += i.price * i.qty;
+          itemsHtml += `<div class="flex justify-between text-xs font-bold"><span>${i.name} (x${i.qty})</span><span>₹${i.price * i.qty}</span></div>`;
+        });
+        document.getElementById("checkout-items-list").innerHTML = itemsHtml;
+        document.getElementById("modal-available-balance").innerText =
+          `₹${availableCreditBalance}`;
+        document.getElementById("checkout-modal").classList.remove("hidden");
       }
 
       async function submitOrderToFirestore() {
         const phone = localStorage.getItem("tastea_user_phone");
         const guestName = localStorage.getItem("tastea_user_name") || "Guest";
-        const paymentMethodEl = document.querySelector(
-          'input[name="payment-method"]:checked',
-        );
-        const paymentMethod = paymentMethodEl
-          ? paymentMethodEl.value
-          : "Pay Later";
-
-        if (!phone) {
-          document.getElementById("checkout-modal").classList.add("hidden");
-          document.getElementById("auth-modal").classList.remove("hidden");
-          return;
-        }
-
         let subtotal = 0,
           itemsArr = [];
         Object.values(cart).forEach((i) => {
@@ -1136,190 +1224,112 @@
           itemsArr.push({ name: i.name, price: i.price, qty: i.qty });
         });
         const totalAmount = subtotal + qrDeliveryCharge;
+        const paymentMethod =
+          document.querySelector('input[name="payment-method"]:checked')
+            ?.value || "Pay Later";
 
-        if (totalAmount <= 0) {
-          showPopup(
-            "Cart Empty",
-            "Please add items to your cart before ordering.",
-            "⚠️",
-          );
+        await fetchCustomerLedgerData();
+
+        if (
+          paymentMethod === "Pay Later" &&
+          totalAmount > availableCreditBalance
+        ) {
+          document.getElementById("checkout-modal").classList.add("hidden");
+          document.getElementById("credit-limit-msg").innerText =
+            `Your order value (₹${totalAmount}) exceeds your available credit limit (₹${availableCreditBalance}). Please pay online via UPI to proceed.`;
+          document
+            .getElementById("credit-limit-modal")
+            .classList.remove("hidden");
           return;
         }
 
-        if (paymentMethod === "UPI") {
-          document.getElementById("checkout-modal").classList.add("hidden");
-          const options = {
-            key: "rzp_live_Tajh1q82Y7hRNG",
-            amount: Math.round(totalAmount * 100),
-            currency: "INR",
-            name: "Tastea SnackPass",
-            description: `1-Tap Order for ${qrBuilding}`,
-            handler: async function (response) {
-              await saveOrderRecordToFirebase(
-                response.razorpay_payment_id,
-                "paid",
-                itemsArr,
-                totalAmount,
-                guestName,
-                phone,
-              );
-            },
-            prefill: { name: guestName, contact: phone },
-            theme: { color: "#f59e0b" },
-          };
-          const rzp = new Razorpay(options);
-          rzp.on("payment.failed", function (response) {
-            showPopup("Payment Failed", response.error.description, "❌");
-          });
-          rzp.open();
+        if (paymentMethod === "UPI" || paymentMethod === "Online (Razorpay)") {
+          triggerRazorpayPayment(guestName, phone, itemsArr, totalAmount);
         } else {
-          let allowedCredit = 0;
-          let unpaidDues = 0;
-          try {
-            const userSnap = await db
-              .collection("customers_rows")
-              .where("phone", "==", phone)
-              .get();
-            if (!userSnap.empty) {
-              const userData = userSnap.docs[0].data();
-              if (userData.custom_credit_limit !== undefined) {
-                allowedCredit = Number(userData.custom_credit_limit);
-              }
-            }
-
-            const ordersSnap = await db
-              .collection("orders_rows")
-              .where("phone", "==", phone)
-              .get();
-            ordersSnap.forEach((doc) => {
-              const o = doc.data();
-              if (o.payment_mode === "Pay Later" && o.status !== "delivered") {
-                unpaidDues += Number(o.total_amount || 0);
-              }
-            });
-
-            if (unpaidDues + totalAmount > allowedCredit) {
-              document.getElementById("checkout-modal").classList.add("hidden");
-
-              const totalAmountToPay = unpaidDues + totalAmount;
-
-              const options = {
-                key: "rzp_live_Tajh1q82Y7hRNG",
-                amount: Math.round(totalAmountToPay * 100),
-                currency: "INR",
-                name: "Tastea SnackPass",
-                description: `Clearing Dues (₹${unpaidDues}) + New Order (₹${totalAmount})`,
-                handler: async function (response) {
-                  try {
-                    const snap = await db
-                      .collection("orders_rows")
-                      .where("phone", "==", phone)
-                      .get();
-                    const batch = db.batch();
-                    snap.forEach((doc) => {
-                      const o = doc.data();
-                      if (
-                        o.payment_mode === "Pay Later" &&
-                        o.status !== "delivered"
-                      ) {
-                        batch.update(doc.ref, {
-                          status: "delivered",
-                          payment_status: "settled_via_upi",
-                          settlement_payment_id: response.razorpay_payment_id,
-                        });
-                      }
-                    });
-                    await batch.commit();
-                  } catch (err) {
-                    console.error(err);
-                  }
-
-                  await saveOrderRecordToFirebase(
-                    response.razorpay_payment_id,
-                    "paid",
-                    itemsArr,
-                    totalAmount,
-                    guestName,
-                    phone,
-                  );
-                },
-                prefill: { name: guestName, contact: phone },
-                theme: { color: "#f59e0b" },
-              };
-
-              const rzp = new Razorpay(options);
-              rzp.on("payment.failed", function (response) {
-                showPopup("Payment Failed", response.error.description, "❌");
-              });
-
-              showPopup(
-                "Credit Limit Reached / UPI Payment",
-                `Your credit limit is exhausted or you have pending dues. Please pay ₹${totalAmountToPay} via UPI to place this order.`,
-                "⚡",
-              );
-
-              setTimeout(() => {
-                rzp.open();
-              }, 1500);
-
-              return;
-            }
-          } catch (e) {
-            console.error(e);
-          }
-
-          await saveOrderRecordToFirebase(
-            null,
-            "pending",
-            itemsArr,
-            totalAmount,
+          await saveOrderDataToFirebase(
             guestName,
             phone,
+            itemsArr,
+            totalAmount,
+            "Pay Later",
+            "pending",
           );
         }
       }
 
-      async function saveOrderRecordToFirebase(
-        paymentId,
-        paymentStatus,
-        itemsArr,
-        totalAmount,
+      function payViaUPIFromModal() {
+        document.getElementById("credit-limit-modal").classList.add("hidden");
+        const phone = localStorage.getItem("tastea_user_phone");
+        const guestName = localStorage.getItem("tastea_user_name") || "Guest";
+        let subtotal = 0,
+          itemsArr = [];
+        Object.values(cart).forEach((i) => {
+          subtotal += i.price * i.qty;
+          itemsArr.push({ name: i.name, price: i.price, qty: i.qty });
+        });
+        const totalAmount = subtotal + qrDeliveryCharge;
+        triggerRazorpayPayment(guestName, phone, itemsArr, totalAmount);
+      }
+
+      function triggerRazorpayPayment(guestName, phone, itemsArr, totalAmount) {
+        const options = {
+          key: "rzp_live_Tajh1q82Y7hRNG",
+          amount: Math.round(totalAmount * 100),
+          currency: "INR",
+          name: "Tastea Food & Beverage",
+          description: "Online Order Payment",
+          handler: async function (response) {
+            await saveOrderDataToFirebase(
+              guestName,
+              phone,
+              itemsArr,
+              totalAmount,
+              "Online (Razorpay)",
+              "paid",
+            );
+          },
+          prefill: { name: guestName, contact: phone },
+          theme: { color: "#f59e0b" },
+        };
+        try {
+          const rzp = new Razorpay(options);
+          rzp.on("payment.failed", function (response) {
+            alert("Payment Failed: " + response.error.description);
+          });
+          rzp.open();
+        } catch (err) {
+          alert("Razorpay could not be initiated.");
+        }
+      }
+
+      async function saveOrderDataToFirebase(
         guestName,
         phone,
+        itemsArr,
+        totalAmount,
+        mode,
+        status,
       ) {
-        try {
-          await db.collection("orders_rows").add({
-            buildingName: qrBuilding,
-            blockNo: qrBlock,
-            floorNo: qrFloor,
-            roomNumber: qrRoom,
-            guestName,
-            phone,
-            items_json: itemsArr,
-            total_amount: totalAmount,
-            payment_mode: paymentId ? "Razorpay UPI" : "Pay Later",
-            payment_id: paymentId || null,
-            payment_status: paymentStatus,
-            order_type: qrBuilding.toLowerCase().includes("hotel")
-              ? "hotel"
-              : "corporate",
-            order_mode: qrMode,
-            status: "pending",
-            created_at: new Date().toISOString(),
-          });
-
-          cart = {};
-          updateCartUI();
-          document.getElementById("checkout-modal").classList.add("hidden");
-          showPopup(
-            "Order Confirmed!",
-            "🎉 Your 1-Tap order has been successfully placed and sent to the kitchen!",
-            "🚀",
-          );
-          loadStorefrontCatalogs();
-        } catch (e) {
-          showPopup("Order Error", "Could not place order: " + e.message, "❌");
-        }
+        await db.collection("orders_rows").add({
+          buildingName: qrBuilding,
+          blockNo: qrBlock,
+          floorNo: qrFloor,
+          roomNumber: qrRoom,
+          guestName,
+          phone,
+          items_json: itemsArr,
+          total_amount: totalAmount,
+          payment_mode: mode,
+          payment_status: status,
+          order_mode: qrMode || "scheduled",
+          created_at: new Date().toISOString(),
+        });
+        cart = {};
+        updateCartUI();
+        document.getElementById("checkout-modal").classList.add("hidden");
+        document.getElementById("credit-limit-modal").classList.add("hidden");
+        alert("Order placed successfully!");
+        loadStorefrontCatalogs();
       }
     </script>
   </body>
