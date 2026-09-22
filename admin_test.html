@@ -918,29 +918,10 @@
                     <th>Bill Action</th>
                   </tr>
                 </thead>
-                <tbody id="dispatch-sub-tbody">
-                  <tr>
-                    <td><strong>United Nero Solution</strong></td>
-                    <td>Mon - Sat (6 Days)</td>
-                    <td style="color: #38bdf8; font-size: 12px">
-                      Mon: 100c | Tue: 100c | Wed: 100c | Thu: 100c | Fri: 100c
-                      | Sat: 100c
-                    </td>
-                    <td style="color: var(--accent); font-weight: bold">
-                      ₹7,200
-                    </td>
-                    <td>
-                      <button
-                        class="btn btn-wa"
-                        style="padding: 4px 8px; font-size: 10px"
-                        onclick="
-                          sendDetailedWeeklyBillWhatsApp(
-                            'United Nero Solution',
-                            '7200',
-                          )
-                        "
-                      >
-                        💬 WhatsApp Breakdown
+                      <tbody id="dispatch-sub-tbody">
+  <tr><td colspan="5" style="text-align: center; color: var(--text-muted)">No active corporate subscription bills.</td></tr>
+</tbody>
+                  💬 WhatsApp Breakdown
                       </button>
                       <button
                         class="btn"
@@ -1830,130 +1811,9 @@
       let dispatchedInstant = [];
       let dispatchedSched = [];
       let dispatchedSub = [];
-
-      const masterCatalog = [
-        {
-          id: "p1",
-          name: "Masala Tea",
-          price: 12,
-          type: "beverages",
-          dietary: "veg",
-          scopes: ["instant", "subscription"],
-          activeToday: true,
-          activeTomorrow: false,
-        },
-        {
-          id: "p2",
-          name: "Filter Coffee",
-          price: 15,
-          type: "beverages",
-          dietary: "veg",
-          scopes: ["instant"],
-          activeToday: false,
-          activeTomorrow: false,
-        },
-        {
-          id: "p3",
-          name: "Veg Samosa",
-          price: 15,
-          type: "snacks",
-          dietary: "veg",
-          scopes: ["instant", "scheduled", "subscription"],
-          activeToday: true,
-          activeTomorrow: true,
-        },
-        {
-          id: "p4",
-          name: "Paniyaram",
-          price: 20,
-          type: "snacks",
-          dietary: "veg",
-          scopes: ["instant"],
-          activeToday: false,
-          activeTomorrow: false,
-        },
-        {
-          id: "p5",
-          name: "Sundal (Boil)",
-          price: 15,
-          type: "snacks",
-          dietary: "veg",
-          scopes: ["subscription", "scheduled"],
-          activeToday: true,
-          activeTomorrow: true,
-        },
-        {
-          id: "p6",
-          name: "Kozhukattai",
-          price: 15,
-          type: "snacks",
-          dietary: "veg",
-          scopes: ["subscription"],
-          activeToday: true,
-          activeTomorrow: false,
-        },
-        {
-          id: "p7",
-          name: "Batch Tea (50L)",
-          price: 500,
-          type: "beverages",
-          dietary: "veg",
-          scopes: ["scheduled"],
-          activeToday: true,
-          activeTomorrow: true,
-        },
-        {
-          id: "p8",
-          name: "Sandwich Meal",
-          price: 40,
-          type: "food",
-          dietary: "veg",
-          scopes: ["scheduled"],
-          activeToday: false,
-          activeTomorrow: true,
-        },
-      ];
-
-      let registeredBuildings = [
-        {
-          id: "b1",
-          name: "United Nero Solution",
-          area: "Palayamkottai",
-          district: "Tirunelveli",
-          pincode: "627002",
-          type: "instant",
-        },
-        {
-          id: "b2",
-          name: "Reliance Industries",
-          area: "SIPCOT",
-          district: "Tirunelveli",
-          pincode: "627011",
-          type: "scheduled",
-        },
-      ];
-
-      let corporateSubscriptions = [
-        {
-          id: "s1",
-          name: "United Nero Solution",
-          morningQty: 50,
-          eveningQty: 50,
-          price: 12,
-          snacks: true,
-          cycle: "Weekly Settlement (Mon - Sat)",
-          contact: "Mr. Ramesh (HR)",
-          holidays: {
-            Mon: false,
-            Tue: false,
-            Wed: false,
-            Thu: false,
-            Fri: false,
-            Sat: false,
-          },
-        },
-      ];
-
+      let masterCatalog = [];
+      let registeredBuildings = [];
+      let corporateSubscriptions = [];
       let currentAdminCatalogFilter = "all";
       let currentBuildingFilter = "all";
 
@@ -1969,7 +1829,10 @@
           `📅 ${now.toLocaleDateString("en-IN", options)} | 🕒 ${now.toLocaleTimeString()}`;
       }, 1000);
 
-      function switchMasterSub(subType, btn) {
+      window.addEventListener("DOMContentLoaded", function () {
+        initLiveSync();
+      });
+           function switchMasterSub(subType, btn) {
         document
           .querySelectorAll("#panel-settings .filter-btn")
           .forEach((b) => {
@@ -2026,70 +1889,65 @@
         btn.classList.add("active");
         renderBuildingsSimpleGrid();
       }
+      function initLiveSync() {
+        // 1. Catalog Sync from Firestore
+        db.collection("settings_rows")
+          .doc("master_catalog")
+          .onSnapshot(function (doc) {
+            if (doc.exists && doc.data().items) {
+              masterCatalog = doc.data().items;
+            } else {
+              masterCatalog = [];
+            }
+            renderCatalogGridContainer();
+          });
 
+        // 2. Buildings Sync from Firestore
+        db.collection("settings_rows")
+          .doc("registered_buildings")
+          .onSnapshot(function (doc) {
+            if (doc.exists && doc.data().items) {
+              registeredBuildings = doc.data().items;
+            } else {
+              registeredBuildings = [];
+            }
+            renderBuildingsSimpleGrid();
+          });
+
+        // 3. Live Orders Sync
+        db.collection("orders_rows").onSnapshot(function (snapshot) {
+          let ordersList = [];
+          snapshot.forEach(function (doc) {
+            ordersList.push(doc.data());
+          });
+          renderLiveOrders(ordersList);
+        });
+      }
       function renderCatalogGridContainer() {
         const container = document.getElementById("catalog-grid-container");
         let html = "";
-        const filtered =
-          currentAdminCatalogFilter === "all"
-            ? masterCatalog
-            : masterCatalog.filter(function (p) {
-                return p.type === currentAdminCatalogFilter;
-              });
-
-        filtered.forEach(function (p) {
-          const realIdx = masterCatalog.indexOf(p);
-          let scopesHtml = "";
-          if (p.scopes && p.scopes.length > 0) {
-            p.scopes.forEach((sc) => {
-              if (sc === "instant")
-                scopesHtml +=
-                  '<span class="scope-badge scope-instant">Instant</span>';
-              if (sc === "scheduled")
-                scopesHtml +=
-                  '<span class="scope-badge scope-scheduled">Scheduled</span>';
-              if (sc === "subscription")
-                scopesHtml +=
-                  '<span class="scope-badge scope-subscription">Sub.</span>';
-            });
-          } else {
-            scopesHtml = '<span class="scope-badge scope-instant">All</span>';
-          }
-
-          const imgUrl = p.img || "floting_icon.png";
-
+        masterCatalog.forEach(function (p, idx) {
           html +=
             '<div class="master-horizontal-row">' +
             '<img src="' +
-            imgUrl +
+            (p.img || "floting_icon.png") +
             '" alt="' +
             p.name +
             '">' +
-            '<div class="row-info">' +
-            '<div class="title">' +
+            '<div class="row-info"><div class="title">' +
             p.name +
-            "</div>" +
-            '<div class="sub">₹' +
+            '</div><div class="sub">₹' +
             p.price +
-            " &bull; " +
-            scopesHtml +
-            "</div>" +
-            "</div>" +
-            '<div class="row-actions">' +
-            '<button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913;" onclick="openEditProductModal(' +
-            realIdx +
-            ')">⚙️ Edit</button>' +
-            '<button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteCatalogItem(' +
-            realIdx +
-            ')">🗑️ Del</button>' +
-            "</div>" +
+            "</div></div>" +
+            '<div class="row-actions"><button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteCatalogItem(' +
+            idx +
+            ')">🗑️</button></div>' +
             "</div>";
         });
         container.innerHTML =
           html ||
-          '<div style="grid-column: span 3; text-align:center; color:var(--text-muted); padding:30px;">No products found in this category.</div>';
+          '<div style="grid-column: span 3; text-align:center; color:var(--text-muted); padding:30px;">No catalog products in database.</div>';
       }
-
       function addNewProduct() {
         const name = document.getElementById("new-prod-name").value;
         const price = document.getElementById("new-prod-price").value;
