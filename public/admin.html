@@ -1,0 +1,2095 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tastea Admin Hub - Production Ready Master Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <style>
+      :root {
+        --bg-main: #060913;
+        --surface: #0f172a;
+        --surface-hover: #1e293b;
+        --accent: #f59e0b;
+        --accent-glow: rgba(245, 158, 11, 0.25);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: rgba(245, 158, 11, 0.3);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg-main);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        font-size: 14px;
+      }
+      .container {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 18px 16px 90px 16px;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+        animation: fadeIn 0.2s ease;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        overflow: hidden;
+      }
+      .card.alert-glow {
+        border-color: #ef4444;
+        box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+      }
+      .metrics-grid-full {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+        width: 100%;
+      }
+      @media (min-width: 900px) {
+        .metrics-grid-full {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .metric-card {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        padding: 16px 12px;
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          border-color 0.15s ease;
+        text-align: center;
+      }
+      .metric-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        background: var(--surface-hover);
+      }
+      .metric-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--accent);
+      }
+      .metric-title {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 700;
+        display: block;
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+      }
+      .metric-value {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0;
+        color: var(--accent);
+      }
+      .kitchen-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      @media (max-width: 768px) {
+        .kitchen-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .kitchen-col {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--surface-hover);
+        padding: 12px 14px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .item-row:hover {
+        border-color: var(--accent);
+        background: rgba(245, 158, 11, 0.08);
+      }
+      .item-row.completed {
+        opacity: 0.4;
+        text-decoration: line-through;
+        background: rgba(52, 211, 153, 0.05);
+        border-color: #34d399;
+        pointer-events: none;
+      }
+      .item-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+      .item-qty {
+        font-size: 15px;
+        font-weight: 800;
+        color: #34d399;
+        background: rgba(52, 211, 153, 0.12);
+        padding: 3px 10px;
+        border-radius: 8px;
+      }
+
+      .assign-filter-container {
+        background: var(--surface-hover);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+      .filter-group-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .filter-row-group {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .filter-row-group:last-child {
+        margin-bottom: 0;
+      }
+      .filter-tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .filter-btn {
+        background: var(--surface);
+        color: var(--text-muted);
+        border: 1.5px solid var(--border);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .filter-btn.active {
+        background: var(--accent);
+        color: #060913;
+        border-color: var(--accent);
+      }
+
+      .dispatch-subpanel,
+      .master-subpanel {
+        display: none;
+      }
+      .dispatch-subpanel.active,
+      .master-subpanel.active {
+        display: block;
+        animation: fadeIn 0.15s ease;
+      }
+      .table-box {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+      th {
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--accent);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .badge-paid {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 11px;
+      }
+      .badge-risk {
+        background: rgba(248, 113, 113, 0.15);
+        color: #f87171;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 11px;
+      }
+      .btn {
+        background: var(--accent);
+        color: #060913;
+        border: none;
+        padding: 10px 16px;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 12.5px;
+        transition: transform 0.1s;
+      }
+      .btn:active {
+        transform: scale(0.96);
+      }
+      .btn-wa {
+        background: #25d366;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #f87171;
+        color: #fff;
+      }
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+        width: 100%;
+      }
+      @media (min-width: 600px) {
+        .form-grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        max-width: 100%;
+        background: var(--bg-main);
+        color: var(--text-main);
+        border: 1.5px solid var(--border);
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        outline: none;
+      }
+
+      .assign-product-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 60vh;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .assign-product-card {
+        background: var(--surface-hover);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        user-select: none;
+      }
+      .assign-product-card.active {
+        border-color: #34d399;
+        background: rgba(52, 211, 153, 0.12);
+        box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+      }
+      .assign-product-card img {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin-right: 12px;
+        border: 1.5px solid var(--border);
+      }
+      .assign-product-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+      }
+      .assign-product-card .name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+      .assign-product-card .tag {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .collapsible-form {
+        display: none;
+        background: var(--surface-hover);
+        padding: 18px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+        border: 1.5px solid var(--border);
+        animation: fadeIn 0.15s ease;
+      }
+      .collapsible-form.open {
+        display: block;
+      }
+
+      #divine-fab {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        width: 65px;
+        height: 65px;
+        background: var(--surface);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        cursor: grab;
+        z-index: 99999;
+        user-select: none;
+        touch-action: none;
+        border: 2.5px solid var(--accent);
+        overflow: hidden;
+      }
+      #divine-fab img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      #fab-menu-popup {
+        position: fixed;
+        width: 250px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 8px;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+        z-index: 99998;
+        backdrop-filter: blur(14px);
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+      #fab-menu-popup.open {
+        display: flex;
+        animation: fadeIn 0.15s ease;
+      }
+      .fab-menu-item {
+        background: transparent;
+        color: var(--text-muted);
+        border: none;
+        padding: 11px 12px;
+        text-align: left;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s;
+      }
+      .fab-menu-item:hover,
+      .fab-menu-item.active {
+        background: var(--accent-glow);
+        color: var(--accent);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 18px;
+          padding: 0 4px;
+        "
+      >
+        <div>
+          <h1
+            style="
+              margin: 0;
+              font-size: 19px;
+              color: var(--accent);
+              letter-spacing: 0.5px;
+            "
+          >
+            ADMIN HUB
+          </h1>
+          <p
+            id="running-date-clock"
+            style="margin: 3px 0 0; font-size: 11.5px; color: var(--text-muted)"
+          >
+            Loading date & time...
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button
+            class="btn"
+            onclick="clearTodayValues()"
+            style="
+              padding: 8px 14px;
+              font-size: 11.5px;
+              background: #ef4444;
+              color: #fff;
+            "
+          >
+            🧹 Clear Value
+          </button>
+          <button
+            class="btn"
+            onclick="testRailwayAlarm()"
+            style="padding: 8px 14px; font-size: 11.5px; background: #34d399"
+          >
+            🔔 Alarm
+          </button>
+          <button
+            class="btn"
+            onclick="syncData()"
+            style="padding: 8px 14px; font-size: 11.5px"
+          >
+            🔄 Sync
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. LIVE ORDERS TAB -->
+      <section id="panel-live" class="panel active">
+        <div class="metrics-grid-full">
+          <div
+            class="metric-card"
+            style="--accent: #38bdf8"
+            onclick="showMetricDetails('total')"
+          >
+            <span class="metric-title">📊 TOTAL REVENUE</span>
+            <h3 id="stat-total-rev" class="metric-value" style="color: #38bdf8">
+              ₹0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #34d399"
+            onclick="showMetricDetails('received')"
+          >
+            <span class="metric-title">💵 RECEIVED</span>
+            <h3 id="stat-received" class="metric-value" style="color: #34d399">
+              ₹0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #f87171"
+            onclick="showMetricDetails('pending')"
+          >
+            <span class="metric-title">⏳ PENDING</span>
+            <h3
+              id="stat-receivables"
+              class="metric-value"
+              style="color: #f87171"
+            >
+              ₹0
+            </h3>
+          </div>
+          <div class="metric-card" style="--accent: #f59e0b">
+            <span class="metric-title">⚡ INSTANT SALES</span>
+            <h3 id="stat-instant-rev" class="metric-value">₹0</h3>
+          </div>
+        </div>
+        <div id="live-orders-card" class="card" style="padding: 16px">
+          <h3 style="margin: 0 0 12px 0; color: var(--accent); font-size: 14px">
+            ⚡ Today's Live Orders Feed
+          </h3>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Building & Customer</th>
+                  <th>Items & Qty</th>
+                  <th>Amount</th>
+                  <th>Status / Pay</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr>
+                  <td
+                    colspan="5"
+                    style="text-align: center; color: var(--text-muted)"
+                  >
+                    Loading today's live data...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KITCHEN PRODUCTION TAB -->
+      <section id="panel-kitchen" class="panel">
+        <div class="card">
+          <h3 style="margin: 0 0 12px 0; color: var(--accent); font-size: 14px">
+            🍳 Kitchen Production Command Center
+          </h3>
+          <div class="kitchen-grid">
+            <div class="kitchen-col" style="border-color: #34d399">
+              <h4
+                style="
+                  margin: 0 0 10px 0;
+                  color: #34d399;
+                  font-size: 13px;
+                  border-bottom: 1px solid var(--border);
+                  padding-bottom: 8px;
+                "
+              >
+                ⚡ Instant Room QR
+              </h4>
+              <div id="kitchen-instant-items">
+                <div style="font-size: 12px; color: var(--text-muted)">
+                  Loading instant...
+                </div>
+              </div>
+            </div>
+            <div class="kitchen-col" style="border-color: #f59e0b">
+              <h4
+                style="
+                  margin: 0 0 10px 0;
+                  color: #f59e0b;
+                  font-size: 13px;
+                  border-bottom: 1px solid var(--border);
+                  padding-bottom: 8px;
+                "
+              >
+                📦 Scheduled Batch
+              </h4>
+              <div id="kitchen-scheduled-items">
+                <div style="font-size: 12px; color: var(--text-muted)">
+                  No scheduled batches.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="batch-card"
+            style="
+              margin-top: 16px;
+              opacity: 0.9;
+              border-color: #94a3b8;
+              background: var(--surface-hover);
+              padding: 14px;
+              border-radius: 12px;
+            "
+          >
+            <div
+              class="batch-header"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 8px;
+                margin-bottom: 10px;
+              "
+            >
+              <span style="font-size: 13px; font-weight: 700; color: #94a3b8"
+                >✅ Ready / Completed (Sent to Dispatch)</span
+              >
+            </div>
+            <div id="kitchen-completed-items">
+              <div style="font-size: 12px; color: var(--text-muted)">
+                No completed items yet.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DISPATCH & BILLING TAB -->
+      <section id="panel-dispatch" class="panel">
+        <div class="card">
+          <h3 style="margin: 0 0 12px 0; color: var(--accent); font-size: 14px">
+            🚚 Dispatch & Billing Center
+          </h3>
+          <div class="filter-tabs" style="margin-bottom: 16px">
+            <button
+              class="filter-btn active"
+              onclick="switchDispatchTab('instant', this)"
+            >
+              ⚡ Instant Bills
+            </button>
+            <button
+              class="filter-btn"
+              onclick="switchDispatchTab('scheduled', this)"
+            >
+              📦 Batch Challan
+            </button>
+          </div>
+          <div id="dispatch-sub-instant" class="dispatch-subpanel active">
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Customer / Room</th>
+                    <th>Items</th>
+                    <th>Amount</th>
+                    <th>Send / Print</th>
+                  </tr>
+                </thead>
+                <tbody id="dispatch-instant-tbody">
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      No instant dispatch items.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="dispatch-sub-scheduled" class="dispatch-subpanel">
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Batch Time</th>
+                    <th>Building / Block</th>
+                    <th>Consolidated Items</th>
+                    <th>Send / Print</th>
+                  </tr>
+                </thead>
+                <tbody id="dispatch-sched-tbody">
+                  <tr>
+                    <td
+                      colspan="4"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      No scheduled batches ready.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ASSIGN HUB TAB -->
+      <section id="panel-assign" class="panel">
+        <div class="card">
+          <h3 style="margin: 0 0 12px 0; color: var(--accent); font-size: 14px">
+            📌 Daily Menu Assignment Hub
+          </h3>
+          <div class="assign-filter-container">
+            <div class="filter-group-title">📅 Timeline</div>
+            <div class="filter-row-group" id="group-timeline">
+              <button
+                class="filter-btn active"
+                onclick="setAssignFilter('timeline', 'today', this)"
+              >
+                Today
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setAssignFilter('timeline', 'tomorrow', this)"
+              >
+                Tomorrow
+              </button>
+            </div>
+            <div class="filter-group-title">🍿 Category</div>
+            <div class="filter-row-group" id="group-category">
+              <button
+                class="filter-btn active"
+                onclick="setAssignFilter('category', 'all', this)"
+              >
+                All
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setAssignFilter('category', 'snacks', this)"
+              >
+                Snacks
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setAssignFilter('category', 'beverages', this)"
+              >
+                Beverages
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setAssignFilter('category', 'food', this)"
+              >
+                Food
+              </button>
+            </div>
+            <div class="filter-group-title">🌱 Dietary</div>
+            <div class="filter-row-group" id="group-dietary">
+              <button
+                class="filter-btn active"
+                onclick="setAssignFilter('dietary', 'all', this)"
+              >
+                All
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setAssignFilter('dietary', 'veg', this)"
+              >
+                Veg
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setAssignFilter('dietary', 'nonveg', this)"
+              >
+                Non-Veg
+              </button>
+            </div>
+          </div>
+          <div id="assign-product-grid" class="assign-product-grid"></div>
+        </div>
+      </section>
+
+      <!-- 5. MASTER CATALOG, BUILDINGS & CRM HUB -->
+      <section id="panel-settings" class="panel">
+        <div class="card">
+          <h3 style="margin: 0 0 10px 0; color: var(--accent); font-size: 14px">
+            🛠️ Master Catalog, Buildings & CRM Hub
+          </h3>
+          <div class="filter-tabs" style="margin-bottom: 16px">
+            <button
+              class="filter-btn active"
+              onclick="switchMasterSub('catalog', this)"
+            >
+              🍿 Catalog Products
+            </button>
+            <button
+              class="filter-btn"
+              onclick="switchMasterSub('buildings', this)"
+            >
+              🏢 Buildings & Standees
+            </button>
+            <button class="filter-btn" onclick="switchMasterSub('crm', this)">
+              👥 Customers CRM
+            </button>
+          </div>
+
+          <!-- Sub-panel 1: Catalog Products -->
+          <div id="master-sub-catalog" class="master-subpanel active">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 14px;
+              "
+            >
+              <h4 style="margin: 0; color: var(--text-main); font-size: 13px">
+                📋 Active Catalog Items
+              </h4>
+              <button
+                class="btn"
+                style="background: #34d399; color: #060913; padding: 7px 14px"
+                onclick="toggleCollapsibleForm('catalog-form')"
+              >
+                ➕ Add New Product
+              </button>
+            </div>
+            <div id="catalog-form" class="collapsible-form">
+              <h4
+                style="
+                  margin: 0 0 12px 0;
+                  color: var(--accent);
+                  font-size: 13px;
+                "
+              >
+                ➕ Add Product
+              </h4>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <input
+                  type="text"
+                  id="new-prod-name"
+                  placeholder="Product Name (e.g. Sundal)"
+                />
+                <input
+                  type="number"
+                  id="new-prod-price"
+                  placeholder="Base Price (₹)"
+                />
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <select id="new-prod-category">
+                  <option value="snacks">🍿 Snacks</option>
+                  <option value="beverages">☕ Beverages</option>
+                  <option value="food">🍲 Food</option>
+                </select>
+                <select id="new-prod-dietary">
+                  <option value="veg">🌱 Veg</option>
+                  <option value="nonveg">🍗 Non-Veg</option>
+                </select>
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <select id="new-prod-scope">
+                  <option value="all">⚡ All Services</option>
+                  <option value="instant">⚡ Instant Only</option>
+                  <option value="scheduled">📦 Scheduled Only</option>
+                </select>
+                <input
+                  type="text"
+                  id="new-prod-img"
+                  placeholder="Product Image URL (https://...)"
+                />
+              </div>
+              <div style="display: flex; gap: 10px">
+                <button
+                  class="btn"
+                  onclick="addNewProduct()"
+                  style="flex: 1; padding: 9px"
+                >
+                  Save Product
+                </button>
+                <button
+                  class="btn btn-danger"
+                  onclick="toggleCollapsibleForm('catalog-form')"
+                  style="padding: 9px 14px"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Dietary</th>
+                    <th>Scope</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-table-body">
+                  <tr>
+                    <td
+                      colspan="7"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      Loading products...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: Buildings & Standees -->
+          <div id="master-sub-buildings" class="master-subpanel">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 14px;
+              "
+            >
+              <h5
+                style="margin: 0; color: var(--text-main); font-size: 13px"
+                id="total-buildings-count"
+              >
+                Total: 0
+              </h5>
+              <button
+                class="btn"
+                style="background: #34d399; color: #060913; padding: 7px 14px"
+                onclick="toggleCollapsibleForm('building-form')"
+              >
+                ➕ Add Building & QR
+              </button>
+            </div>
+            <div id="building-form" class="collapsible-form">
+              <h4 style="margin: 0 0 12px 0; color: #34d399; font-size: 13px">
+                🏢 Add Building & Generate QR Standee
+              </h4>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <input
+                  type="text"
+                  id="qr-bldg-name"
+                  placeholder="Building / Company Name"
+                />
+                <input type="text" id="qr-area" placeholder="Area / Street" />
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <select id="qr-bldg-category">
+                  <option value="office">🏢 Office / Corporate</option>
+                  <option value="it_park">💻 IT Park</option>
+                  <option value="cafe">☕ Cafe / Retail</option>
+                  <option value="commercial">🏬 Commercial Complex</option>
+                </select>
+                <input type="text" id="qr-pincode" placeholder="Pincode" />
+              </div>
+              <div style="display: flex; gap: 10px">
+                <button
+                  class="btn"
+                  style="
+                    background: #34d399;
+                    color: #060913;
+                    flex: 1;
+                    padding: 9px;
+                  "
+                  onclick="generateBuildingQR()"
+                >
+                  🖨️ Save & Generate QR
+                </button>
+                <button
+                  class="btn btn-danger"
+                  onclick="toggleCollapsibleForm('building-form')"
+                  style="padding: 9px 14px"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Building Name</th>
+                    <th>Area</th>
+                    <th>Category</th>
+                    <th>Pincode</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="buildings-table-body">
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      Loading buildings...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: Customers CRM -->
+          <div id="master-sub-crm" class="master-subpanel">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 14px;
+                gap: 10px;
+                flex-wrap: wrap;
+              "
+            >
+              <h4 style="margin: 0; color: var(--accent); font-size: 13px">
+                👥 Customer CRM & Outstanding Balances
+              </h4>
+              <input
+                type="text"
+                id="crm-search-input"
+                placeholder="🔍 Search customer or building..."
+                onkeyup="filterCrmTable()"
+                style="max-width: 280px; padding: 7px 12px; font-size: 12px"
+              />
+            </div>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User Name & Building</th>
+                    <th>Contact Person</th>
+                    <th>Credit Limit</th>
+                    <th>Total Sales / Outstanding</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody">
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      Loading customers...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Professional Modal Overlay -->
+    <div
+      id="detail-modal"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(6, 9, 19, 0.9);
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      "
+    >
+      <div
+        style="
+          background: var(--surface);
+          border: 1.5px solid var(--border);
+          border-radius: 16px;
+          width: 100%;
+          max-width: 650px;
+          max-height: 85vh;
+          overflow-y: auto;
+          padding: 20px;
+          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+          "
+        >
+          <h3
+            id="modal-title"
+            style="margin: 0; font-size: 15px; color: var(--accent)"
+          >
+            Statement
+          </h3>
+          <button
+            class="btn"
+            style="
+              padding: 4px 10px;
+              font-size: 11px;
+              background: #f87171;
+              color: #fff;
+            "
+            onclick="closeDetailModal()"
+          >
+            ✕ Close
+          </button>
+        </div>
+        <div
+          id="modal-body"
+          style="font-size: 12.5px; color: var(--text-main); line-height: 1.6"
+        >
+          Loading statement...
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Navigation Menu Popup (5 Main Tabs) -->
+    <div id="fab-menu-popup">
+      <button
+        onclick="switchTab('live')"
+        id="menu-live"
+        class="fab-menu-item active"
+      >
+        ⚡ Live Orders
+      </button>
+      <button
+        onclick="switchTab('kitchen')"
+        id="menu-kitchen"
+        class="fab-menu-item"
+      >
+        🍳 Kitchen Production
+      </button>
+      <button
+        onclick="switchTab('dispatch')"
+        id="menu-dispatch"
+        class="fab-menu-item"
+      >
+        🚚 Dispatch & Billing
+      </button>
+      <button
+        onclick="switchTab('assign')"
+        id="menu-assign"
+        class="fab-menu-item"
+      >
+        📌 Assign Hub
+      </button>
+      <button
+        onclick="switchTab('settings')"
+        id="menu-settings"
+        class="fab-menu-item"
+      >
+        🛠️ Master Hub (Catalog, QR & CRM)
+      </button>
+    </div>
+
+    <div id="divine-fab" title="Tastea Quick Hub">
+      <img src="floting_icon.png" alt="Divine Vel Icon" />
+    </div>
+
+    <div
+      id="toast-container"
+      style="
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      "
+    ></div>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
+        authDomain: "tastea-food-and-beverage.firebaseapp.com",
+        projectId: "tastea-food-and-beverage",
+        storageBucket: "tastea-food-and-beverage.firebasestorage.app",
+        messagingSenderId: "669318528715",
+        appId: "1:669318528715:web:421955e4a2cdff00de654e",
+        measurementId: "G-ZZ38SHY5X1",
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      let completedItemsTracker = {};
+      let dispatchedInstant = [];
+      let dispatchedSched = [];
+      let masterCatalog = [];
+      let registeredBuildings = [];
+      let cachedCustomers = [];
+      let assignFilters = {
+        timeline: "today",
+        category: "all",
+        dietary: "all",
+      };
+
+      setInterval(() => {
+        const now = new Date();
+        const options = {
+          weekday: "short",
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        };
+        document.getElementById("running-date-clock").innerText =
+          `📅 ${now.toLocaleDateString("en-IN", options)} | 🕒 ${now.toLocaleTimeString()}`;
+      }, 1000);
+
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const toast = document.createElement("div");
+        toast.style.cssText = `
+          background: ${type === "danger" ? "#ef4444" : "#0f172a"};
+          color: #f8fafc; border: 1.5px solid ${type === "danger" ? "#f87171" : "var(--accent)"};
+          padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.8); opacity: 0; transform: translateY(20px);
+          transition: all 0.25s ease; pointer-events: auto; display: flex; align-items: center; gap: 10px;
+        `;
+        toast.innerHTML = `<span>${type === "danger" ? "⚠️" : "✨"}</span> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "1";
+          toast.style.transform = "translateY(0)";
+        }, 10);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(20px)";
+          setTimeout(() => toast.remove(), 250);
+        }, 3000);
+      }
+
+      async function checkAndResetDailyOrders() {
+        try {
+          const lastActiveDate = localStorage.getItem("tastea_active_date");
+          const currentDate = new Date().toISOString().split("T")[0];
+          if (lastActiveDate && lastActiveDate !== currentDate) {
+            localStorage.setItem("tastea_active_date", currentDate);
+          } else if (!lastActiveDate) {
+            localStorage.setItem("tastea_active_date", currentDate);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function clearTodayValues() {
+        if (!confirm("⚠️ Are you sure you want to clear today's orders?"))
+          return;
+        try {
+          const todayDateStr = new Date().toISOString().split("T")[0];
+          const snap = await db.collection("orders_rows").get();
+          const batch = db.batch();
+          let count = 0;
+          snap.forEach((doc) => {
+            const data = doc.data();
+            const orderDateStr = data.created_at
+              ? data.created_at.split("T")[0]
+              : todayDateStr;
+            if (orderDateStr === todayDateStr) {
+              batch.delete(doc.ref);
+              count++;
+            }
+          });
+          if (count > 0) {
+            await batch.commit();
+            showToast(`Cleared ${count} order(s) for today!`);
+          } else {
+            showToast("No orders found for today.");
+          }
+          syncData();
+        } catch (error) {
+          showToast("Failed to clear values.", "danger");
+        }
+      }
+
+      function switchMasterSub(subType, btn) {
+        document
+          .querySelectorAll("#panel-settings .filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document
+          .querySelectorAll(".master-subpanel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .getElementById(`master-sub-${subType}`)
+          .classList.add("active");
+      }
+
+      function toggleCollapsibleForm(formId) {
+        document.getElementById(formId).classList.toggle("open");
+      }
+
+      function renderCatalogGridContainer() {
+        const tbody = document.getElementById("catalog-table-body");
+        let html = "";
+        masterCatalog.forEach((p) => {
+          const realIdx = masterCatalog.indexOf(p);
+          const itemImage =
+            p.image || p.img || p.image_url || p.photo || "floting_icon.png";
+          html += `
+            <tr>
+              <td><img src="${itemImage}" alt="${p.name}" style="width:36px; height:36px; object-fit:cover; border-radius:50%; border:1px solid var(--border);" onerror="this.src='floting_icon.png'"></td>
+              <td><strong>${p.name}</strong></td>
+              <td style="color:var(--accent); font-weight:bold;">₹${p.price}</td>
+              <td>${(p.type || "snacks").toUpperCase()}</td>
+              <td>${(p.dietary || "veg").toUpperCase()}</td>
+              <td>${(p.scope || "all").toUpperCase()}</td>
+              <td>
+                <button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913;" onclick="openEditProductModal(${realIdx})">⚙️ Edit</button>
+                <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteCatalogItem(${realIdx})">🗑️ Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML =
+          html ||
+          `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">No products found.</td></tr>`;
+      }
+
+      async function addNewProduct() {
+        const name = document.getElementById("new-prod-name").value;
+        const price = document.getElementById("new-prod-price").value;
+        const type = document.getElementById("new-prod-category").value;
+        const dietary = document.getElementById("new-prod-dietary").value;
+        const scope = document.getElementById("new-prod-scope").value;
+        const image = document.getElementById("new-prod-img").value;
+
+        if (!name || !price) {
+          showToast("Please enter product name and base price!", "danger");
+          return;
+        }
+        try {
+          await db.collection("menu_items_rows").add({
+            name,
+            price: Number(price),
+            type,
+            dietary,
+            scope,
+            image: image || "",
+            activeToday: true,
+            activeTomorrow: true,
+            created_at: new Date().toISOString(),
+          });
+          showToast(`Product "${name}" added successfully!`);
+          document.getElementById("new-prod-name").value = "";
+          document.getElementById("new-prod-price").value = "";
+          document.getElementById("new-prod-img").value = "";
+          toggleCollapsibleForm("catalog-form");
+        } catch (e) {
+          showToast("Failed to add product.", "danger");
+        }
+      }
+
+      function openEditProductModal(index) {
+        const p = masterCatalog[index];
+        document.getElementById("modal-title").innerText =
+          `⚙️ Edit Product: ${p.name}`;
+        document.getElementById("modal-body").innerHTML = `
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Product Name:</label><input type="text" id="edit-prod-name" value="${p.name}" /></div>
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Base Price (₹):</label><input type="number" id="edit-prod-price" value="${p.price}" /></div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:11px; color:var(--text-muted);">Category:</label>
+            <select id="edit-prod-category">
+              <option value="snacks" ${p.type === "snacks" ? "selected" : ""}>🍿 Snacks</option>
+              <option value="beverages" ${p.type === "beverages" ? "selected" : ""}>☕ Beverages</option>
+              <option value="food" ${p.type === "food" ? "selected" : ""}>🍲 Food</option>
+            </select>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:11px; color:var(--text-muted);">Dietary:</label>
+            <select id="edit-prod-dietary">
+              <option value="veg" ${p.dietary === "veg" ? "selected" : ""}>🌱 Veg</option>
+              <option value="nonveg" ${p.dietary === "nonveg" ? "selected" : ""}>🍗 Non-Veg</option>
+            </select>
+          </div>
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Product Image URL:</label><input type="text" id="edit-prod-img" value="${p.image || p.img || p.image_url || p.photo || ""}" /></div>
+          <button class="btn" style="width:100%; padding:10px;" onclick="saveEditedProduct('${p.id}')">Save Changes</button>
+        `;
+        document.getElementById("detail-modal").style.display = "flex";
+      }
+
+      async function saveEditedProduct(docId) {
+        const name = document.getElementById("edit-prod-name").value;
+        const price = document.getElementById("edit-prod-price").value;
+        const type = document.getElementById("edit-prod-category").value;
+        const dietary = document.getElementById("edit-prod-dietary").value;
+        const image = document.getElementById("edit-prod-img").value;
+        if (!name || !price) {
+          showToast("Please fill name and price!", "danger");
+          return;
+        }
+        try {
+          await db
+            .collection("menu_items_rows")
+            .doc(docId)
+            .update({ name, price: Number(price), type, dietary, image });
+          showToast("Product updated successfully!");
+          closeDetailModal();
+        } catch (e) {
+          showToast("Failed to update product.", "danger");
+        }
+      }
+
+      async function deleteCatalogItem(index) {
+        const p = masterCatalog[index];
+        if (confirm("Delete this product from catalog?")) {
+          try {
+            await db.collection("menu_items_rows").doc(p.id).delete();
+            showToast("Product deleted successfully!");
+          } catch (e) {
+            showToast("Failed to delete product.", "danger");
+          }
+        }
+      }
+
+      function renderBuildingsSimpleGrid() {
+        const tbody = document.getElementById("buildings-table-body");
+        document.getElementById("total-buildings-count").innerText =
+          `Total: ${registeredBuildings.length}`;
+        let html = "";
+        registeredBuildings.forEach((b, idx) => {
+          html += `
+            <tr>
+              <td><strong>${b.name}</strong></td>
+              <td>${b.area || "N/A"}</td>
+              <td><span style="background:rgba(245,158,11,0.15); color:var(--accent); padding:3px 8px; border-radius:6px; font-size:11px;">${(b.category || "office").toUpperCase()}</span></td>
+              <td>${b.pincode || "N/A"}</td>
+              <td>
+                <button class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913;" onclick="showBuildingQRModal('${b.name}', '${b.area}', '${b.pincode}')">🖨️ QR Code</button>
+                <button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913;" onclick="openEditBuildingModal(${idx})">⚙️ Edit</button>
+                <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteBuildingItem(${idx})">🗑️ Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML =
+          html ||
+          `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No buildings registered.</td></tr>`;
+      }
+
+      function showBuildingQRModal(name, area, pincode) {
+        document.getElementById("modal-title").innerText =
+          `🖨️ QR Standee: ${name}`;
+        document.getElementById("modal-body").innerHTML = `
+          <div style="text-align:center; padding:15px; background:var(--surface-hover); border-radius:12px; border:1px solid var(--border);">
+            <h3 style="color:var(--accent); margin:0 0 8px 0;">🏢 ${name}</h3>
+            <p style="color:var(--text-muted); margin:0 0 14px 0; font-size:12px;">Location: ${area} | Pincode: ${pincode}</p>
+            <div style="background:#fff; padding:20px; display:inline-block; border-radius:10px; margin-bottom:14px;">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(name + " - " + area)}" alt="Standee QR Code">
+            </div>
+            <button class="btn" style="width:100%; padding:10px;" onclick="window.print()">🖨️ Print Standee</button>
+          </div>
+        `;
+        document.getElementById("detail-modal").style.display = "flex";
+      }
+
+      function openEditBuildingModal(index) {
+        const b = registeredBuildings[index];
+        document.getElementById("modal-title").innerText =
+          `⚙️ Edit Building: ${b.name}`;
+        document.getElementById("modal-body").innerHTML = `
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Building Name:</label><input type="text" id="edit-bldg-name" value="${b.name}" /></div>
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Area / Street:</label><input type="text" id="edit-bldg-area" value="${b.area || ""}" /></div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:11px; color:var(--text-muted);">Category:</label>
+            <select id="edit-bldg-category">
+              <option value="office" ${b.category === "office" ? "selected" : ""}>🏢 Office / Corporate</option>
+              <option value="it_park" ${b.category === "it_park" ? "selected" : ""}>💻 IT Park</option>
+              <option value="cafe" ${b.category === "cafe" ? "selected" : ""}>☕ Cafe / Retail</option>
+              <option value="commercial" ${b.category === "commercial" ? "selected" : ""}>🏬 Commercial Complex</option>
+            </select>
+          </div>
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Pincode:</label><input type="text" id="edit-bldg-pincode" value="${b.pincode || ""}" /></div>
+          <button class="btn" style="width:100%; padding:10px;" onclick="saveEditedBuilding('${b.id}')">Save Changes</button>
+        `;
+        document.getElementById("detail-modal").style.display = "flex";
+      }
+
+      async function saveEditedBuilding(docId) {
+        const name = document.getElementById("edit-bldg-name").value;
+        const area = document.getElementById("edit-bldg-area").value;
+        const category = document.getElementById("edit-bldg-category").value;
+        const pincode = document.getElementById("edit-bldg-pincode").value;
+        if (!name) {
+          showToast("Please enter building name!", "danger");
+          return;
+        }
+        try {
+          await db
+            .collection("buildings_rows")
+            .doc(docId)
+            .update({ name, area, category, pincode });
+          showToast("Building updated successfully!");
+          closeDetailModal();
+        } catch (e) {
+          showToast("Failed to update building.", "danger");
+        }
+      }
+
+      async function deleteBuildingItem(index) {
+        const b = registeredBuildings[index];
+        if (confirm("Remove this building standee?")) {
+          try {
+            await db.collection("buildings_rows").doc(b.id).delete();
+            showToast("Building removed successfully!");
+          } catch (e) {
+            showToast("Failed to remove building.", "danger");
+          }
+        }
+      }
+
+      async function generateBuildingQR() {
+        const bldg = document.getElementById("qr-bldg-name").value;
+        const area = document.getElementById("qr-area").value;
+        const category = document.getElementById("qr-bldg-category").value;
+        const pincode = document.getElementById("qr-pincode").value;
+        if (!bldg || !pincode) {
+          showToast("Please enter Building Name and Pincode!", "danger");
+          return;
+        }
+        try {
+          await db.collection("buildings_rows").add({
+            name: bldg,
+            area: area || "Area",
+            category: category || "office",
+            district: "Tirunelveli",
+            pincode,
+            created_at: new Date().toISOString(),
+          });
+          showToast(`Building "${bldg}" registered successfully!`);
+          document.getElementById("qr-bldg-name").value = "";
+          document.getElementById("qr-area").value = "";
+          document.getElementById("qr-pincode").value = "";
+          toggleCollapsibleForm("building-form");
+        } catch (e) {
+          showToast("Failed to save building.", "danger");
+        }
+      }
+
+      // CRM Table Rendering with Search/Filter and Click-to-Call
+      async function loadCustomers() {
+        try {
+          const snap = await db.collection("customers_rows").get();
+          cachedCustomers = [];
+          snap.forEach((doc) => {
+            cachedCustomers.push({ id: doc.id, ...doc.data() });
+          });
+          renderCrmTable(cachedCustomers);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function renderCrmTable(dataList) {
+        const tbody = document.getElementById("customers-tbody");
+        let html = "";
+        dataList.forEach((c) => {
+          const custName = c.customer_name || c.name || "Customer";
+          const phone = c.mobile || c.phone || c.contact_number || "9876543210";
+          const buildingName =
+            c.building_name ||
+            c.building ||
+            c.company ||
+            c.buildingName ||
+            "Main Office";
+          const contactPerson = c.contact_person || c.contact || "HR Desk";
+          const credit =
+            c.credit_limit !== undefined
+              ? c.credit_limit
+              : c.custom_credit_limit || 0;
+          const outstanding =
+            c.outstanding !== undefined ? c.outstanding : c.total_sales || 0;
+          const isUnsub =
+            c.unsub === true || c.status === "unsub"
+              ? `<br><span style="color:#f87171; font-size:10px;">Unsubscribed</span>`
+              : `<br><span style="color:#34d399; font-size:10px;">Active Sub</span>`;
+
+          html += `
+            <tr>
+              <td>
+                <a href="tel:${phone}" style="color:var(--text-main); text-decoration:none; font-weight:bold;" title="Click to Call">📞 ${custName}</a>${isUnsub}
+                <br><span style="color:var(--accent); font-size:11.5px;">🏢 ${buildingName}</span>
+              </td>
+              <td>${contactPerson}</td>
+              <td>₹${credit}</td>
+              <td style="color:#f87171; font-weight:bold;">₹${outstanding}</td>
+              <td>
+                <button class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913;" onclick="clearCustomerDue('${c.id}', '${custName}')">💵 Clear Due</button>
+                <button class="btn" style="padding:4px 8px; font-size:10px;" onclick="showCustomerLedgerView('${custName}')">📋 View</button>
+                <button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913;" onclick="openEditCreditModal('${custName}', ${credit})">⚙️ Edit</button>
+                <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteCustomerRecord('${c.id}')">🗑️ Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML =
+          html ||
+          `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No customers found.</td></tr>`;
+      }
+
+      async function clearCustomerDue(docId, custName) {
+        if (
+          !confirm(
+            `Are you sure you want to clear the due balance for ${custName}?`,
+          )
+        )
+          return;
+        try {
+          await db
+            .collection("customers_rows")
+            .doc(docId)
+            .update({ outstanding: 0 });
+          showToast(`Due balance cleared for ${custName}!`);
+          loadCustomers();
+        } catch (e) {
+          showToast("Failed to clear due balance.", "danger");
+        }
+      }
+      function filterCrmTable() {
+        const query = document
+          .getElementById("crm-search-input")
+          .value.toLowerCase();
+        const filtered = cachedCustomers.filter((c) => {
+          const cust = (c.customer_name || c.name || "").toLowerCase();
+          const bldg = (
+            c.building_name ||
+            c.building ||
+            c.company ||
+            c.buildingName ||
+            ""
+          ).toLowerCase();
+          return cust.includes(query) || bldg.includes(query);
+        });
+        renderCrmTable(filtered);
+      }
+
+      async function deleteCustomerRecord(docId) {
+        if (confirm("Are you sure you want to delete this customer record?")) {
+          try {
+            await db.collection("customers_rows").doc(docId).delete();
+            showToast("Customer record deleted successfully!");
+            loadCustomers();
+          } catch (e) {
+            showToast("Failed to delete customer.", "danger");
+          }
+        }
+      }
+
+      function setAssignFilter(filterType, value, btn) {
+        assignFilters[filterType] = value;
+        const group = btn.parentElement;
+        group
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderAssignGrid();
+      }
+
+      function renderAssignGrid() {
+        const gridContainer = document.getElementById("assign-product-grid");
+        let html = "";
+        const filtered = masterCatalog.filter((p) => {
+          const pType = (p.type || "snacks").toLowerCase();
+          const pDietary = (p.dietary || "veg").toLowerCase();
+          const matchCategory =
+            assignFilters.category === "all" ||
+            pType === assignFilters.category;
+          const matchDietary =
+            assignFilters.dietary === "all" ||
+            pDietary === assignFilters.dietary;
+          return matchCategory && matchDietary;
+        });
+
+        filtered.sort((a, b) => {
+          const aActive =
+            assignFilters.timeline === "today"
+              ? a.activeToday !== false
+              : a.activeTomorrow !== false;
+          const bActive =
+            assignFilters.timeline === "today"
+              ? b.activeToday !== false
+              : b.activeTomorrow !== false;
+          return (bActive === true) - (aActive === true);
+        });
+
+        if (filtered.length === 0) {
+          gridContainer.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:12px;">No products match the selected filters.</div>`;
+          return;
+        }
+
+        filtered.forEach((p) => {
+          const isActive =
+            assignFilters.timeline === "today"
+              ? p.activeToday !== false
+              : p.activeTomorrow !== false;
+          const itemImage =
+            p.image || p.img || p.image_url || p.photo || "floting_icon.png";
+          html += `
+            <div class="assign-product-card ${isActive ? "active" : ""}" onclick="toggleProductAssignment('${p.id}', '${assignFilters.timeline}')">
+              <div class="assign-product-info">
+                <img src="${itemImage}" alt="${p.name}" onerror="this.src='floting_icon.png'">
+                <div class="name">${p.name}</div>
+              </div>
+              <div class="tag">${isActive ? "✅ Assigned" : "Tap to Assign"}</div>
+            </div>
+          `;
+        });
+        gridContainer.innerHTML = html;
+      }
+
+      async function toggleProductAssignment(id, timeline) {
+        const prod = masterCatalog.find((p) => p.id === id);
+        if (prod) {
+          if (timeline === "today")
+            prod.activeToday = prod.activeToday === false ? true : false;
+          else
+            prod.activeTomorrow = prod.activeTomorrow === false ? true : false;
+          renderAssignGrid();
+        }
+      }
+
+      function closeDetailModal() {
+        document.getElementById("detail-modal").style.display = "none";
+      }
+
+      function markReady(itemName, count, building, elementId, type) {
+        completedItemsTracker[itemName] =
+          (completedItemsTracker[itemName] || 0) + count;
+        const timeNow = new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        if (type === "instant")
+          dispatchedInstant.push({
+            time: timeNow,
+            building: building,
+            items: `${itemName} (x${count})`,
+            amount: "₹" + count * 20,
+          });
+        else if (type === "scheduled")
+          dispatchedSched.push({
+            time: timeNow,
+            building: building,
+            items: `${itemName} (x${count})`,
+          });
+        if (elementId) {
+          const el = document.getElementById(elementId);
+          if (el) el.classList.add("completed");
+        }
+        loadOrders();
+        updateDispatchTables();
+        updateCompletedKitchenList();
+      }
+
+      function updateCompletedKitchenList() {
+        let compHtml = "";
+        for (let k in completedItemsTracker) {
+          compHtml += `<div class="item-row completed" style="margin-bottom:8px;"><span class="item-name">✅ ${k} (Ready)</span><span class="item-qty" style="color:#94a3b8; background:rgba(255,255,255,0.05);">${completedItemsTracker[k]} pcs</span></div>`;
+        }
+        document.getElementById("kitchen-completed-items").innerHTML =
+          compHtml ||
+          "<div style='font-size:12px; color:var(--text-muted);'>No completed items yet.</div>";
+      }
+
+      function updateDispatchTables() {
+        let instHtml = "";
+        dispatchedInstant.forEach((d) => {
+          instHtml += `<tr><td>${d.time}</td><td><strong>${d.building}</strong></td><td style="color:#34d399;">${d.items}</td><td style="color:var(--accent);">${d.amount}</td></tr>`;
+        });
+        document.getElementById("dispatch-instant-tbody").innerHTML =
+          instHtml ||
+          `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No instant dispatch items.</td></tr>`;
+
+        let schedHtml = "";
+        dispatchedSched.forEach((d) => {
+          schedHtml += `<tr><td>${d.time}</td><td><strong>${d.building}</strong></td><td style="color:#f59e0b;">${d.items}</td></tr>`;
+        });
+        document.getElementById("dispatch-sched-tbody").innerHTML =
+          schedHtml ||
+          `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No scheduled batches ready.</td></tr>`;
+      }
+
+      function switchDispatchTab(subType, btn) {
+        btn.parentElement
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document
+          .querySelectorAll(".dispatch-subpanel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .getElementById(`dispatch-sub-${subType}`)
+          .classList.add("active");
+      }
+
+      function switchTab(id) {
+        ["live", "kitchen", "dispatch", "assign", "settings"].forEach((t) => {
+          const panel = document.getElementById(`panel-${t}`);
+          const menuItem = document.getElementById(`menu-${t}`);
+          if (panel) panel.classList.toggle("active", t === id);
+          if (menuItem) menuItem.classList.toggle("active", t === id);
+        });
+        document.getElementById("fab-menu-popup").classList.remove("open");
+        if (id === "assign") renderAssignGrid();
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        syncData();
+        checkAndResetDailyOrders();
+        db.collection("customers_rows").onSnapshot(() => loadCustomers());
+
+        db.collection("menu_items_rows").onSnapshot((snapshot) => {
+          masterCatalog = [];
+          snapshot.forEach((doc) =>
+            masterCatalog.push({ id: doc.id, ...doc.data() }),
+          );
+          renderCatalogGridContainer();
+          renderAssignGrid();
+        });
+
+        db.collection("buildings_rows").onSnapshot((snapshot) => {
+          registeredBuildings = [];
+          snapshot.forEach((doc) =>
+            registeredBuildings.push({ id: doc.id, ...doc.data() }),
+          );
+          renderBuildingsSimpleGrid();
+        });
+      });
+
+      function syncData() {
+        loadOrders();
+        loadCustomers();
+      }
+
+      async function loadOrders() {
+        try {
+          const snap = await db.collection("orders_rows").get();
+          let instantRev = 0,
+            schedRev = 0,
+            receivedTotal = 0,
+            todayHtml = "",
+            instantCount = {},
+            lastBuilding = "Office";
+          const todayDateStr = new Date().toISOString().split("T")[0];
+          let ordersList = [];
+
+          snap.forEach((doc) => {
+            const data = doc.data();
+            const orderDateStr = data.created_at
+              ? data.created_at.split("T")[0]
+              : "";
+            if (orderDateStr === todayDateStr) {
+              ordersList.push(data);
+            }
+          });
+
+          ordersList.sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime(),
+          );
+
+          ordersList.forEach((o) => {
+            const total = Number(o.total || o.total_amount || 0);
+            const isPaid =
+              o.payment_status === "paid" ||
+              o.paymentMethod === "online" ||
+              o.paid === true;
+            if (o.type === "scheduled") schedRev += total;
+            else instantRev += total;
+            if (isPaid) receivedTotal += total;
+            lastBuilding = o.buildingName || o.building || "Office";
+            let itemsText = "No items";
+            const rawItems = o.items_json || o.items || o.cart;
+            if (Array.isArray(rawItems) && rawItems.length > 0) {
+              itemsText = rawItems
+                .map((i) => `${i.name || "Item"} (x${i.qty || 1})`)
+                .join(", ");
+              rawItems.forEach((i) => {
+                instantCount[i.name || "Item"] =
+                  (instantCount[i.name || "Item"] || 0) + Number(i.qty || 1);
+              });
+            } else if (typeof rawItems === "string") {
+              itemsText = rawItems;
+            }
+            todayHtml += `<tr><td>${new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td><td><strong>${lastBuilding}</strong><br><span style="color:var(--text-muted); font-size:11px;">${o.guestName || o.name || "Customer"}</span></td><td style="white-space:normal; max-width:180px; font-size:12px; color:#fbbf24;">${itemsText}</td><td style="color:var(--accent); font-weight:bold;">₹${total}</td><td>${isPaid ? `<span class="badge-paid">Paid</span>` : `<span class="badge-risk">Credit</span>`}</td></tr>`;
+          });
+
+          const totalTurnover = instantRev + schedRev;
+          document.getElementById("stat-total-rev").innerText =
+            "₹" + totalTurnover;
+          document.getElementById("stat-received").innerText =
+            "₹" + receivedTotal;
+          document.getElementById("stat-receivables").innerText =
+            "₹" + (totalTurnover - receivedTotal);
+          document.getElementById("stat-instant-rev").innerText =
+            "₹" + instantRev;
+          document.getElementById("orders-tbody").innerHTML =
+            todayHtml ||
+            `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No orders found for today.</td></tr>`;
+
+          let instHtml = "";
+          for (let k in instantCount) {
+            let activeQty = instantCount[k] - (completedItemsTracker[k] || 0);
+            if (activeQty > 0) {
+              let safeKey = k.replace(/[^a-zA-Z0-9]/g, "_");
+              instHtml += `<div id="inst-${safeKey}" class="item-row" onclick="markReady('${k}', ${activeQty}, '${lastBuilding}', 'inst-${safeKey}', 'instant')"><span class="item-name">${k}</span><span class="item-qty">${activeQty}</span></div>`;
+            }
+          }
+          document.getElementById("kitchen-instant-items").innerHTML =
+            instHtml ||
+            "<div style='font-size:12px; color:var(--text-muted);'>All instant orders ready.</div>";
+          updateCompletedKitchenList();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // Draggable FAB Logic
+      const fab = document.getElementById("divine-fab");
+      const menuPopup = document.getElementById("fab-menu-popup");
+      let isDrag = false,
+        startX,
+        startY,
+        initX,
+        initY,
+        dist = 0;
+      function startDrag(e) {
+        isDrag = true;
+        dist = 0;
+        const clientX =
+          e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
+        const clientY =
+          e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
+        startX = clientX;
+        startY = clientY;
+        const rect = fab.getBoundingClientRect();
+        initX = rect.left;
+        initY = rect.top;
+        fab.style.bottom = "auto";
+        fab.style.right = "auto";
+        fab.style.left = initX + "px";
+        fab.style.top = initY + "px";
+        menuPopup.classList.remove("open");
+        document.addEventListener("mousemove", onDrag);
+        document.addEventListener("mouseup", endDrag);
+        document.addEventListener("touchmove", onDrag, { passive: false });
+        document.addEventListener("touchend", endDrag);
+      }
+      function onDrag(e) {
+        if (!isDrag) return;
+        e.preventDefault();
+        const clientX =
+          e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+        const clientY =
+          e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+        const dx = clientX - startX,
+          dy = clientY - startY;
+        dist += Math.abs(dx) + Math.abs(dy);
+        let nx = Math.max(
+          10,
+          Math.min(initX + dx, window.innerWidth - fab.offsetWidth - 10),
+        );
+        let ny = Math.max(
+          10,
+          Math.min(initY + dy, window.innerHeight - fab.offsetHeight - 10),
+        );
+        fab.style.left = nx + "px";
+        fab.style.top = ny + "px";
+      }
+      function endDrag() {
+        if (!isDrag) return;
+        isDrag = false;
+        document.removeEventListener("mousemove", onDrag);
+        document.removeEventListener("mouseup", endDrag);
+        document.removeEventListener("touchmove", onDrag);
+        document.removeEventListener("touchend", endDrag);
+        const rect = fab.getBoundingClientRect();
+        const screenWidth = window.innerWidth,
+          screenHeight = window.innerHeight;
+        const isLeft = rect.left + rect.width / 2 < screenWidth / 2;
+        const targetX = isLeft ? 10 : screenWidth - rect.width - 10;
+        const targetY = Math.max(
+          10,
+          Math.min(rect.top, screenHeight - rect.height - 10),
+        );
+        fab.style.left = targetX + "px";
+        fab.style.top = targetY + "px";
+        if (dist < 5) {
+          const willOpen = !menuPopup.classList.contains("open");
+          if (willOpen) {
+            menuPopup.classList.add("open");
+            const menuWidth = 250,
+              menuHeight = menuPopup.offsetHeight || 300;
+            let menuLeft = isLeft
+              ? targetX + rect.width + 8
+              : targetX - menuWidth - 8;
+            if (menuLeft < 10) menuLeft = 10;
+            if (menuLeft + menuWidth > screenWidth - 10)
+              menuLeft = screenWidth - menuWidth - 10;
+            let menuTop = targetY;
+            if (targetY + menuHeight > screenHeight - 10)
+              menuTop = screenHeight - menuHeight - 10;
+            menuPopup.style.left = menuLeft + "px";
+            menuPopup.style.top = Math.max(10, menuTop) + "px";
+            menuPopup.style.bottom = "auto";
+          } else {
+            menuPopup.classList.remove("open");
+          }
+        }
+      }
+      fab.addEventListener("mousedown", startDrag);
+      fab.addEventListener("touchstart", startDrag);
+
+      window.clearCustomerDue = clearCustomerDue;
+      window.switchTab = switchTab;
+      window.syncData = syncData;
+      window.clearTodayValues = clearTodayValues;
+      window.testRailwayAlarm = testRailwayAlarm;
+      window.markReady = markReady;
+      window.renderAssignGrid = renderAssignGrid;
+      window.toggleProductAssignment = toggleProductAssignment;
+      window.closeDetailModal = closeDetailModal;
+      window.switchDispatchTab = switchDispatchTab;
+      window.openEditProductModal = openEditProductModal;
+      window.saveEditedProduct = saveEditedProduct;
+      window.generateBuildingQR = generateBuildingQR;
+      window.renderCatalogGridContainer = renderCatalogGridContainer;
+      window.deleteCatalogItem = deleteCatalogItem;
+      window.renderBuildingsSimpleGrid = renderBuildingsSimpleGrid;
+      window.deleteBuildingItem = deleteBuildingItem;
+      window.switchMasterSub = switchMasterSub;
+      window.toggleCollapsibleForm = toggleCollapsibleForm;
+      window.setAssignFilter = setAssignFilter;
+      window.showBuildingQRModal = showBuildingQRModal;
+      window.openEditBuildingModal = openEditBuildingModal;
+      window.saveEditedBuilding = saveEditedBuilding;
+      window.addNewProduct = addNewProduct;
+      window.filterCrmTable = filterCrmTable;
+      window.deleteCustomerRecord = deleteCustomerRecord;
+    </script>
+  </body>
+</html>
