@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vivaham Admin Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              vivaham: {
+                primary: "#831843",
+                secondary: "#9f1239",
+                gold: "#d97706",
+                light: "#fff1f2",
+              },
+            },
+            fontFamily: { sans: ["Plus Jakarta Sans", "sans-serif"] },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex">
+    <!-- Sidebar -->
+    <aside
+      class="w-64 bg-stone-900 text-white flex flex-col justify-between shrink-0 hidden md:flex"
+    >
+      <div>
+        <div class="p-5 flex items-center space-x-3 border-b border-stone-800">
+          <div
+            class="w-9 h-9 rounded-xl bg-vivaham-primary flex items-center justify-center text-white font-bold text-base shadow-md"
+          >
+            <i class="fa-solid fa-fire-flame-curved"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-base tracking-wide">Vivaham Admin</h1>
+            <p class="text-[11px] text-stone-400">Tirunelveli Mandapams</p>
+          </div>
+        </div>
+        <nav class="p-4 space-y-1 text-sm font-medium">
+          <a
+            href="#"
+            class="flex items-center space-x-3 px-3.5 py-3 rounded-xl bg-vivaham-primary text-white font-semibold"
+          >
+            <i class="fa-solid fa-chart-pie w-5"></i
+            ><span>Dashboard & Venues</span>
+          </a>
+          <a
+            href="index_vivaham.html"
+            target="_blank"
+            class="flex items-center space-x-3 px-3.5 py-3 rounded-xl text-stone-400 hover:bg-stone-800 hover:text-white transition-colors"
+          >
+            <i class="fa-solid fa-mobile-screen w-5"></i
+            ><span>Open User App</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-stone-800 flex items-center space-x-3">
+        <div
+          class="w-9 h-9 rounded-full bg-stone-800 flex items-center justify-center font-bold text-vivaham-gold"
+        >
+          SJ
+        </div>
+        <div>
+          <p class="text-xs font-bold text-white">Sri Janakiram</p>
+          <p class="text-[10px] text-stone-400">admin@vivaham.com</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <header
+        class="bg-white border-b border-stone-200 px-6 py-4 flex justify-between items-center sticky top-0 z-10"
+      >
+        <div>
+          <h2 class="text-lg font-bold text-stone-900">
+            Tirunelveli Kalyana Mandapam Directory
+          </h2>
+          <p class="text-xs text-stone-500">
+            Manage hall listings and availability status.
+          </p>
+        </div>
+        <div class="flex items-center space-x-3">
+          <a
+            href="index_vivaham.html"
+            target="_blank"
+            class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center space-x-2"
+          >
+            <i class="fa-solid fa-mobile-screen"></i
+            ><span>Preview User App</span>
+          </a>
+          <button
+            onclick="openAddVenueModal()"
+            class="bg-vivaham-primary hover:bg-vivaham-secondary text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition-colors flex items-center space-x-2"
+          >
+            <i class="fa-solid fa-plus"></i><span>Add New Mandapam</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="p-6 space-y-6 max-w-7xl mx-auto w-full">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex items-center space-x-4"
+          >
+            <div
+              class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg font-bold"
+            >
+              <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div>
+              <p class="text-xs text-stone-500 font-medium">Total Mandapams</p>
+              <h3
+                id="stat-total"
+                class="text-xl font-bold text-stone-900 mt-0.5"
+              >
+                0
+              </h3>
+            </div>
+          </div>
+          <div
+            class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex items-center space-x-4"
+          >
+            <div
+              class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold"
+            >
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <p class="text-xs text-stone-500 font-medium">Available</p>
+              <h3
+                id="stat-available"
+                class="text-xl font-bold text-stone-900 mt-0.5"
+              >
+                0
+              </h3>
+            </div>
+          </div>
+          <div
+            class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex items-center space-x-4"
+          >
+            <div
+              class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg font-bold"
+            >
+              <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <div>
+              <p class="text-xs text-stone-500 font-medium">Pre-Booked</p>
+              <h3
+                id="stat-booked"
+                class="text-xl font-bold text-stone-900 mt-0.5"
+              >
+                0
+              </h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden"
+        >
+          <div
+            class="p-5 border-b border-stone-200 flex justify-between items-center"
+          >
+            <h3
+              class="font-bold text-stone-900 text-sm uppercase tracking-wider"
+            >
+              Mandapam Listings
+            </h3>
+            <input
+              type="text"
+              id="admin-search"
+              placeholder="Search mandapams..."
+              class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs w-64 focus:outline-none"
+            />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-stone-50 text-stone-500 font-semibold border-b border-stone-200"
+              >
+                <tr>
+                  <th class="p-4">Mandapam Name</th>
+                  <th class="p-4">Location</th>
+                  <th class="p-4">Capacity</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody
+                id="admin-venue-table"
+                class="divide-y divide-stone-200 font-medium text-stone-700"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal -->
+    <div
+      id="venue-modal"
+      class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+      >
+        <div
+          class="flex justify-between items-center border-b border-stone-100 pb-3"
+        >
+          <h3 id="modal-title" class="font-bold text-stone-900 text-base">
+            Add Mandapam
+          </h3>
+          <button onclick="closeVenueModal()" class="text-stone-400">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+        <form
+          id="venue-form"
+          onsubmit="handleVenueSubmit(event)"
+          class="space-y-3"
+        >
+          <input type="hidden" id="venue-id" />
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1"
+              >Mandapam Name</label
+            >
+            <input
+              type="text"
+              id="v-name"
+              required
+              placeholder="e.g. Nellai Grand Mahal"
+              class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1"
+                >Location</label
+              >
+              <input
+                type="text"
+                id="v-location"
+                required
+                placeholder="e.g. Palayamkottai"
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1"
+                >Capacity</label
+              >
+              <input
+                type="text"
+                id="v-capacity"
+                required
+                placeholder="e.g. 500-800 guests"
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1"
+              >Status</label
+            >
+            <select
+              id="v-status"
+              class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs"
+            >
+              <option value="Available">Available</option>
+              <option value="Booked">Booked</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1"
+              >Image URL</label
+            >
+            <input
+              type="url"
+              id="v-image"
+              placeholder="https://..."
+              class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-vivaham-primary text-white font-bold py-3 rounded-xl text-xs mt-2"
+          >
+            Save Mandapam
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_STORAGE_BUCKET",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_APP_ID",
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      let adminVenues = [
+        {
+          id: "v1",
+          name: "Sri Janakiram Grand Mahal",
+          location: "Tirunelveli Town",
+          capacity: "800-1200 guests",
+          status: "Available",
+          rating: 4.8,
+          image:
+            "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80",
+        },
+        {
+          id: "v2",
+          name: "Nellai S.N.M Kalyana Mandapam",
+          location: "Palayamkottai",
+          capacity: "500-800 guests",
+          status: "Available",
+          rating: 4.6,
+          image:
+            "https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&w=600&q=80",
+        },
+        {
+          id: "v3",
+          name: "Tirunelveli Nellaiappar Thirumana Mandapam",
+          location: "S.N. High Road",
+          capacity: "1000-1500 guests",
+          status: "Booked",
+          rating: 4.9,
+          image:
+            "https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=600&q=80",
+        },
+        {
+          id: "v4",
+          name: "P.S.M. Heritage Mahal",
+          location: "Pettai, Tirunelveli",
+          capacity: "300-500 guests",
+          status: "Available",
+          rating: 4.4,
+          image:
+            "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=600&q=80",
+        },
+      ];
+
+      async function initAdmin() {
+        try {
+          const snapshot = await db.collection("venues").get();
+          if (!snapshot.empty)
+            adminVenues = snapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }));
+        } catch (e) {}
+        renderAdminTable(adminVenues);
+        updateStats(adminVenues);
+        document
+          .getElementById("admin-search")
+          .addEventListener("input", (e) => {
+            const q = e.target.value.toLowerCase();
+            renderAdminTable(
+              adminVenues.filter(
+                (v) =>
+                  v.name.toLowerCase().includes(q) ||
+                  v.location.toLowerCase().includes(q),
+              ),
+            );
+          });
+      }
+
+      function renderAdminTable(venues) {
+        document.getElementById("admin-venue-table").innerHTML = venues
+          .map(
+            (v) => `
+                <tr class="hover:bg-stone-50 transition-colors">
+                    <td class="p-4 flex items-center space-x-3">
+                        <img src="${v.image}" class="w-10 h-10 rounded-lg object-cover">
+                        <div><p class="font-bold text-stone-900">${v.name}</p><p class="text-[11px] text-stone-400">⭐ ${v.rating || 4.7}</p></div>
+                    </td>
+                    <td class="p-4">${v.location}</td>
+                    <td class="p-4">${v.capacity}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${v.status === "Available" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${v.status}</span></td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="editVenue('${v.id}')" class="text-stone-500 hover:text-vivaham-primary"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteVenue('${v.id}')" class="text-stone-500 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `,
+          )
+          .join("");
+      }
+
+      function updateStats(venues) {
+        document.getElementById("stat-total").innerText = venues.length;
+        document.getElementById("stat-available").innerText = venues.filter(
+          (v) => v.status === "Available",
+        ).length;
+        document.getElementById("stat-booked").innerText = venues.filter(
+          (v) => v.status === "Booked",
+        ).length;
+      }
+
+      function openAddVenueModal() {
+        document.getElementById("modal-title").innerText = "Add Mandapam";
+        document.getElementById("venue-form").reset();
+        document.getElementById("venue-id").value = "";
+        document.getElementById("venue-modal").classList.remove("hidden");
+      }
+
+      function closeVenueModal() {
+        document.getElementById("venue-modal").classList.add("hidden");
+      }
+
+      async function handleVenueSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById("venue-id").value;
+        const data = {
+          name: document.getElementById("v-name").value,
+          location: document.getElementById("v-location").value,
+          capacity: document.getElementById("v-capacity").value,
+          status: document.getElementById("v-status").value,
+          image:
+            document.getElementById("v-image").value ||
+            "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80",
+          rating: 4.8,
+        };
+        try {
+          if (id) {
+            await db.collection("venues").doc(id).update(data);
+            const idx = adminVenues.findIndex((v) => v.id === id);
+            if (idx !== -1) adminVenues[idx] = { id, ...data };
+          } else {
+            const ref = await db.collection("venues").add(data);
+            adminVenues.push({ id: ref.id, ...data });
+          }
+        } catch (e) {
+          if (id) {
+            const idx = adminVenues.findIndex((v) => v.id === id);
+            if (idx !== -1) adminVenues[idx] = { id, ...data };
+          } else adminVenues.push({ id: "v_" + Date.now(), ...data });
+        }
+        closeVenueModal();
+        renderAdminTable(adminVenues);
+        updateStats(adminVenues);
+      }
+
+      function editVenue(id) {
+        const v = adminVenues.find((x) => x.id === id);
+        if (!v) return;
+        document.getElementById("modal-title").innerText = "Edit Mandapam";
+        document.getElementById("venue-id").value = v.id;
+        document.getElementById("v-name").value = v.name;
+        document.getElementById("v-location").value = v.location;
+        document.getElementById("v-capacity").value = v.capacity;
+        document.getElementById("v-status").value = v.status;
+        document.getElementById("v-image").value = v.image;
+        document.getElementById("venue-modal").classList.remove("hidden");
+      }
+
+      async function deleteVenue(id) {
+        if (!confirm("Delete this mandapam?")) return;
+        try {
+          await db.collection("venues").doc(id).delete();
+        } catch (e) {}
+        adminVenues = adminVenues.filter((v) => v.id !== id);
+        renderAdminTable(adminVenues);
+        updateStats(adminVenues);
+      }
+      window.onload = initAdmin;
+    </script>
+  </body>
+</html>

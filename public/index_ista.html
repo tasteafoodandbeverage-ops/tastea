@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ista Bookings - Auspicious Wedding Venues</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              vivaham: {
+                primary: "#831843",
+                secondary: "#9f1239",
+                gold: "#d97706",
+                light: "#fff1f2",
+              },
+            },
+            fontFamily: { sans: ["Plus Jakarta Sans", "sans-serif"] },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-stone-900 flex items-center justify-center min-h-screen p-0 sm:p-4 font-sans"
+  >
+    <!-- Mobile Frame Container -->
+    <div
+      class="w-full sm:max-w-[410px] h-screen sm:h-[844px] bg-stone-50 sm:rounded-[40px] shadow-2xl flex flex-col relative overflow-hidden border-0 sm:border-8 sm:border-stone-800"
+    >
+      <!-- Status Bar -->
+      <div
+        class="bg-vivaham-primary text-white px-6 py-2 flex justify-between items-center text-xs font-semibold shrink-0 z-30"
+      >
+        <span>9:41</span>
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-signal"></i>
+          <i class="fa-solid fa-wifi"></i>
+          <i class="fa-solid fa-battery-full"></i>
+        </div>
+      </div>
+
+      <!-- Header: Explore -->
+      <div
+        id="header-explore"
+        class="bg-vivaham-primary text-white px-5 pt-3 pb-4 shrink-0 space-y-3 z-20 shadow-md"
+      >
+        <div class="flex justify-between items-center">
+          <!-- Highlighted ISTA BOOKINGS Logo Badge -->
+          <div
+            class="flex items-center space-x-2 bg-gradient-to-r from-rose-900/80 to-vivaham-primary px-3 py-1.5 rounded-2xl border border-vivaham-gold/40 shadow-md"
+          >
+            <div
+              class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 flex items-center justify-center text-white shadow-sm shrink-0"
+            >
+              <i class="fa-solid fa-heart text-xs text-amber-200"></i>
+            </div>
+            <div>
+              <span
+                class="text-xs font-bold tracking-wider block text-white leading-tight"
+                >ISTA BOOKINGS</span
+              >
+              <span
+                class="text-[9px] text-vivaham-gold font-bold uppercase tracking-widest"
+                >Wedding Planner</span
+              >
+            </div>
+          </div>
+          <div
+            class="flex items-center space-x-1 bg-black/25 px-2.5 py-1 rounded-full text-[11px]"
+          >
+            <i class="fa-solid fa-location-dot text-vivaham-gold"></i>
+            <span class="font-medium">Tirunelveli</span>
+          </div>
+        </div>
+
+        <h1 class="text-xl font-bold">Find Your Auspicious Venue</h1>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-stone-400 text-xs"
+          ></i>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search Kalyana Mandapams..."
+            class="w-full bg-white text-stone-800 text-xs rounded-xl pl-10 pr-3 py-2.5 focus:outline-none shadow-sm"
+          />
+        </div>
+
+        <!-- Filter Row -->
+        <div
+          class="grid grid-cols-2 gap-2 bg-white/10 p-2 rounded-xl backdrop-blur-sm"
+        >
+          <div
+            class="bg-white text-stone-800 rounded-lg p-1.5 px-2.5 flex items-center space-x-2 shadow-sm"
+          >
+            <i class="fa-regular fa-calendar text-vivaham-gold text-xs"></i>
+            <div class="flex-1 overflow-hidden">
+              <p class="text-[9px] text-stone-400 font-semibold uppercase">
+                Date
+              </p>
+              <input
+                type="date"
+                id="filter-date"
+                class="bg-transparent text-stone-800 text-[11px] font-bold focus:outline-none w-full cursor-pointer"
+              />
+            </div>
+          </div>
+          <div
+            class="bg-white text-stone-800 rounded-lg p-1.5 px-2.5 flex items-center space-x-2 shadow-sm"
+          >
+            <i class="fa-solid fa-users text-vivaham-gold text-xs"></i>
+            <div class="flex-1 overflow-hidden">
+              <p class="text-[9px] text-stone-400 font-semibold uppercase">
+                Guest Count
+              </p>
+              <select
+                id="filter-guests"
+                class="bg-transparent text-stone-800 text-[11px] font-bold focus:outline-none w-full cursor-pointer"
+              >
+                <option value="all">All Guests</option>
+                <option value="500">Up to 500</option>
+                <option value="1000">500 - 1000</option>
+                <option value="2000">1000+ Guests</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header: Muhurtham Calendar -->
+      <div
+        id="header-muhurtham"
+        class="bg-vivaham-primary text-white px-5 pt-3 pb-4 shrink-0 hidden space-y-3 z-20 shadow-md"
+      >
+        <div class="flex justify-between items-center">
+          <span class="text-base font-bold">Muhurtham Date Planner</span>
+          <span
+            class="text-[10px] bg-vivaham-gold px-2 py-0.5 rounded-full font-bold"
+            >2026 Auspicious</span
+          >
+        </div>
+        <div class="flex bg-vivaham-secondary p-1 rounded-xl">
+          <button
+            onclick="switchMuhurthamTab('Available')"
+            id="m-tab-available"
+            class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-vivaham-primary shadow-sm transition-all"
+          >
+            Available Dates
+          </button>
+          <button
+            onclick="switchMuhurthamTab('Booked')"
+            id="m-tab-booked"
+            class="flex-1 py-1.5 text-xs font-bold rounded-lg text-white/85 hover:text-white transition-all"
+          >
+            Booked Dates
+          </button>
+        </div>
+      </div>
+
+      <!-- Header: Pre-Bookings -->
+      <div
+        id="header-bookings"
+        class="bg-vivaham-primary text-white px-5 pt-3 pb-4 shrink-0 hidden z-20 shadow-md"
+      >
+        <span class="text-base font-bold">My Pre-Bookings</span>
+        <p class="text-[11px] text-stone-200 mt-0.5">
+          Manage your hall reservation requests.
+        </p>
+      </div>
+
+      <!-- Main Scrollable Content Area -->
+      <div class="flex-1 overflow-y-auto bg-stone-100 p-4 pb-32 space-y-3">
+        <!-- VIEW 1: EXPLORE -->
+        <div id="view-explore" class="space-y-3">
+          <div
+            class="relative overflow-hidden rounded-2xl shadow-sm bg-gradient-to-r from-vivaham-primary to-vivaham-secondary text-white p-3.5"
+          >
+            <div
+              id="banner-slider"
+              class="flex transition-transform duration-500 ease-in-out"
+            >
+              <div class="min-w-full flex items-center justify-between">
+                <div>
+                  <span
+                    class="bg-vivaham-gold text-[9px] font-bold px-1.5 py-0.5 rounded uppercase"
+                    >Ista Special</span
+                  >
+                  <h3 class="font-bold text-xs mt-1">
+                    Grand Wedding Catering Combo
+                  </h3>
+                  <p class="text-[10px] text-stone-200">
+                    Mandapam + Traditional Feast
+                  </p>
+                </div>
+                <i
+                  class="fa-solid fa-utensils text-2xl text-vivaham-gold/80"
+                ></i>
+              </div>
+              <div class="min-w-full flex items-center justify-between">
+                <div>
+                  <span
+                    class="bg-emerald-600 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase"
+                    >Verified</span
+                  >
+                  <h3 class="font-bold text-xs mt-1">
+                    Top Tirunelveli Mandapams
+                  </h3>
+                  <p class="text-[10px] text-stone-200">
+                    Air-conditioned wedding halls
+                  </p>
+                </div>
+                <i class="fa-solid fa-hotel text-2xl text-vivaham-gold/80"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center">
+            <h2
+              class="text-xs font-bold text-stone-800 uppercase tracking-wider"
+            >
+              Popular Mandapams Near You
+            </h2>
+            <span
+              id="venue-count"
+              class="text-[11px] text-vivaham-primary font-semibold"
+              >Loading...</span
+            >
+          </div>
+
+          <div id="venue-list" class="space-y-3"></div>
+        </div>
+
+        <!-- VIEW 2: MUHURTHAM CALENDAR -->
+        <div id="view-muhurtham" class="space-y-3 hidden">
+          <div
+            class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200"
+          >
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-stone-800 text-xs">
+                November 2026 Auspicious Calendar
+              </h3>
+            </div>
+            <div
+              class="grid grid-cols-7 gap-1 text-center text-[11px] mb-2 text-stone-400 font-medium"
+            >
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span
+              ><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div
+              id="calendar-grid"
+              class="grid grid-cols-7 gap-1.5 text-xs text-center font-medium"
+            ></div>
+            <div
+              class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-center space-x-6 text-[10px] text-stone-500 font-medium"
+            >
+              <div class="flex items-center space-x-1">
+                <span
+                  class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"
+                ></span
+                ><span>Available</span>
+              </div>
+              <div class="flex items-center space-x-1">
+                <span
+                  class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"
+                ></span
+                ><span>Booked</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200"
+          >
+            <h4 class="text-[10px] font-bold text-stone-400 uppercase mb-1">
+              Selected Date Details
+            </h4>
+            <p
+              id="selected-date-text"
+              class="text-xs font-bold text-stone-800 mb-2.5"
+            >
+              Select a date from calendar
+            </p>
+            <div id="muhurtham-venues-container" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: PRE-BOOKINGS -->
+        <div id="view-bookings" class="space-y-3 hidden">
+          <div id="my-bookings-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- PERMANENT STICKY PINNED FOOTER (Strictly fixed at the absolute bottom) -->
+      <div
+        class="absolute bottom-0 left-0 right-0 h-16 bg-white border-t border-stone-200 px-6 flex justify-between items-center z-50 shadow-2xl shrink-0"
+      >
+        <button
+          onclick="switchTab('explore')"
+          id="nav-explore"
+          class="flex flex-col items-center justify-center space-y-0.5 text-vivaham-primary font-bold w-16 transition-colors"
+        >
+          <i class="fa-solid fa-compass text-lg"></i
+          ><span class="text-[10px]">Explore</span>
+        </button>
+        <button
+          onclick="switchTab('muhurtham')"
+          id="nav-muhurtham"
+          class="flex flex-col items-center justify-center space-y-0.5 text-stone-400 hover:text-vivaham-primary font-medium w-16 transition-colors"
+        >
+          <i class="fa-regular fa-calendar-days text-lg"></i
+          ><span class="text-[10px]">Muhurtham</span>
+        </button>
+        <button
+          onclick="switchTab('bookings')"
+          id="nav-bookings"
+          class="flex flex-col items-center justify-center space-y-0.5 text-stone-400 hover:text-vivaham-primary font-medium w-16 transition-colors"
+        >
+          <i class="fa-solid fa-ticket text-lg"></i
+          ><span class="text-[10px]">Pre-Books</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Get Price Modal -->
+    <div
+      id="price-modal"
+      class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl"
+      >
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-stone-800 text-sm">Request Price Quote</h3>
+          <button onclick="closePriceModal()" class="text-stone-400">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+        <div
+          class="bg-stone-50 p-2.5 rounded-xl border border-stone-200 text-xs"
+        >
+          <p id="price-venue-name" class="font-bold text-stone-800"></p>
+          <p class="text-[11px] text-stone-500">
+            Get personalized catering & hall estimate
+          </p>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Your Name</label
+            ><input
+              type="text"
+              id="quote-name"
+              placeholder="Enter name"
+              class="w-full bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-stone-600 mb-1"
+              >Mobile Number</label
+            ><input
+              type="tel"
+              id="quote-phone"
+              placeholder="Mobile number"
+              class="w-full bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"
+            />
+          </div>
+        </div>
+        <button
+          onclick="submitPriceQuote()"
+          class="w-full bg-vivaham-primary text-white font-bold py-2.5 rounded-xl text-xs shadow-md"
+        >
+          Get Quotation
+        </button>
+      </div>
+    </div>
+
+    <!-- Pre-Booking Modal -->
+    <div
+      id="booking-modal"
+      class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl"
+      >
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-stone-800 text-sm">Mandapam Pre-Booking</h3>
+          <button onclick="closeBookingModal()" class="text-stone-400">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+        <div
+          class="bg-stone-50 p-2.5 rounded-xl border border-stone-200 text-xs"
+        >
+          <p id="modal-venue-name" class="font-bold text-stone-800"></p>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Full Name</label
+            ><input
+              type="text"
+              id="booker-name"
+              placeholder="Guest name"
+              class="w-full bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-stone-600 mb-1"
+              >Phone Number</label
+            ><input
+              type="tel"
+              id="booker-phone"
+              placeholder="Mobile number"
+              class="w-full bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Event Date</label
+            ><input
+              type="date"
+              id="booker-date"
+              class="w-full bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"
+            />
+          </div>
+        </div>
+        <button
+          onclick="confirmBooking()"
+          class="w-full bg-vivaham-primary text-white font-bold py-2.5 rounded-xl text-xs shadow-md"
+        >
+          Confirm Pre-Book
+        </button>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_STORAGE_BUCKET",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_APP_ID",
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      let sampleVenues = [
+        {
+          id: "v1",
+          name: "Sri Janakiram Grand Mahal",
+          location: "Tirunelveli Town",
+          capacity: "800-1200 guests",
+          status: "Available",
+          rating: 4.8,
+          image:
+            "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80",
+        },
+        {
+          id: "v2",
+          name: "Nellai S.N.M Kalyana Mandapam",
+          location: "Palayamkottai",
+          capacity: "500-800 guests",
+          status: "Available",
+          rating: 4.6,
+          image:
+            "https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&w=600&q=80",
+        },
+        {
+          id: "v3",
+          name: "Tirunelveli Nellaiappar Thirumana Mandapam",
+          location: "S.N. High Road",
+          capacity: "1000-1500 guests",
+          status: "Booked",
+          rating: 4.9,
+          image:
+            "https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=600&q=80",
+        },
+        {
+          id: "v4",
+          name: "P.S.M. Heritage Mahal",
+          location: "Pettai, Tirunelveli",
+          capacity: "300-500 guests",
+          status: "Available",
+          rating: 4.4,
+          image:
+            "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=600&q=80",
+        },
+      ];
+
+      let selectedVenue = null;
+      let activeMuhurthamFilter = "Available";
+      let userBookings = JSON.parse(
+        localStorage.getItem("istabookings") || "[]",
+      );
+
+      function initApp() {
+        loadVenues();
+        renderCalendar();
+        renderBookings();
+        startBannerSlider();
+        document
+          .getElementById("search-input")
+          .addEventListener("input", applyFilters);
+        document
+          .getElementById("filter-guests")
+          .addEventListener("change", applyFilters);
+        document
+          .getElementById("filter-date")
+          .addEventListener("change", applyFilters);
+      }
+
+      async function loadVenues() {
+        try {
+          const snapshot = await db.collection("venues").get();
+          if (!snapshot.empty)
+            sampleVenues = snapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }));
+        } catch (e) {}
+        displayVenues(sampleVenues);
+      }
+
+      function displayVenues(venues) {
+        document.getElementById("venue-count").innerText =
+          `${venues.length} Mandapams`;
+        document.getElementById("venue-list").innerHTML = venues
+          .map(
+            (v) => `
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-stone-200 flex space-x-3">
+                    <img src="${v.image}" class="w-24 h-24 rounded-xl object-cover shrink-0">
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-bold text-stone-800 text-xs line-clamp-1">${v.name}</h3>
+                                <span class="text-[10px] bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded flex items-center"><i class="fa-solid fa-star text-[9px] mr-1"></i>${v.rating || 4.7}</span>
+                            </div>
+                            <p class="text-[11px] text-stone-500 mt-0.5"><i class="fa-solid fa-location-dot text-vivaham-primary mr-1"></i>${v.location} • ${v.capacity}</p>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <button onclick="openPriceModal('${v.id}')" class="bg-amber-100 text-amber-900 font-bold text-[10px] px-2.5 py-1.5 rounded-lg hover:bg-amber-200">
+                                <i class="fa-solid fa-indian-rupee-sign mr-1"></i>Get Price
+                            </button>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${v.status === "Available" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${v.status}</span>
+                                ${v.status === "Available" ? `<button onclick="openBookingModal('${v.id}')" class="bg-vivaham-primary text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg">Pre Book</button>` : ""}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function applyFilters() {
+        const query = document
+          .getElementById("search-input")
+          .value.toLowerCase();
+        const filtered = sampleVenues.filter(
+          (v) =>
+            v.name.toLowerCase().includes(query) ||
+            v.location.toLowerCase().includes(query),
+        );
+        displayVenues(filtered);
+      }
+
+      function switchMuhurthamTab(tab) {
+        activeMuhurthamFilter = tab;
+        if (tab === "Available") {
+          document.getElementById("m-tab-available").className =
+            "flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-vivaham-primary shadow-sm transition-all";
+          document.getElementById("m-tab-booked").className =
+            "flex-1 py-1.5 text-xs font-bold rounded-lg text-white/85 hover:text-white transition-all";
+        } else {
+          document.getElementById("m-tab-booked").className =
+            "flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-vivaham-primary shadow-sm transition-all";
+          document.getElementById("m-tab-available").className =
+            "flex-1 py-1.5 text-xs font-bold rounded-lg text-white/85 hover:text-white transition-all";
+        }
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        let html = "";
+        for (let i = 1; i <= 30; i++) {
+          const isAvailableDate = [3, 7, 10, 14, 18].includes(i);
+          const isBookedDate = [22, 25, 29].includes(i);
+
+          if (
+            activeMuhurthamFilter === "Available" &&
+            !isAvailableDate &&
+            i % 3 !== 0
+          )
+            continue;
+          if (
+            activeMuhurthamFilter === "Booked" &&
+            !isBookedDate &&
+            i % 5 !== 0
+          )
+            continue;
+
+          const statusColor =
+            activeMuhurthamFilter === "Available"
+              ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+              : "bg-rose-100 text-rose-900 border-rose-300";
+
+          html += `<div onclick="selectDate(${i})" class="h-9 flex flex-col items-center justify-center rounded-xl cursor-pointer border ${statusColor} font-bold text-xs">
+                    <span>${i}</span>
+                    <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${activeMuhurthamFilter === "Available" ? "bg-emerald-600" : "bg-rose-600"}"></span>
+                </div>`;
+        }
+        document.getElementById("calendar-grid").innerHTML =
+          html ||
+          '<div class="col-span-7 text-center text-xs text-stone-400 py-4">No dates found for this filter</div>';
+      }
+
+      function selectDate(day) {
+        document.getElementById("selected-date-text").innerText =
+          `Nov ${day}, 2026 (${activeMuhurthamFilter})`;
+        document.getElementById("muhurtham-venues-container").innerHTML =
+          sampleVenues
+            .slice(0, 2)
+            .map(
+              (v) => `
+                <div class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl border border-stone-200 text-xs">
+                    <div><p class="font-bold text-stone-800">${v.name}</p><p class="text-[10px] text-stone-500">${v.capacity}</p></div>
+                    <button onclick="openBookingModal('${v.id}')" class="bg-vivaham-primary text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">Pre Book</button>
+                </div>
+            `,
+            )
+            .join("");
+      }
+
+      let currentSlide = 0;
+      function startBannerSlider() {
+        setInterval(() => {
+          currentSlide = (currentSlide + 1) % 2;
+          const slider = document.getElementById("banner-slider");
+          if (slider)
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+        }, 3500);
+      }
+
+      function switchTab(tabName) {
+        ["explore", "muhurtham", "bookings"].forEach((t) => {
+          document.getElementById(`view-${t}`).classList.add("hidden");
+          document.getElementById(`header-${t}`).classList.add("hidden");
+          document.getElementById(`nav-${t}`).className =
+            "flex flex-col items-center justify-center space-y-0.5 text-stone-400 hover:text-vivaham-primary font-medium w-16 transition-colors";
+        });
+        document.getElementById(`view-${tabName}`).classList.remove("hidden");
+        document.getElementById(`header-${tabName}`).classList.remove("hidden");
+        document.getElementById(`nav-${tabName}`).className =
+          "flex flex-col items-center justify-center space-y-0.5 text-vivaham-primary font-bold w-16 transition-colors";
+      }
+
+      function openPriceModal(id) {
+        selectedVenue = sampleVenues.find((v) => v.id === id);
+        if (!selectedVenue) return;
+        document.getElementById("price-venue-name").innerText =
+          selectedVenue.name;
+        document.getElementById("price-modal").classList.remove("hidden");
+      }
+      function closePriceModal() {
+        document.getElementById("price-modal").classList.add("hidden");
+      }
+      function submitPriceQuote() {
+        const name = document.getElementById("quote-name").value;
+        const phone = document.getElementById("quote-phone").value;
+        if (!name || !phone) {
+          alert("Please enter your name and phone number.");
+          return;
+        }
+        alert(
+          `Quotation request for ${selectedVenue.name} sent successfully! Our team will contact you.`,
+        );
+        closePriceModal();
+      }
+
+      function openBookingModal(id) {
+        selectedVenue = sampleVenues.find((v) => v.id === id);
+        if (!selectedVenue) return;
+        document.getElementById("modal-venue-name").innerText =
+          selectedVenue.name;
+        document.getElementById("booking-modal").classList.remove("hidden");
+      }
+      function closeBookingModal() {
+        document.getElementById("booking-modal").classList.add("hidden");
+      }
+      function confirmBooking() {
+        const name = document.getElementById("booker-name").value;
+        const phone = document.getElementById("booker-phone").value;
+        if (!name || !phone) {
+          alert("Please enter name and phone.");
+          return;
+        }
+        userBookings.push({
+          id: "PB-" + Math.floor(1000 + Math.random() * 9000),
+          venueName: selectedVenue.name,
+          location: selectedVenue.location,
+          date: document.getElementById("booker-date").value || "Nov 10, 2026",
+          bookerName: name,
+          bookerPhone: phone,
+          status: "Pre-Booked",
+        });
+        localStorage.setItem("istabookings", JSON.stringify(userBookings));
+        closeBookingModal();
+        renderBookings();
+        switchTab("bookings");
+      }
+
+      function renderBookings() {
+        const container = document.getElementById("my-bookings-list");
+        if (userBookings.length === 0) {
+          container.innerHTML = `<div class="text-center py-12 text-stone-400 text-xs">No active pre-bookings.</div>`;
+          return;
+        }
+        container.innerHTML = userBookings
+          .map(
+            (b) => `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-stone-200 space-y-2 text-xs">
+                    <div class="flex justify-between items-start">
+                        <div><span class="text-[10px] font-bold bg-vivaham-light text-vivaham-primary px-2 py-0.5 rounded-full">${b.id}</span><h3 class="font-bold text-stone-800 text-sm mt-1">${b.venueName}</h3></div>
+                        <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${b.status}</span>
+                    </div>
+                    <div class="text-stone-500 space-y-1 pt-1 border-t border-stone-100">
+                        <p><i class="fa-regular fa-calendar mr-1.5 text-vivaham-gold"></i>Date: <span class="font-semibold text-stone-700">${b.date}</span></p>
+                        <p><i class="fa-solid fa-user mr-1.5 text-vivaham-gold"></i>Contact: <span class="font-semibold text-stone-700">${b.bookerName} (${b.bookerPhone})</span></p>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+      window.onload = initApp;
+    </script>
+  </body>
+</html>
