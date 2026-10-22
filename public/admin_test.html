@@ -8,7 +8,7 @@
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <style>
       :root {
         --bg-main: #060913;
@@ -59,19 +59,22 @@
         width: 100%;
         overflow: hidden;
       }
-      .metrics-grid-full {
+      .metrics-grid-full,
+      .stats {
         display: grid;
-        grid-template-columns: repeat(1, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
         margin-bottom: 20px;
         width: 100%;
       }
       @media (min-width: 900px) {
-        .metrics-grid-full {
+        .metrics-grid-full,
+        .stats {
           grid-template-columns: repeat(4, 1fr);
         }
       }
-      .metric-card {
+      .metric-card,
+      .stats .card {
         background: var(--surface);
         border: 1.5px solid var(--border);
         padding: 16px 12px;
@@ -83,13 +86,20 @@
           transform 0.15s ease,
           border-color 0.15s ease;
         text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
       }
-      .metric-card:hover {
+      .metric-card:hover,
+      .stats .card:hover {
         transform: translateY(-2px);
         border-color: var(--accent);
         background: var(--surface-hover);
       }
-      .metric-card::before {
+      .metric-card::before,
+      .stats .card::before {
         content: "";
         position: absolute;
         left: 0;
@@ -98,7 +108,8 @@
         height: 100%;
         background: var(--accent);
       }
-      .metric-title {
+      .metric-title,
+      .stats .card span {
         font-size: 11px;
         color: var(--text-muted);
         font-weight: 700;
@@ -106,7 +117,8 @@
         margin-bottom: 6px;
         letter-spacing: 0.5px;
       }
-      .metric-value {
+      .metric-value,
+      .stats .card strong {
         font-size: 18px;
         font-weight: 800;
         margin: 0;
@@ -125,41 +137,6 @@
           grid-template-columns: repeat(2, 1fr);
         }
       }
-      .kitchen-col {
-        background: var(--surface);
-        border: 2px solid var(--border);
-        border-radius: 16px;
-        padding: 20px;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-      }
-      .chef-card-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: var(--surface-hover);
-        padding: 16px 20px;
-        border-radius: 12px;
-        margin-top: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-      }
-      .chef-item-name {
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--text-main);
-      }
-      .chef-highlight-qty {
-        font-size: 28px;
-        font-weight: 900;
-        color: #34d399;
-        background: rgba(52, 211, 153, 0.15);
-        padding: 6px 18px;
-        border-radius: 12px;
-        border: 1px solid rgba(52, 211, 153, 0.3);
-        letter-spacing: 0.5px;
-      }
-
       .filter-tabs,
       .tabs {
         display: flex;
@@ -440,10 +417,7 @@
             operational view.
           </p>
 
-          <div
-            class="metrics-grid-full"
-            style="grid-template-columns: repeat(4, 1fr); margin-bottom: 25px"
-          >
+          <div class="metrics-grid-full" style="margin-bottom: 25px">
             <div
               class="metric-card"
               style="--accent: #38bdf8"
@@ -455,13 +429,25 @@
                 );
               "
             >
-              <span class="metric-title">📊 TOTAL REVENUE (Walk-in)</span>
+              <span class="metric-title">📊 TOTAL REVENUE</span>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--text-muted);
+                  margin-top: 2px;
+                "
+              >
+                Today:
+                <strong id="eagle-stat-today-rev" style="color: #38bdf8"
+                  >₹0</strong
+                >
+              </div>
               <h3
                 id="eagle-stat-total-rev"
                 class="metric-value"
-                style="color: #38bdf8"
+                style="color: #38bdf8; font-size: 15px; margin-top: 2px"
               >
-                ₹0
+                Total: ₹0
               </h3>
             </div>
             <div
@@ -476,12 +462,24 @@
               "
             >
               <span class="metric-title">💵 COLLECTED REVENUE</span>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--text-muted);
+                  margin-top: 2px;
+                "
+              >
+                Today:
+                <strong id="eagle-stat-today-received" style="color: #34d399"
+                  >₹0</strong
+                >
+              </div>
               <h3
                 id="eagle-stat-received"
                 class="metric-value"
-                style="color: #34d399"
+                style="color: #34d399; font-size: 15px; margin-top: 2px"
               >
-                ₹0
+                Total: ₹0
               </h3>
             </div>
             <div
@@ -496,12 +494,24 @@
               "
             >
               <span class="metric-title">⏳ PENDING / DUE</span>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--text-muted);
+                  margin-top: 2px;
+                "
+              >
+                Today:
+                <strong id="eagle-stat-today-due" style="color: #f87171"
+                  >₹0</strong
+                >
+              </div>
               <h3
                 id="eagle-stat-receivables"
                 class="metric-value"
-                style="color: #f87171"
+                style="color: #f87171; font-size: 15px; margin-top: 2px"
               >
-                ₹0
+                Total: ₹0
               </h3>
             </div>
             <div
@@ -509,8 +519,26 @@
               style="--accent: #f59e0b"
               onclick="switchTab('subscription')"
             >
-              <span class="metric-title">📦 ACTIVE SUBSCRIPTIONS</span>
-              <h3 id="eagle-stat-active-count" class="metric-value">0</h3>
+              <span class="metric-title">📦 SUBSCRIPTIONS</span>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--text-muted);
+                  margin-top: 2px;
+                "
+              >
+                Active:
+                <strong id="eagle-stat-active-count" style="color: #f59e0b"
+                  >0</strong
+                >
+              </div>
+              <h3
+                id="eagle-sub-total"
+                class="metric-value"
+                style="font-size: 15px; margin-top: 2px"
+              >
+                Total: 0
+              </h3>
             </div>
           </div>
 
@@ -519,10 +547,7 @@
           >
             📦 Subscription & Request Metrics
           </h4>
-          <div
-            class="metrics-grid-full"
-            style="grid-template-columns: repeat(4, 1fr)"
-          >
+          <div class="metrics-grid-full">
             <div
               class="metric-card"
               style="--accent: #f59e0b"
@@ -1024,14 +1049,24 @@
               <button
                 class="btn"
                 style="background: #34d399; color: #060913; padding: 7px 14px"
-                onclick="toggleCollapsibleForm('building-form')"
+                onclick="
+                  toggleCollapsibleForm('building-form');
+                  if (
+                    document
+                      .getElementById('building-form')
+                      .classList.contains('open') &&
+                    document.getElementById('batches-container').children
+                      .length === 0
+                  )
+                    addBatchRow();
+                "
               >
                 ➕ Add Building
               </button>
             </div>
             <div id="building-form" class="collapsible-form">
               <h4 style="margin: 0 0 12px 0; color: #34d399; font-size: 13px">
-                🏢 Add Building & Standee
+                🏢 Add Building, Standee & Multiple Batches
               </h4>
               <div class="form-grid-2" style="margin-bottom: 10px">
                 <input
@@ -1050,35 +1085,79 @@
               <div class="form-grid-2" style="margin-bottom: 10px">
                 <input type="text" id="bldg-pincode" placeholder="Pincode" />
                 <input
-                  type="time"
-                  id="bldg-closed-time"
-                  placeholder="Order Closed Time"
-                />
-              </div>
-              <div class="form-grid-2" style="margin-bottom: 10px">
-                <input
-                  type="time"
-                  id="bldg-delivery-time"
-                  placeholder="Delivery Time Slot (e.g. 10:00 AM)"
-                />
-                <input
                   type="number"
                   id="bldg-delivery-charges"
                   placeholder="Delivery Charges (₹)"
                 />
               </div>
-              <button
-                class="btn"
+
+              <!-- Dynamic Multiple Batches Section -->
+              <div
                 style="
-                  background: #34d399;
-                  color: #060913;
-                  width: 100%;
-                  padding: 9px;
+                  margin: 15px 0;
+                  background: var(--bg-main);
+                  padding: 12px;
+                  border-radius: 12px;
+                  border: 1px solid var(--border);
                 "
-                onclick="saveBuildingRecord()"
               >
-                Save Building & Generate QR 🏢
-              </button>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <label
+                    style="
+                      font-size: 11px;
+                      font-weight: bold;
+                      color: var(--accent);
+                    "
+                    >📦 Delivery Batches Schedule</label
+                  >
+                  <button
+                    type="button"
+                    class="btn"
+                    style="
+                      background: #38bdf8;
+                      color: #060913;
+                      padding: 4px 10px;
+                      font-size: 10px;
+                    "
+                    onclick="addBatchRow()"
+                  >
+                    ➕ Add Next Batch Row
+                  </button>
+                </div>
+                <div
+                  id="batches-container"
+                  style="display: flex; flex-direction: column; gap: 8px"
+                ></div>
+              </div>
+
+              <div style="display: flex; gap: 10px">
+                <button
+                  class="btn"
+                  style="
+                    background: #34d399;
+                    color: #060913;
+                    flex: 1;
+                    padding: 9px;
+                  "
+                  onclick="saveBuildingRecord()"
+                >
+                  Save Building & Standee 🏢
+                </button>
+                <button
+                  class="btn btn-danger"
+                  onclick="toggleCollapsibleForm('building-form')"
+                  style="padding: 9px 14px"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
             <div class="table-box">
               <table>
@@ -1086,16 +1165,15 @@
                   <tr>
                     <th>Building Name</th>
                     <th>Area</th>
-                    <th>Closed Time</th>
-                    <th>Delivery Slot</th>
-                    <th>Min Value</th>
+                    <th>Batches Count</th>
+                    <th>Delivery Charge</th>
                     <th>Actions & QR Standee</th>
                   </tr>
                 </thead>
                 <tbody id="buildings-table-body">
                   <tr>
                     <td
-                      colspan="6"
+                      colspan="5"
                       style="text-align: center; color: var(--text-muted)"
                     >
                       Loading buildings...
@@ -1121,13 +1199,36 @@
               <h4 style="margin: 0; color: var(--text-main); font-size: 13px">
                 👥 Customer CRM & Ledger
               </h4>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <div
+                style="
+                  display: flex;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                  align-items: center;
+                "
+              >
+                <button
+                  class="filter-btn active"
+                  id="crm-filter-all"
+                  onclick="setCrmFilter('all', this)"
+                  style="padding: 6px 12px; font-size: 11px"
+                >
+                  All
+                </button>
+                <button
+                  class="filter-btn"
+                  id="crm-filter-dues"
+                  onclick="setCrmFilter('dues', this)"
+                  style="padding: 6px 12px; font-size: 11px"
+                >
+                  ⏳ Pending Dues
+                </button>
                 <input
                   type="text"
                   id="crm-search"
                   placeholder="🔍 Search name or building..."
                   onkeyup="filterCrmTable()"
-                  style="width: 220px; padding: 6px 10px; font-size: 12px"
+                  style="width: 180px; padding: 6px 10px; font-size: 12px"
                 />
                 <button
                   class="btn"
@@ -1139,7 +1240,7 @@
                   "
                   onclick="openCrmBroadcastModal('all')"
                 >
-                  📢 Broadcast to All
+                  📢 Broadcast
                 </button>
               </div>
             </div>
@@ -1380,10 +1481,10 @@
 
               <div class="form-grid-2" style="margin-bottom: 15px">
                 <div>
-                  <label>Billing Cycle Frequency *</label>
+                  <label>Billing Frequency Type *</label>
                   <select
-                    id="comp-sub-frequency"
-                    onchange="calculateCompBill()"
+                    id="comp-sub-freq-type"
+                    onchange="toggleCustomDaysSelection()"
                     style="padding: 11px"
                   >
                     <option value="Weekly (Mon-Sat)">
@@ -1393,11 +1494,117 @@
                       📆 Weekly (Mon - Sun)
                     </option>
                     <option value="Monthly">📅 Monthly Cycle (30 Days)</option>
+                    <option value="Custom Days">
+                      ⚙️ Custom Service Days (Select below)
+                    </option>
                   </select>
                 </div>
                 <div>
                   <label>Billing Cycle Start Date *</label>
                   <input type="date" id="comp-sub-startdate" />
+                </div>
+              </div>
+
+              <!-- Custom Service Days Selector -->
+              <div
+                id="custom-days-container"
+                style="
+                  display: none;
+                  margin-bottom: 15px;
+                  background: var(--bg-main);
+                  padding: 12px;
+                  border-radius: 12px;
+                  border: 1px solid var(--border);
+                "
+              >
+                <label
+                  style="
+                    font-size: 11px;
+                    font-weight: bold;
+                    color: var(--accent);
+                    display: block;
+                    margin-bottom: 8px;
+                  "
+                  >🛠️ Select Active Supply Days (Uncheck off days like
+                  Monday):</label
+                >
+                <div
+                  style="
+                    display: flex;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                    font-size: 12px;
+                  "
+                >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Mon"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Monday</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Tue"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Tuesday</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Wed"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Wednesday</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Thu"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Thursday</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Fri"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Friday</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Sat"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Saturday</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="service-day"
+                      value="Sun"
+                      onchange="calculateCompBill()"
+                    />
+                    Sunday</label
+                  >
                 </div>
               </div>
 
@@ -1437,7 +1644,7 @@
             </div>
           </div>
 
-          <!-- Sub-Tab 3: Plan Management -->
+          <!-- Sub-Tab 3: Plan Management (Synced with Firestore) -->
           <div id="subtab-plans" class="hidden">
             <div
               style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 17px"
@@ -1513,7 +1720,7 @@
                 <h4 style="color: var(--accent); margin-top: 0">
                   Current plans
                 </h4>
-                <div id="plansList">Loading plans...</div>
+                <div id="plansList">Loading plans from Firestore...</div>
               </div>
             </div>
           </div>
@@ -2102,37 +2309,6 @@
     ></div>
 
     <script>
-      function switchMasterSub(subId, btn) {
-        // Hide all master subpanels
-        document.querySelectorAll(".master-subpanel").forEach((panel) => {
-          panel.classList.remove("active");
-        });
-
-        // Remove active class from all filter buttons in the Master Hub tab
-        btn.parentElement.querySelectorAll(".filter-btn").forEach((b) => {
-          b.classList.remove("active");
-        });
-
-        // Activate the selected subpanel and button
-        const targetPanel = document.getElementById(`master-sub-${subId}`);
-        if (targetPanel) {
-          targetPanel.classList.add("active");
-        }
-        btn.classList.add("active");
-      }
-      // Auto-close floating menu when clicking outside
-      window.addEventListener("click", (e) => {
-        const fabContainer = document.getElementById("divine-fab");
-        const menuPopup = document.getElementById("fab-menu-popup");
-        if (menuPopup && menuPopup.classList.contains("open")) {
-          if (
-            !fabContainer.contains(e.target) &&
-            !menuPopup.contains(e.target)
-          ) {
-            menuPopup.classList.remove("open");
-          }
-        }
-      });
       const firebaseConfig = {
         apiKey: "AIzaSyCggBRdVQqEsVX6pOnackOcCLr5RMXmebc",
         authDomain: "tastea-food-and-beverage.firebaseapp.com",
@@ -2145,27 +2321,213 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
 
-      function playHighVolumeAlertSound() {
+      firebase
+        .auth()
+        .setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+        .then(() => {
+          return firebase.auth().signInAnonymously();
+        })
+        .catch((error) => {
+          console.error("Auth error:", error);
+        });
+
+      let currentStaffRole = "super_admin"; // Default full access
+
+      async function loadRolesAndPermissions() {
         try {
-          const audioCtx = new (
-            window.AudioContext || window.webkitAudioContext
-          )();
-          const oscillator = audioCtx.createOscillator();
-          const gainNode = audioCtx.createGain();
+          const snap = await db.collection("roles_permissions").get();
+          let rolesList = [];
+          snap.forEach((doc) => rolesList.push({ id: doc.id, ...doc.data() }));
 
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
-          gainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
+          // Default roles seeding if empty
+          if (rolesList.length === 0) {
+            const defaultRoles = [
+              {
+                id: "kitchen_manager",
+                roleName: "Kitchen Manager",
+                permissions: ["kitchen", "hospital-pos"],
+              },
+              {
+                id: "delivery_captain",
+                roleName: "Delivery Captain",
+                permissions: ["hospital-pos"],
+              },
+              {
+                id: "billing_exec",
+                roleName: "Billing Executive",
+                permissions: ["dispatch", "ledger", "subscription"],
+              },
+            ];
+            for (let r of defaultRoles) {
+              await db.collection("roles_permissions").doc(r.id).set(r);
+              rolesList.push(r);
+            }
+          }
 
-          oscillator.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
-
-          oscillator.start();
-          oscillator.stop(audioCtx.currentTime + 0.6);
+          let html = "";
+          rolesList.forEach((r) => {
+            html += `
+        <tr>
+          <td><code>${r.id}</code></td>
+          <td><strong>${r.roleName}</strong></td>
+          <td><span class="pill active">${(r.permissions || []).join(", ")}</span></td>
+          <td><button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteRole('${r.id}')">🗑️ Delete</button></td>
+        </tr>
+      `;
+          });
+          const tbody = document.getElementById("roles-table-body");
+          if (tbody)
+            tbody.innerHTML =
+              html ||
+              `<tr><td colspan="4" style="text-align:center;">No roles configured.</td></tr>`;
         } catch (e) {
-          console.log("Audio alert failed:", e);
+          console.error("Error loading roles:", e);
         }
       }
+
+      async function saveNewRole() {
+        const roleId = document
+          .getElementById("new-role-id")
+          ?.value.trim()
+          .toLowerCase()
+          .replace(/\s+/g, "_");
+        const roleName = document.getElementById("new-role-name")?.value.trim();
+
+        let permissions = [];
+        document
+          .querySelectorAll(".role-perm:checked")
+          .forEach((cb) => permissions.push(cb.value));
+
+        if (!roleId || !roleName) {
+          showToast("Role ID and Name are required!", "danger");
+          return;
+        }
+
+        try {
+          await db.collection("roles_permissions").doc(roleId).set({
+            roleName,
+            permissions,
+            created_at: new Date().toISOString(),
+          });
+          showToast(`Role "${roleName}" created successfully! 🚀`);
+          toggleCollapsibleForm("role-form");
+          document.getElementById("new-role-id").value = "";
+          document.getElementById("new-role-name").value = "";
+          loadRolesAndPermissions();
+        } catch (e) {
+          showToast("Failed to create role.", "danger");
+        }
+      }
+
+      async function deleteRole(roleId) {
+        if (!confirm("Are you sure you want to delete this role?")) return;
+        try {
+          await db.collection("roles_permissions").doc(roleId).delete();
+          showToast("Role deleted successfully!");
+          loadRolesAndPermissions();
+        } catch (e) {
+          showToast("Failed to delete role.", "danger");
+        }
+      }
+
+      // Function to restrict tab visibility based on logged-in staff role
+      function applyRoleAccessControl(rolePermissions) {
+        if (rolePermissions.includes("all") || rolePermissions.length === 0)
+          return; // Super admin
+
+        // Hide unauthorized menu items in FAB popup and restrict tabs
+        const allTabs = [
+          "eagle",
+          "hospital-pos",
+          "kitchen",
+          "dispatch",
+          "master",
+          "subscription",
+          "ledger",
+          "social",
+        ];
+        allTabs.forEach((tab) => {
+          const menuBtn = document.getElementById(`menu-${tab}`);
+          if (menuBtn) {
+            if (!rolePermissions.includes(tab)) {
+              menuBtn.style.display = "none";
+            } else {
+              menuBtn.style.display = "flex";
+            }
+          }
+        });
+      }
+      async function syncData() {
+        showToast("Synchronizing data with Firebase...");
+        await loadCatalog();
+        await loadBuildings();
+        await loadOrdersForHistory();
+        await loadCustomersCRM();
+        await loadPlansFromFirestore();
+        renderSubRequests();
+        showToast("Data synchronized successfully! ✨");
+      }
+
+      function renderDashboards() {
+        renderSubRequests();
+        renderMasterLedger();
+        renderFinanceInvoices();
+      }
+
+      // GetOtp.co WhatsApp API Integration
+      async function sendWhatsAppAlert(phoneNumber, messageText) {
+        const rapidApiKey =
+          "927a2f1e43msh20d122f709edd89p1f6e56jsne8d1f20354c8";
+        const getOtpKey = "YOUR_GETOTP_KEY_HERE";
+        const cleanPhone = phoneNumber.replace(/\D/g, "");
+
+        const url = `https://getotp-co-send-otps-via-whatsapp-globally-for-free.p.rapidapi.com/api/getotp-co-send-otps-via-whatsapp-numberKeyYourApiKey?key=${encodeURIComponent(getOtpKey)}&otp=${encodeURIComponent(messageText)}&to=${encodeURIComponent(cleanPhone)}`;
+
+        const options = {
+          method: "GET",
+          headers: {
+            "X-RapidAPI-Key": rapidApiKey,
+            "X-RapidAPI-Host":
+              "getotp-co-send-otps-via-whatsapp-globally-for-free.p.rapidapi.com",
+          },
+        };
+
+        try {
+          showToast("Sending WhatsApp notification...");
+          const response = await fetch(url, options);
+          const result = await response.text();
+          console.log("WhatsApp API Response:", result);
+          showToast("WhatsApp notification sent successfully! 🚀");
+          return true;
+        } catch (error) {
+          console.error("WhatsApp API Error:", error);
+          showToast("Failed to send WhatsApp notification.", "danger");
+          return false;
+        }
+      }
+
+      async function executeCrmBroadcast() {
+        const msgText = document
+          .getElementById("broadcast-msg-text")
+          ?.value.trim();
+        const target = document.getElementById("broadcast-target")?.value;
+        if (!msgText) {
+          showToast("Please enter a broadcast message!", "danger");
+          return;
+        }
+        try {
+          await db.collection("broadcast_logs").add({
+            target: target,
+            message: msgText,
+            created_at: new Date().toISOString(),
+          });
+          showToast("Broadcast alert saved successfully! 🚀");
+          closeDetailModal();
+        } catch (e) {
+          showToast("Failed to send broadcast.", "danger");
+        }
+      }
+
       function getFormattedDate(dateObj) {
         return dateObj.toLocaleDateString("en-GB", {
           day: "2-digit",
@@ -2175,8 +2537,7 @@
       }
 
       const SUPER_ADMIN_PHONE = "8754991879";
-      const SUB_KEY = "dailybasket_subscriptions_v1",
-        PLAN_KEY = "dailybasket_plans_v1";
+      const SUB_KEY = "dailybasket_subscriptions_v1";
       const defaultPlans = [
         {
           id: "tea",
@@ -2200,9 +2561,10 @@
       let registeredBuildings = [];
       let cachedCustomers = [];
       let firebaseOrdersCache = [];
+      let masterPlans = [];
       let currentBannerFilter = "carousel";
-      let staffRolesList = [];
-      let auditLogsList = [];
+      let storefrontBanners = [];
+      let currentCrmFilterMode = "all";
 
       let whatsAppTemplates = [
         {
@@ -2231,63 +2593,7 @@
           text: "Special Corporate Offer from Tastea! Enjoy premium tea and complimentary snacks at exclusive rates for your office desk.",
         },
       ];
-      let storefrontBanners = [
-        {
-          id: "b1",
-          type: "carousel",
-          title: "🔥 Fresh Tea in Vacuum Flasks!",
-          sub: "No Oil, Only Boil traditional steam snacks.",
-          image: "",
-          action: "beverages",
-          url: "",
-        },
-        {
-          id: "c1",
-          type: "grid",
-          title: "100% Steam",
-          sub: "No Oil, Only Boil",
-          icon: "🌿",
-          image: "",
-          action: "explore",
-          url: "",
-        },
-        {
-          id: "c2",
-          type: "grid",
-          title: "Instant QR",
-          sub: "Desk delivery",
-          icon: "⚡",
-          image: "",
-          action: "scan",
-          url: "",
-        },
-        {
-          id: "c3",
-          type: "grid",
-          title: "Snacks Pass",
-          sub: "Corporate subs",
-          icon: "📦",
-          image: "",
-          action: "order",
-          url: "",
-        },
-      ];
 
-      function verifyTabPermission(tabName, actionType = "write") {
-        return true; // Roles & permissions removed, full access granted
-      }
-
-      function getPlans() {
-        try {
-          let x = JSON.parse(localStorage.getItem(PLAN_KEY));
-          return Array.isArray(x) ? x : defaultPlans;
-        } catch (e) {
-          return defaultPlans;
-        }
-      }
-      function savePlans(x) {
-        localStorage.setItem(PLAN_KEY, JSON.stringify(x));
-      }
       function getSubs() {
         try {
           return JSON.parse(localStorage.getItem(SUB_KEY)) || [];
@@ -2297,6 +2603,12 @@
       }
       function saveSubs(x) {
         localStorage.setItem(SUB_KEY, JSON.stringify(x));
+      }
+
+      function getPlans() {
+        return Array.isArray(masterPlans) && masterPlans.length > 0
+          ? masterPlans
+          : defaultPlans;
       }
 
       setInterval(() => {
@@ -2337,18 +2649,57 @@
         }, 3000);
       }
 
+      function addBatchRow(data = {}) {
+        const container = document.getElementById("batches-container");
+        if (!container) return;
+        const rowId =
+          "batch-row-" + Date.now() + Math.floor(Math.random() * 1000);
+        const rowHtml = `
+          <div id="${rowId}" style="background:var(--surface-hover); padding:10px; border-radius:8px; display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:6px; align-items:center;">
+            <input type="text" class="batch-name" placeholder="Batch Name" value="${data.batchName || "Batch"}" style="padding:6px; font-size:11px;" />
+            <div>
+              <label style="font-size:9px; color:var(--text-muted); display:block;">Closed Time</label>
+              <input type="time" class="batch-closed" value="${data.closedTime || "14:00"}" style="padding:6px; font-size:11px;" />
+            </div>
+            <div>
+              <label style="font-size:9px; color:var(--text-muted); display:block;">Delivery Time</label>
+              <input type="time" class="batch-delivery" value="${data.deliveryTime || "16:00"}" style="padding:6px; font-size:11px;" />
+            </div>
+            <div>
+              <label style="font-size:9px; color:var(--text-muted); display:block;">Min / Max Qty</label>
+              <div style="display:flex; gap:4px;">
+                <input type="number" class="batch-minqty" placeholder="Min Qty" value="${data.minQty !== undefined ? data.minQty : 1}" style="width:45px; padding:6px; font-size:11px;" />
+                <input type="number" class="batch-maxamt" placeholder="Max Qty" value="${data.maxAmount !== undefined ? data.maxAmount : 100}" style="width:65px; padding:6px; font-size:11px;" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="document.getElementById('${rowId}').remove()" style="padding:6px 8px; font-size:10px;">🗑️</button>
+          </div>
+        `;
+        container.insertAdjacentHTML("beforeend", rowHtml);
+      }
+
+      function collectBatchesData() {
+        let batches = [];
+        document.querySelectorAll("#batches-container > div").forEach((row) => {
+          batches.push({
+            batchName: row.querySelector(".batch-name")?.value || "Batch",
+            closedTime: row.querySelector(".batch-closed")?.value || "14:00",
+            deliveryTime:
+              row.querySelector(".batch-delivery")?.value || "16:00",
+            minQty: Number(row.querySelector(".batch-minqty")?.value) || 1,
+            maxAmount: Number(row.querySelector(".batch-maxamt")?.value) || 100,
+          });
+        });
+        return batches;
+      }
+
       async function saveBuildingRecord() {
         const name = document.getElementById("bldg-name")?.value.trim();
         const area = document.getElementById("bldg-area")?.value.trim();
         const pincode = document.getElementById("bldg-pincode")?.value.trim();
-        const closedTime = document
-          .getElementById("bldg-closed-time")
-          ?.value.trim();
-        const deliveryTime = document
-          .getElementById("bldg-delivery-time")
-          ?.value.trim();
         const deliveryCharges =
           Number(document.getElementById("bldg-delivery-charges")?.value) || 0;
+        const batches = collectBatchesData();
 
         if (!name) return alert("Please enter building name!");
         try {
@@ -2356,9 +2707,8 @@
             name,
             area,
             pincode,
-            closedTime,
-            deliveryTime,
             deliveryCharges,
+            batches,
             created_at: new Date().toISOString(),
           });
           showToast(`Building "${name}" registered successfully!`);
@@ -2366,9 +2716,8 @@
           document.getElementById("bldg-name").value = "";
           document.getElementById("bldg-area").value = "";
           document.getElementById("bldg-pincode").value = "";
-          document.getElementById("bldg-closed-time").value = "";
-          document.getElementById("bldg-delivery-time").value = "";
           document.getElementById("bldg-delivery-charges").value = "";
+          document.getElementById("batches-container").innerHTML = "";
           loadBuildings();
         } catch (e) {
           alert("Failed to save building record.");
@@ -2382,7 +2731,9 @@
           snap.forEach((doc) =>
             registeredBuildings.push({ id: doc.id, ...doc.data() }),
           );
-          registeredBuildings.reverse();
+          registeredBuildings.sort(
+            (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
+          );
 
           let compSelect = document.getElementById("comp-sub-name");
           if (compSelect) {
@@ -2395,13 +2746,17 @@
 
           let html = "";
           registeredBuildings.forEach((b, idx) => {
+            let batchesCount = Array.isArray(b.batches)
+              ? b.batches.length
+              : b.closedTime
+                ? 1
+                : 0;
             html += `
               <tr>
                 <td><strong>${b.name}</strong></td>
                 <td>${b.area || "N/A"}</td>
-                <td>${b.closedTime || "N/A"}</td>
-                <td>${b.deliveryTime || "N/A"} (₹${b.deliveryCharges || 0})</td>
-                <td>₹${b.minValue || 0}</td>
+                <td><span class="pill active">${batchesCount} Batch(es)</span></td>
+                <td>₹${b.deliveryCharges || 0}</td>
                 <td>
                   <button class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913;" onclick="showBuildingQRModal('${b.name}', '${b.area || ""}', '${b.pincode || ""}')">🖨️ QR</button>
                   <button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913;" onclick="openEditBuildingModal(${idx})">⚙️ Edit</button>
@@ -2413,7 +2768,7 @@
           if (document.getElementById("buildings-table-body")) {
             document.getElementById("buildings-table-body").innerHTML =
               html ||
-              `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No buildings found.</td></tr>`;
+              `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No buildings found.</td></tr>`;
           }
           if (document.getElementById("total-buildings-count")) {
             document.getElementById("total-buildings-count").innerText =
@@ -2448,31 +2803,121 @@
         if (!b) return;
         if (document.getElementById("modal-title"))
           document.getElementById("modal-title").innerText =
-            `⚙️ Edit Building: ${b.name}`;
+            `⚙️ Edit Building & Batches: ${b.name}`;
+
+        let modalBodyHtml = `
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Building Name:</label><input type="text" id="edit-bldg-name" value="${b.name || ""}" /></div>
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Area / Street:</label><input type="text" id="edit-bldg-area" value="${b.area || ""}" /></div>
+          <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Delivery Charges (₹):</label><input type="number" id="edit-bldg-charges" value="${b.deliveryCharges || 0}" /></div>
+          
+          <div style="margin: 15px 0; background: var(--bg-main); padding: 12px; border-radius: 12px; border: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <label style="font-size: 11px; font-weight: bold; color: var(--accent);">📦 Delivery Batches Schedule</label>
+              <button type="button" class="btn" style="background:#38bdf8; color:#060913; padding:4px 10px; font-size:10px;" onclick="addEditBatchRow()">➕ Add Next Batch Row</button>
+            </div>
+            <div id="edit-batches-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+          <button class="btn" style="width:100%; padding:10px;" onclick="saveEditedBuilding('${b.id}')">Save Changes 🚀</button>
+        `;
+
         if (document.getElementById("modal-body")) {
-          document.getElementById("modal-body").innerHTML = `
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Building Name:</label><input type="text" id="edit-bldg-name" value="${b.name || ""}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Area / Street:</label><input type="text" id="edit-bldg-area" value="${b.area || ""}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Order Closed Time:</label><input type="time" id="edit-bldg-closed" value="${b.closedTime || ""}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Delivery Time Slot:</label><input type="time" id="edit-bldg-delivery" value="${b.deliveryTime || ""}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Delivery Charges (₹):</label><input type="number" id="edit-bldg-charges" value="${b.deliveryCharges || 0}" /></div>
-            <button class="btn" style="width:100%; padding:10px;" onclick="saveEditedBuilding('${b.id}')">Save Changes 🚀</button>
-          `;
+          document.getElementById("modal-body").innerHTML = modalBodyHtml;
         }
+
+        const container = document.getElementById("edit-batches-container");
+        container.innerHTML = "";
+        let existingBatches = Array.isArray(b.batches)
+          ? b.batches
+          : [
+              {
+                batchName: "Standard",
+                closedTime: b.closedTime || "14:00",
+                deliveryTime: b.deliveryTime || "16:00",
+                minQty: 1,
+                maxAmount: 100,
+              },
+            ];
+        existingBatches.forEach((batch) => {
+          const rowId = "edit-batch-" + Math.random();
+          const rowHtml = `
+            <div id="${rowId}" style="background:var(--surface-hover); padding:10px; border-radius:8px; display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:6px; align-items:center;">
+              <input type="text" class="edit-batch-name" value="${batch.batchName || "Batch"}" style="padding:6px; font-size:11px;" />
+              <div>
+                <label style="font-size:9px; color:var(--text-muted); display:block;">Closed Time</label>
+                <input type="time" class="edit-batch-closed" value="${batch.closedTime || "14:00"}" style="padding:6px; font-size:11px;" />
+              </div>
+              <div>
+                <label style="font-size:9px; color:var(--text-muted); display:block;">Delivery Time</label>
+                <input type="time" class="edit-batch-delivery" value="${batch.deliveryTime || "16:00"}" style="padding:6px; font-size:11px;" />
+              </div>
+              <div>
+                <label style="font-size:9px; color:var(--text-muted); display:block;">Min / Max Qty</label>
+                <div style="display:flex; gap:4px;">
+                  <input type="number" class="edit-batch-minqty" value="${batch.minQty !== undefined ? batch.minQty : 1}" style="width:45px; padding:6px; font-size:11px;" />
+                  <input type="number" class="edit-batch-maxamt" value="${batch.maxAmount !== undefined ? batch.maxAmount : 100}" style="width:65px; padding:6px; font-size:11px;" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger" onclick="document.getElementById('${rowId}').remove()" style="padding:6px 8px; font-size:10px;">🗑️</button>
+            </div>
+          `;
+          container.insertAdjacentHTML("beforeend", rowHtml);
+        });
+
         document.getElementById("detail-modal").style.display = "flex";
+      }
+
+      function addEditBatchRow(data = {}) {
+        const container = document.getElementById("edit-batches-container");
+        if (!container) return;
+        const rowId = "edit-batch-" + Date.now();
+        const rowHtml = `
+          <div id="${rowId}" style="background:var(--surface-hover); padding:10px; border-radius:8px; display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:6px; align-items:center;">
+            <input type="text" class="edit-batch-name" value="${data.batchName || "Batch"}" style="padding:6px; font-size:11px;" />
+            <div>
+              <label style="font-size:9px; color:var(--text-muted); display:block;">Closed Time</label>
+              <input type="time" class="edit-batch-closed" value="${data.closedTime || "14:00"}" style="padding:6px; font-size:11px;" />
+            </div>
+            <div>
+              <label style="font-size:9px; color:var(--text-muted); display:block;">Delivery Time</label>
+              <input type="time" class="edit-batch-delivery" value="${data.deliveryTime || "16:00"}" style="padding:6px; font-size:11px;" />
+            </div>
+            <div>
+              <label style="font-size:9px; color:var(--text-muted); display:block;">Min / Max Qty</label>
+              <div style="display:flex; gap:4px;">
+                <input type="number" class="edit-batch-minqty" value="${data.minQty !== undefined ? data.minQty : 1}" style="width:45px; padding:6px; font-size:11px;" />
+                <input type="number" class="edit-batch-maxamt" value="${data.maxAmount !== undefined ? data.maxAmount : 100}" style="width:65px; padding:6px; font-size:11px;" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="document.getElementById('${rowId}').remove()" style="padding:6px 8px; font-size:10px;">🗑️</button>
+          </div>
+        `;
+        container.insertAdjacentHTML("beforeend", rowHtml);
       }
 
       async function saveEditedBuilding(docId) {
         const name = document.getElementById("edit-bldg-name")?.value.trim();
         const area = document.getElementById("edit-bldg-area")?.value.trim();
-        const closedTime = document
-          .getElementById("edit-bldg-closed")
-          ?.value.trim();
-        const deliveryTime = document
-          .getElementById("edit-bldg-delivery")
-          ?.value.trim();
         const deliveryCharges =
           Number(document.getElementById("edit-bldg-charges")?.value) || 0;
+
+        let batches = [];
+        document
+          .querySelectorAll("#edit-batches-container > div")
+          .forEach((row) => {
+            batches.push({
+              batchName:
+                row.querySelector(".edit-batch-name")?.value || "Batch",
+              closedTime:
+                row.querySelector(".edit-batch-closed")?.value || "14:00",
+              deliveryTime:
+                row.querySelector(".edit-batch-delivery")?.value || "16:00",
+              minQty:
+                Number(row.querySelector(".edit-batch-minqty")?.value) || 1,
+              maxAmount:
+                Number(row.querySelector(".edit-batch-maxamt")?.value) || 100,
+            });
+          });
+
         if (!name) {
           showToast("Building name is mandatory!", "danger");
           return;
@@ -2481,8 +2926,8 @@
           await db
             .collection("buildings_rows")
             .doc(docId)
-            .update({ name, area, closedTime, deliveryTime, deliveryCharges });
-          showToast("Building updated successfully!");
+            .update({ name, area, deliveryCharges, batches });
+          showToast("Building and batches updated successfully!");
           closeDetailModal();
           loadBuildings();
         } catch (e) {
@@ -2580,7 +3025,328 @@
           showToast("Failed to save offer prices.", "danger");
         }
       }
+      // 1. Load Customers CRM & Ledger Table
+      async function loadCustomersCRM() {
+        try {
+          const snap = await db.collection("customers_rows").get();
+          cachedCustomers = [];
+          snap.forEach((doc) => {
+            cachedCustomers.push({ id: doc.id, ...doc.data() });
+          });
+          cachedCustomers.sort(
+            (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
+          );
+          renderCrmTable();
+        } catch (e) {
+          console.error("Error loading customers CRM:", e);
+          const tbody = document.getElementById("customers-tbody");
+          if (tbody)
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Failed to load customers. Check console or Firestore permissions.</td></tr>`;
+        }
+      }
 
+      function renderCrmTable() {
+        const tbody = document.getElementById("customers-tbody");
+        if (!tbody) return;
+
+        let filtered = cachedCustomers.filter((c) => {
+          if (
+            currentCrmFilterMode === "dues" &&
+            Number(c.outstanding || 0) <= 0
+          )
+            return false;
+          let searchTerm =
+            document.getElementById("crm-search")?.value.toLowerCase() || "";
+          let matchText =
+            `${c.customer_name || c.name || ""} ${c.building_name || c.buildingName || ""} ${c.phone || ""}`.toLowerCase();
+          return matchText.includes(searchTerm);
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No customer records found.</td></tr>`;
+          return;
+        }
+
+        let html = "";
+        filtered.forEach((c, idx) => {
+          let name = c.customer_name || c.name || "Customer";
+          let building = c.building_name || c.buildingName || "Office";
+          let phone = c.phone || "N/A";
+          let joinDate = c.created_at
+            ? new Date(c.created_at).toLocaleString()
+            : "N/A";
+          let creditLimit = c.credit_limit || c.custom_credit_limit || 50;
+          let outstanding = Number(c.outstanding || 0);
+
+          html += `
+      <tr>
+        <td><strong>${name}</strong><br><span style="color:var(--text-muted); font-size:11px;">🏢 ${building} | 📞 ${phone}</span></td>
+        <td>${joinDate}</td>
+        <td>₹${creditLimit}</td>
+        <td style="color: ${outstanding > 0 ? "#f87171" : "var(--text-main)"}; font-weight: bold;">₹${outstanding}</td>
+        <td>
+          <button class="btn" style="padding:4px 8px; font-size:10px; background:#38bdf8; color:#060913;" onclick="openCrmBroadcastModal('single', '${phone}')">📢 Alert</button>
+          <button class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913;" onclick="window.open('https://wa.me/${phone}', '_blank')">💬 Chat</button>
+          ${outstanding > 0 ? `<button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913;" onclick="clearCustomerDues('${c.id}')">💵 Clear Due</button>` : ""}
+          <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteCustomerRecord('${c.id}')">🗑️</button>
+        </td>
+      </tr>
+    `;
+        });
+        tbody.innerHTML = html;
+      }
+
+      function setCrmFilter(mode, btn) {
+        currentCrmFilterMode = mode;
+        document.querySelectorAll("#panel-master .filter-btn").forEach((b) => {
+          if (b.id.startsWith("crm-filter")) b.classList.remove("active");
+        });
+        if (btn) btn.classList.add("active");
+        renderCrmTable();
+      }
+
+      function filterCrmTable() {
+        renderCrmTable();
+      }
+
+      // 2. Load Orders for Live Orders & Master Ledger
+      async function loadOrdersForHistory() {
+        try {
+          const snap = await db.collection("orders_rows").get();
+          firebaseOrdersCache = [];
+          snap.forEach((doc) => {
+            firebaseOrdersCache.push({ id: doc.id, ...doc.data() });
+          });
+          firebaseOrdersCache.sort(
+            (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
+          );
+
+          renderLiveOrdersTable();
+          renderMasterLedger();
+          renderFinanceInvoices();
+          updateEagleMetrics(firebaseOrdersCache);
+        } catch (e) {
+          console.error("Error loading orders history:", e);
+        }
+      }
+
+      function renderLiveOrdersTable() {
+        const tbody = document.getElementById("orders-tbody");
+        if (!tbody) return;
+
+        if (firebaseOrdersCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No scheduled walk-in or delivery orders found.</td></tr>`;
+          return;
+        }
+
+        let html = "";
+        firebaseOrdersCache.forEach((ord) => {
+          let timeStr = ord.created_at
+            ? new Date(ord.created_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : "N/A";
+          let customerInfo = `${ord.guestName || "Customer"} (${ord.phone || ""})<br><span style="color:var(--text-muted); font-size:11px;">🏢 ${ord.buildingName || "Office"}</span>`;
+
+          let itemsList = "Items data not available";
+          if (Array.isArray(ord.items_json)) {
+            itemsList = ord.items_json
+              .map((i) => `${i.name} (x${i.qty})`)
+              .join(", ");
+          }
+
+          let amount = `₹${ord.total_amount || 0}`;
+          let statusClass =
+            ord.payment_status === "paid" ? "active" : "cancelled";
+          let payStatus = `<span class="pill ${statusClass}">${ord.payment_status || ord.status || "Pending"}</span><br><span style="font-size:10px; color:var(--text-muted);">${ord.payment_mode || "Pay Later"}</span>`;
+
+          html += `
+      <tr>
+        <td>${timeStr}</td>
+        <td>${customerInfo}</td>
+        <td>${itemsList}</td>
+        <td style="color:var(--accent); font-weight:bold;">${amount}</td>
+        <td>${payStatus}</td>
+      </tr>
+    `;
+        });
+        tbody.innerHTML = html;
+      }
+
+      function renderMasterLedger() {
+        const tbody = document.getElementById("master-ledger-tbody");
+        if (!tbody) return;
+
+        let subs = getSubs();
+        let combinedRows = [];
+
+        // Add Firebase Orders
+        firebaseOrdersCache.forEach((ord) => {
+          combinedRows.push({
+            timestamp: ord.created_at || new Date().toISOString(),
+            type: "Walk-in / Order",
+            customer: `${ord.guestName || "Customer"} | 🏢 ${ord.buildingName || "Office"}`,
+            details: Array.isArray(ord.items_json)
+              ? ord.items_json.map((i) => `${i.name} (x${i.qty})`).join(", ")
+              : "Order",
+            amount: ord.total_amount || 0,
+            status: ord.payment_status || "Pending",
+          });
+        });
+
+        // Add Subscriptions
+        subs.forEach((s) => {
+          combinedRows.push({
+            timestamp: s.createdAt || new Date().toISOString(),
+            type: "Subscription",
+            customer: `${s.name} (${s.phone || ""})`,
+            details: `${s.planName} — Morning: ${s.morningQty || 0}, Evening: ${s.eveningQty || 0} (${s.frequency || s.period})`,
+            amount: s.price || 0,
+            status: s.status || "Active",
+          });
+        });
+
+        combinedRows.sort(
+          (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
+        );
+
+        if (combinedRows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">No transactions recorded in ledger.</td></tr>`;
+          return;
+        }
+
+        let html = "";
+        combinedRows.forEach((r) => {
+          let dateStr = new Date(r.timestamp).toLocaleString();
+          html += `
+      <tr>
+        <td>${dateStr}</td>
+        <td><span class="pill active">${r.type}</span></td>
+        <td><strong>${r.customer}</strong></td>
+        <td>${r.details}</td>
+        <td style="color:var(--accent); font-weight:bold;">₹${r.amount}</td>
+        <td><span class="pill ${r.status === "paid" || r.status === "Active" ? "active" : "cancelled"}">${r.status}</span></td>
+      </tr>
+    `;
+        });
+        tbody.innerHTML = html;
+      }
+
+      function renderFinanceInvoices() {
+        const tbody = document.getElementById("finance-invoices-tbody");
+        if (!tbody) return;
+
+        let subs = getSubs();
+        if (subs.length === 0 && firebaseOrdersCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No invoices generated.</td></tr>`;
+          return;
+        }
+
+        let html = "";
+        subs.forEach((s) => {
+          html += `
+      <tr>
+        <td><strong>${s.name}</strong><br><span style="font-size:11px; color:var(--text-muted);">${s.phone}</span></td>
+        <td>${s.frequency || s.period}</td>
+        <td style="color:var(--accent); font-weight:bold;">₹${s.price}</td>
+        <td><span class="pill ${s.status === "Active" ? "active" : "cancelled"}">${s.status}</span></td>
+        <td>
+          <button class="btn" style="padding:4px 8px; font-size:10px; background:#38bdf8; color:#060913;" onclick="window.print()">🖨️ Print Invoice</button>
+          <button class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913;" onclick="sendWhatsAppAlert('${s.phone}', 'Hello ${s.name}, your invoice for ${s.planName} amounting to ₹${s.price} is generated. Kindly clear dues.')">💬 Send Reminder</button>
+        </td>
+      </tr>
+    `;
+        });
+        tbody.innerHTML = html;
+      }
+
+      function updateEagleMetrics(orders) {
+        let totalRev = 0;
+        let collected = 0;
+        let receivables = 0;
+        let todayRev = 0;
+        let todayReceived = 0;
+        let todayDue = 0;
+
+        const todayStr = new Date().toISOString().split("T")[0];
+
+        orders.forEach((o) => {
+          let amt = Number(o.total_amount || 0);
+          totalRev += amt;
+          if (o.payment_status === "paid" || o.payment_status === "completed") {
+            collected += amt;
+          } else {
+            receivables += amt;
+          }
+
+          if (o.created_at && o.created_at.startsWith(todayStr)) {
+            todayRev += amt;
+            if (
+              o.payment_status === "paid" ||
+              o.payment_status === "completed"
+            ) {
+              todayReceived += amt;
+            } else {
+              todayDue += amt;
+            }
+          }
+        });
+
+        // Update UI Elements
+        if (document.getElementById("eagle-stat-total-rev"))
+          document.getElementById("eagle-stat-total-rev").innerText =
+            `Total: ₹${totalRev}`;
+        if (document.getElementById("eagle-stat-today-rev"))
+          document.getElementById("eagle-stat-today-rev").innerText =
+            `₹${todayRev}`;
+        if (document.getElementById("eagle-stat-received"))
+          document.getElementById("eagle-stat-received").innerText =
+            `Total: ₹${collected}`;
+        if (document.getElementById("eagle-stat-today-received"))
+          document.getElementById("eagle-stat-today-received").innerText =
+            `₹${todayReceived}`;
+        if (document.getElementById("eagle-stat-receivables"))
+          document.getElementById("eagle-stat-receivables").innerText =
+            `Total: ₹${receivables}`;
+        if (document.getElementById("eagle-stat-today-due"))
+          document.getElementById("eagle-stat-today-due").innerText =
+            `₹${todayDue}`;
+
+        if (document.getElementById("stat-total-rev"))
+          document.getElementById("stat-total-rev").innerText = `₹${totalRev}`;
+        if (document.getElementById("stat-received"))
+          document.getElementById("stat-received").innerText = `₹${collected}`;
+        if (document.getElementById("stat-receivables"))
+          document.getElementById("stat-receivables").innerText =
+            `₹${receivables}`;
+      }
+
+      async function clearCustomerDues(customerId) {
+        if (!confirm("Are you sure you want to clear dues for this customer?"))
+          return;
+        try {
+          await db
+            .collection("customers_rows")
+            .doc(customerId)
+            .update({ outstanding: 0 });
+          showToast("Customer dues cleared successfully!");
+          loadCustomersCRM();
+        } catch (e) {
+          showToast("Failed to clear dues.", "danger");
+        }
+      }
+
+      async function deleteCustomerRecord(customerId) {
+        if (!confirm("Delete this customer record?")) return;
+        try {
+          await db.collection("customers_rows").doc(customerId).delete();
+          showToast("Customer deleted successfully!");
+          loadCustomersCRM();
+        } catch (e) {
+          showToast("Failed to delete customer.", "danger");
+        }
+      }
       async function loadCatalog() {
         try {
           const snap = await db.collection("menu_items_rows").get();
@@ -2588,7 +3354,9 @@
           snap.forEach((doc) =>
             masterCatalog.push({ id: doc.id, ...doc.data() }),
           );
-          masterCatalog.reverse();
+          masterCatalog.sort(
+            (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
+          );
           renderFilteredCatalogTable();
         } catch (e) {
           console.error(e);
@@ -2795,6 +3563,9 @@
           snap.forEach((doc) =>
             firebaseOrdersCache.push({ id: doc.id, ...doc.data() }),
           );
+          firebaseOrdersCache.sort(
+            (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
+          );
           renderMasterLedger();
           renderFinanceInvoices();
         } catch (e) {
@@ -2802,412 +3573,67 @@
         }
       }
 
-      function renderFinanceInvoices() {
-        const tbody = document.getElementById("finance-invoices-tbody");
-        if (!tbody) return;
-        let html = "";
-
-        firebaseOrdersCache.forEach((ord) => {
-          const custName = ord.guestName || ord.customer_name || "Customer";
-          const bldgName = ord.buildingName || ord.building_name || "Office";
-          const amt = ord.total_amount || 0;
-          const status = ord.payment_status || "Pending";
-          const pillClass =
-            status.toLowerCase() === "paid" ||
-            status.toLowerCase() === "completed"
-              ? "active"
-              : "cancelled";
-
-          html += `
-    <tr>
-      <td><strong>${custName}</strong><br><span style="color:var(--accent); font-size:11px;">🏢 ${bldgName}</span></td>
-      <td>Standee QR Order (${bldgName})</td>
-      <td style="color:var(--accent); font-weight:bold;">₹${amt}</td>
-      <td><span class="pill ${pillClass}">${status}</span></td>
-      <td><button class="btn" style="padding:4px 8px; font-size:10px; background:#38bdf8; color:#060913;" onclick="showToast('Reminder sent!')">📢 Send Reminder</button></td>
-    </tr>
-  `;
-        });
-        let subs = getSubs();
-        subs.forEach((s) => {
-          html += `
-            <tr>
-              <td><strong>${s.name}</strong><br><span style="color:var(--accent); font-size:11px;">📞 ${s.phone}</span></td>
-              <td>${s.frequency || s.period || "Subscription"}</td>
-              <td style="color:var(--accent); font-weight:bold;">₹${s.price}</td>
-              <td><span class="pill ${s.status === "Active" ? "active" : "cancelled"}">${s.status}</span></td>
-              <td><button class="btn" style="padding:4px 8px; font-size:10px; background:#38bdf8; color:#060913;" onclick="showToast('Subscription reminder sent!')">📢 Send Reminder</button></td>
-            </tr>
-          `;
-        });
-
-        tbody.innerHTML =
-          html ||
-          `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No invoices generated.</td></tr>`;
-      }
-
-      async function loadCustomersCRM() {
-        try {
-          const snap = await db.collection("customers_rows").get();
-          cachedCustomers = [];
-          snap.forEach((doc) => {
-            const data = doc.data();
-            cachedCustomers.push({
-              id: doc.id,
-              customer_name:
-                data.customer_name || data.name || data.guestName || "Customer",
-              building_name:
-                data.company ||
-                data.building_name ||
-                data.buildingName ||
-                "Office",
-              phone: data.phone || data.mobile || "918754991879",
-              credit_limit:
-                data.credit_limit !== undefined ? Number(data.credit_limit) : 0,
-              outstanding: Number(data.outstanding || data.total_amount || 0),
-              created_at: data.created_at || new Date().toISOString(),
-            });
-          });
-          cachedCustomers.sort(
-            (a, b) => new Date(a.created_at) - new Date(b.created_at),
-          );
-          renderCrmTable(cachedCustomers);
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      function renderCrmTable(list) {
-        let html = "";
-        list.forEach((c) => {
-          const dateObj = new Date(c.created_at);
-          const dateStr = isNaN(dateObj.getTime())
-            ? "Today"
-            : getFormattedDate(dateObj);
-          const timeStr = isNaN(dateObj.getTime())
-            ? "12:00 PM"
-            : dateObj.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              });
-
-          html += `
-            <tr data-name="${c.customer_name.toLowerCase()}" data-building="${c.building_name.toLowerCase()}">
-              <td><strong>${c.customer_name}</strong><br><span style="color:var(--accent); font-size:11.5px;">🏢 ${c.building_name}</span></td>
-              <td>📅 ${dateStr}<br><span style="color:var(--text-muted); font-size:11px;">🕒 ${timeStr}</span></td>
-              <td style="font-weight:bold; color:var(--text-main);">₹${c.credit_limit}</td>
-              <td style="color:${c.outstanding > 0 ? "#f87171" : "#34d399"}; font-weight:bold;">₹${c.outstanding}</td>
-              <td>
-                <button class="btn" style="padding:4px 8px; font-size:10px; background:#38bdf8; color:#060913; margin-right:4px;" onclick="openCrmBroadcastModal('single', '${c.id}')">📢 Broadcast</button>
-                <a href="tel:${c.phone}" class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913; text-decoration:none; display:inline-block; margin-right:4px;">📞 Call</a>
-                <button class="btn" style="padding:4px 8px; font-size:10px; background:#f59e0b; color:#060913; margin-right:4px;" onclick="openCustomerLedgerModal('${c.id}')">👁️ View</button>
-                <button class="btn" style="padding:4px 8px; font-size:10px; background:#a855f7; color:#fff; margin-right:4px;" onclick="openEditCustomerModal('${c.id}')">⚙️ Edit</button>
-                <button class="btn" style="padding:4px 8px; font-size:10px; background:#34d399; color:#060913; margin-right:4px;" onclick="clearCustomerDues('${c.id}', '${c.customer_name}')">💵 Clear</button>
-                <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteCustomerRecord('${c.id}')">🗑️ Delete</button>
-              </td>
-            </tr>`;
-        });
-        if (document.getElementById("customers-tbody")) {
-          document.getElementById("customers-tbody").innerHTML =
-            html ||
-            `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No matching customers found.</td></tr>`;
-        }
-      }
-
-      function filterCrmTable() {
-        const query =
-          document.getElementById("crm-search")?.value.toLowerCase().trim() ||
-          "";
-        const filtered = cachedCustomers.filter(
-          (c) =>
-            c.customer_name.toLowerCase().includes(query) ||
-            c.building_name.toLowerCase().includes(query),
-        );
-        renderCrmTable(filtered);
-      }
-
-      async function clearCustomerDues(docId, customerName) {
-        if (
-          !confirm(
-            `Are you sure you want to clear dues for ${customerName}? This will reset outstanding dues to ₹0.`,
-          )
-        )
-          return;
-        try {
-          await db
-            .collection("customers_rows")
-            .doc(docId)
-            .update({ outstanding: 0 });
-          showToast(`Dues cleared successfully for ${customerName}!`);
-          loadCustomersCRM();
-        } catch (e) {
-          showToast("Failed to clear dues.", "danger");
-        }
-      }
-
-      function openEditCustomerModal(docId) {
-        const c = cachedCustomers.find((item) => item.id === docId);
-        if (!c) return;
-        if (document.getElementById("modal-title"))
-          document.getElementById("modal-title").innerText =
-            `⚙️ Edit Customer: ${c.customer_name}`;
-        if (document.getElementById("modal-body")) {
-          document.getElementById("modal-body").innerHTML = `
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Customer Name:</label><input type="text" id="edit-crm-name" value="${c.customer_name}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Building / Office:</label><input type="text" id="edit-crm-building" value="${c.building_name}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Phone Number:</label><input type="text" id="edit-crm-phone" value="${c.phone}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Credit Limit (₹):</label><input type="number" id="edit-crm-credit" value="${c.credit_limit}" /></div>
-            <div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted);">Outstanding Dues (₹):</label><input type="number" id="edit-crm-outstanding" value="${c.outstanding}" /></div>
-            <button class="btn" style="width:100%; padding:10px;" onclick="saveEditedCustomer('${c.id}')">Save Changes 🚀</button>
-          `;
-        }
-        document.getElementById("detail-modal").style.display = "flex";
-      }
-
-      async function saveEditedCustomer(docId) {
-        const customer_name = document
-          .getElementById("edit-crm-name")
-          ?.value.trim();
-        const building_name = document
-          .getElementById("edit-crm-building")
-          ?.value.trim();
-        const phone = document.getElementById("edit-crm-phone")?.value.trim();
-        const credit_limit =
-          Number(document.getElementById("edit-crm-credit")?.value) || 0;
-        const outstanding =
-          Number(document.getElementById("edit-crm-outstanding")?.value) || 0;
-
-        try {
-          await db.collection("customers_rows").doc(docId).update({
-            customer_name,
-            building_name,
-            phone,
-            credit_limit,
-            outstanding,
-          });
-          showToast("Customer updated successfully!");
-          closeDetailModal();
-          loadCustomersCRM();
-        } catch (e) {
-          showToast("Failed to update customer.", "danger");
-        }
-      }
-
-      function openCustomerLedgerModal(docId) {
-        const c = cachedCustomers.find((item) => item.id === docId);
-        if (!c) return;
-        if (document.getElementById("modal-title"))
-          document.getElementById("modal-title").innerText =
-            `📊 Individual Ledger & Orders: ${c.customer_name}`;
-
-        const matchingOrders = firebaseOrdersCache.filter(
-          (o) =>
-            (o.guestName &&
-              o.guestName.toLowerCase() === c.customer_name.toLowerCase()) ||
-            (o.phone && o.phone === c.phone) ||
-            (o.buildingName &&
-              o.buildingName.toLowerCase() === c.building_name.toLowerCase()),
-        );
-
-        let ordersHtml = "";
-        if (matchingOrders.length > 0) {
-          matchingOrders.forEach((ord) => {
-            const ordDate = getFormattedDate(
-              new Date(ord.created_at || Date.now()),
-            );
-            const itemsList = Array.isArray(ord.items_json)
-              ? ord.items_json.map((i) => `${i.name} (x${i.qty})`).join(", ")
-              : "Standard Items";
-            ordersHtml += `<tr><td>${ordDate}</td><td>${itemsList}</td><td style="color:var(--accent); font-weight:bold;">₹${ord.total_amount || 0}</td><td><span class="pill active">${ord.payment_status || "Completed"}</span></td></tr>`;
-          });
-        } else {
-          ordersHtml = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No direct Firebase order history found for this customer.</td></tr>`;
-        }
-
-        if (document.getElementById("modal-body")) {
-          document.getElementById("modal-body").innerHTML = `
-            <div style="background:var(--surface-hover); padding:16px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
-              <p style="margin:0 0 6px 0;"><strong>🏢 Building:</strong> ${c.building_name}</p>
-              <p style="margin:0 0 6px 0;"><strong>📞 Phone:</strong> ${c.phone}</p>
-              <p style="margin:0 0 6px 0;"><strong>💳 Credit Limit:</strong> ₹${c.credit_limit}</p>
-              <p style="margin:0;"><strong>⏳ Outstanding Dues:</strong> <span style="color:${c.outstanding > 0 ? "#f87171" : "#34d399"}; font-weight:bold;">₹${c.outstanding}</span></p>
-            </div>
-            <h4 style="color:var(--accent); font-size:13px; margin-bottom:8px;">📜 Live Firebase Order History</h4>
-            <div class="table-box">
-              <table>
-                <thead><tr><th>Date & Time</th><th>Items & Qty</th><th>Amount</th><th>Status</th></tr></thead>
-                <tbody>${ordersHtml}</tbody>
-              </table>
-            </div>
-          `;
-        }
-        document.getElementById("detail-modal").style.display = "flex";
-      }
-
-      function openCrmBroadcastModal(mode, targetId = null) {
-        if (document.getElementById("modal-title"))
-          document.getElementById("modal-title").innerText =
-            `📢 Broadcast WhatsApp Reminder`;
-        const defaultText =
-          whatsAppTemplates.find((t) => t.id === "paymentReminder")?.text ||
-          "Hello {customerName}, this is a gentle reminder from Tastea regarding your pending dues.";
-
-        let targetOptionsHtml = `<div style="margin-bottom:10px;"><label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">Target Audience:</label>`;
-        if (mode === "all") {
-          targetOptionsHtml += `<select id="broadcast-target" style="padding:8px;"><option value="all">🌐 All Customers</option>`;
-          const buildings = [
-            ...new Set(cachedCustomers.map((c) => c.building_name)),
-          ];
-          buildings.forEach((b) => {
-            targetOptionsHtml += `<option value="bldg_${b}">🏢 Company / Building: ${b}</option>`;
-          });
-          targetOptionsHtml += `</select>`;
-        } else {
-          const targetCust = cachedCustomers.find((c) => c.id === targetId);
-          targetOptionsHtml += `<input type="text" value="👤 Individual: ${targetCust ? targetCust.customer_name : "Customer"}" disabled /><input type="hidden" id="broadcast-target" value="ind_${targetId}" />`;
-        }
-        targetOptionsHtml += `</div>`;
-
-        if (document.getElementById("modal-body")) {
-          document.getElementById("modal-body").innerHTML = `
-            ${targetOptionsHtml}
-            <div style="margin-bottom:12px;">
-              <label style="font-size:11px; color:var(--accent); font-weight:bold; display:block; margin-bottom:4px;">Broadcast Template Message:</label>
-              <textarea id="broadcast-msg-text" rows="4">${defaultText}</textarea>
-            </div>
-            <button class="btn" style="width:100%; padding:10px; background:#34d399; color:#060913;" onclick="executeCrmBroadcast()">Send Broadcast via BhashSMS 🚀</button>
-          `;
-        }
-        document.getElementById("detail-modal").style.display = "flex";
-      }
-
-      async function executeCrmBroadcast() {
-        const targetVal =
-          document.getElementById("broadcast-target")?.value || "all";
-        const textTemplate =
-          document.getElementById("broadcast-msg-text")?.value || "";
-        closeDetailModal();
-
-        let recipients = [];
-        if (targetVal === "all") recipients = cachedCustomers;
-        else if (targetVal.startsWith("bldg_"))
-          recipients = cachedCustomers.filter(
-            (c) => c.building_name === targetVal.replace("bldg_", ""),
-          );
-        else if (targetVal.startsWith("ind_"))
-          recipients = cachedCustomers.filter(
-            (c) => c.id === targetVal.replace("ind_", ""),
-          );
-
-        showToast(
-          `Broadcasting messages to ${recipients.length} recipient(s) via BhashSMS...`,
-        );
-        for (const c of recipients) {
-          let text = textTemplate
-            .replace("{customerName}", c.customer_name || "Customer")
-            .replace("{buildingName}", c.building_name || "Office")
-            .replace("{amount}", c.outstanding || "0")
-            .replace("{dueDate}", "Soon");
-          const cleanPhone = (c.phone || "8754991879").replace(/[^0-9]/g, "");
-          const params = new URLSearchParams({
-            user: "BhashWapAi",
-            pass: "Bhash@777",
-            sender: "BUZWAP",
-            phone: cleanPhone,
-            text: text,
-            priority: "wa",
-            stype: "normal",
-          });
-          try {
-            await fetch(
-              "https://bhashsms.com/api/sendmsgutil.php?" + params.toString(),
-            );
-          } catch (e) {
-            console.error("Broadcast failed", e);
-          }
-        }
-        showToast("Broadcast campaign completed successfully!");
-      }
-
-      async function deleteCustomerRecord(docId) {
-        if (!confirm("Are you sure you want to delete this customer record?"))
-          return;
-        try {
-          await db.collection("customers_rows").doc(docId).delete();
-          showToast("Customer deleted successfully!");
-          loadCustomersCRM();
-        } catch (e) {
-          showToast("Failed to delete customer.", "danger");
-        }
-      }
-
-      function renderMasterLedger() {
-        let tbody = document.getElementById("master-ledger-tbody");
-        if (!tbody) return;
-        let html = "";
-
-        firebaseOrdersCache.forEach((ord) => {
-          const dateStr = getFormattedDate(
-            new Date(ord.created_at || Date.now()),
-          );
-          const itemsStr = Array.isArray(ord.items_json)
-            ? ord.items_json.map((i) => `${i.name} (x${i.qty})`).join(", ")
-            : "Scheduled Order";
-          html += `
-            <tr>
-              <td>${dateStr}</td>
-              <td><span class="pill" style="background:#38bdf820; color:#38bdf8;">Walk-in Order</span></td>
-              <td><strong>${ord.guestName || "Customer"}</strong><br><span style="color:var(--text-muted); font-size:11px;">🏢 ${ord.buildingName || "Office"}</span></td>
-              <td>${itemsStr}</td>
-              <td style="color:var(--accent); font-weight:bold;">₹${ord.total_amount || 0}</td>
-              <td><span class="pill active">${ord.payment_status || "Completed"}</span></td>
-            </tr>
-          `;
-        });
-
-        let subs = getSubs();
-        subs.forEach((s) => {
-          html += `
-            <tr>
-              <td>${getFormattedDate(new Date(s.createdAt || Date.now()))}</td>
-              <td><span class="pill" style="background:#f59e0b20; color:#f59e0b;">Subscription</span></td>
-              <td><strong>${s.name}</strong><br><span style="color:var(--text-muted); font-size:11px;">📞 ${s.phone}</span></td>
-              <td>${s.planName} (Morning: ${s.morningQty || 0}, Evening: ${s.eveningQty || 0})</td>
-              <td style="color:var(--accent); font-weight:bold;">₹${s.price}</td>
-              <td><span class="pill ${s.status === "Active" ? "active" : "cancelled"}">${s.status}</span></td>
-            </tr>
-          `;
-        });
-
-        tbody.innerHTML =
-          html ||
-          `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No ledger transactions found.</td></tr>`;
-      }
-
       function populateCompanyPlanDropdowns() {
-        let planSelect = document.getElementById("comp-sub-plan");
-        if (!planSelect) return;
-        let plans = getPlans();
-        let opts = '<option value="">Select Plan...</option>';
-        plans.forEach((p) => {
-          opts += `<option value="${p.id}" data-price="${p.price}" data-period="${p.period}">${p.name} - ₹${p.price} (${p.period})</option>`;
-        });
-        planSelect.innerHTML = opts;
+        let compSelect = document.getElementById("comp-sub-name");
+        if (compSelect) {
+          let opts = '<option value="">Select Building / Company...</option>';
+          registeredBuildings.forEach((b) => {
+            opts += `<option value="${b.name}">${b.name} (${b.area || "Office"})</option>`;
+          });
+          compSelect.innerHTML = opts;
+        }
+
+        let compPlanSelect = document.getElementById("comp-sub-plan");
+        if (compPlanSelect) {
+          let plans = getPlans();
+          let popts = '<option value="">Select Plan...</option>';
+          plans.forEach((p) => {
+            popts += `<option value="${p.id}" data-price="${p.price}" data-period="${p.period}">${p.name} - ₹${p.price} (${p.period})</option>`;
+          });
+          compPlanSelect.innerHTML = popts;
+        }
+      }
+
+      function toggleCustomDaysSelection() {
+        const freqType = document.getElementById("comp-sub-freq-type")?.value;
+        const customContainer = document.getElementById(
+          "custom-days-container",
+        );
+        if (customContainer) {
+          customContainer.style.display =
+            freqType === "Custom Days" ? "block" : "none";
+        }
+        calculateCompBill();
+      }
+
+      function getActiveMultiplierAndDetails() {
+        const freqType =
+          document.getElementById("comp-sub-freq-type")?.value ||
+          "Weekly (Mon-Sat)";
+        let multiplier = 6;
+        let frequencyLabel = freqType;
+
+        if (freqType === "Weekly (Mon-Sun)") {
+          multiplier = 7;
+        } else if (freqType === "Monthly") {
+          multiplier = 30;
+        } else if (freqType === "Custom Days") {
+          let checkedDays = [];
+          document
+            .querySelectorAll(".service-day:checked")
+            .forEach((cb) => checkedDays.push(cb.value));
+          multiplier = checkedDays.length;
+          frequencyLabel = `Custom (${checkedDays.join(", ")})`;
+        }
+        return { multiplier, frequencyLabel };
       }
 
       function calculateCompBill() {
         const planSelect = document.getElementById("comp-sub-plan");
         const morningInput = document.getElementById("comp-sub-morning");
         const eveningInput = document.getElementById("comp-sub-evening");
-        const freqSelect = document.getElementById("comp-sub-frequency");
         const totalDisplay = document.getElementById("comp-sub-totaldisplay");
-        if (
-          !planSelect ||
-          !morningInput ||
-          !eveningInput ||
-          !freqSelect ||
-          !totalDisplay
-        )
+        if (!planSelect || !morningInput || !eveningInput || !totalDisplay)
           return;
 
         const selectedOpt = planSelect.options[planSelect.selectedIndex];
@@ -3218,13 +3644,9 @@
         const eveningQty = Number(eveningInput.value) || 0;
         const dailyTotalUnits = morningQty + eveningQty;
 
-        const freq = freqSelect.value;
-        let multiplier = 6;
-        if (freq.includes("Mon-Sun")) multiplier = 7;
-        else if (freq.includes("Monthly")) multiplier = 30;
-
+        const { multiplier, frequencyLabel } = getActiveMultiplierAndDetails();
         const total = basePrice * dailyTotalUnits * multiplier;
-        totalDisplay.value = `₹${total.toLocaleString("en-IN")} (${freq} - ${multiplier} days)`;
+        totalDisplay.value = `₹${total.toLocaleString("en-IN")} (${frequencyLabel} - ${multiplier} active days/cycle)`;
       }
 
       async function saveCompanySubscription() {
@@ -3244,9 +3666,7 @@
           Number(document.getElementById("comp-sub-morning")?.value) || 0;
         const eveningQty =
           Number(document.getElementById("comp-sub-evening")?.value) || 0;
-        const frequency =
-          document.getElementById("comp-sub-frequency")?.value ||
-          "Weekly (Mon-Sat)";
+        const { multiplier, frequencyLabel } = getActiveMultiplierAndDetails();
         const startDate =
           document.getElementById("comp-sub-startdate")?.value ||
           new Date().toISOString().split("T")[0];
@@ -3260,10 +3680,6 @@
           return;
         }
 
-        let multiplier = 6;
-        if (frequency.includes("Mon-Sun")) multiplier = 7;
-        else if (frequency.includes("Monthly")) multiplier = 30;
-
         const totalAmount =
           pricePerUnit * (morningQty + eveningQty) * multiplier;
 
@@ -3273,13 +3689,13 @@
           phone: "8754991879",
           planName: planName,
           price: totalAmount,
-          period: frequency,
+          period: frequencyLabel,
           morningQty: morningQty,
           eveningQty: eveningQty,
           morningActive: true,
           eveningActive: true,
           quantity: morningQty + eveningQty,
-          frequency: frequency,
+          frequency: frequencyLabel,
           start: startDate,
           status: "Active",
           createdAt: new Date().toISOString(),
@@ -3312,9 +3728,7 @@
           Number(document.getElementById("comp-sub-morning")?.value) || 0;
         const eveningQty =
           Number(document.getElementById("comp-sub-evening")?.value) || 0;
-        const frequency =
-          document.getElementById("comp-sub-frequency")?.value ||
-          "Weekly (Mon-Sat)";
+        const { multiplier, frequencyLabel } = getActiveMultiplierAndDetails();
         const startDate =
           document.getElementById("comp-sub-startdate")?.value ||
           new Date().toISOString().split("T")[0];
@@ -3323,10 +3737,6 @@
           alert("Please select a company and plan to generate a bill preview!");
           return;
         }
-
-        let multiplier = 6;
-        if (frequency.includes("Mon-Sun")) multiplier = 7;
-        else if (frequency.includes("Monthly")) multiplier = 30;
 
         const totalAmount =
           pricePerUnit * (morningQty + eveningQty) * multiplier;
@@ -3342,7 +3752,7 @@
               <p style="margin:4px 0;"><strong>📦 Plan:</strong> ${planName}</p>
               <p style="margin:4px 0;"><strong>☀️ Morning Quantity:</strong> ${morningQty} units/day (Tea Only @ ₹${pricePerUnit})</p>
               <p style="margin:4px 0;"><strong>🌇 Evening Quantity:</strong> ${eveningQty} units/day (Tea + Snacks w/ Free Snacks @ ₹${pricePerUnit})</p>
-              <p style="margin:4px 0;"><strong>🔄 Billing Cycle:</strong> ${frequency} (${multiplier} days multiplier)</p>
+              <p style="margin:4px 0;"><strong>🔄 Billing Cycle & Service Days:</strong> ${frequencyLabel} (${multiplier} active service days)</p>
               <p style="margin:4px 0;"><strong>📅 Start Date:</strong> ${startDate}</p>
               <hr style="border-color:var(--border); margin:15px 0;">
               <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:bold; color:var(--accent);">
@@ -3472,6 +3882,107 @@
         renderFinanceInvoices();
       }
 
+      async function loadPlansFromFirestore() {
+        try {
+          const snap = await db.collection("subscription_plans").get();
+          let fetchedPlans = [];
+          snap.forEach((doc) => {
+            fetchedPlans.push({ id: doc.id, ...doc.data() });
+          });
+
+          if (fetchedPlans.length === 0) {
+            for (let p of defaultPlans) {
+              await db.collection("subscription_plans").doc(p.id).set(p);
+              fetchedPlans.push(p);
+            }
+          }
+
+          masterPlans = fetchedPlans;
+          renderPlansList();
+          populateCompanyPlanDropdowns();
+        } catch (e) {
+          console.error("Error loading plans:", e);
+          if (masterPlans.length === 0) masterPlans = defaultPlans;
+          renderPlansList();
+          populateCompanyPlanDropdowns();
+        }
+      }
+
+      function renderPlansList() {
+        let el = document.getElementById("plansList");
+        if (!el) return;
+        let plans = getPlans();
+        if (!plans.length) {
+          el.innerHTML =
+            '<div class="empty" style="color:var(--text-muted); text-align:center; padding:15px;">No plans configured yet.</div>';
+          return;
+        }
+        el.innerHTML = plans
+          .map(
+            (p) =>
+              `<div style="padding:10px 0;border-bottom:1px solid #1e293b"><div><strong>${p.name}</strong><div style="font-size:12px;color:var(--text-muted);margin:3px 0">${p.category} · ₹${p.price}/${p.period}</div><div style="font-size:12px;color:var(--text-muted);">${p.description || ""}</div></div><div style="margin-top:8px;"><button class="btn secondary small" onclick="editPlan('${p.id}')">Edit</button> <button class="btn danger small" onclick="deletePlan('${p.id}')">Delete</button></div></div>`,
+          )
+          .join("");
+      }
+
+      function editPlan(id) {
+        let p = getPlans().find((x) => x.id === id);
+        if (!p) return;
+        document.getElementById("editId").value = p.id;
+        document.getElementById("planName").value = p.name;
+        document.getElementById("category").value = p.category || "Food";
+        document.getElementById("price").value = p.price;
+        document.getElementById("period").value = p.period || "unit";
+        document.getElementById("description").value = p.description || "";
+        document.getElementById("planFormTitle").textContent =
+          "Edit subscription plan";
+      }
+
+      async function deletePlan(id) {
+        if (!confirm("Delete this plan from Firestore?")) return;
+        try {
+          await db.collection("subscription_plans").doc(id).delete();
+          showToast("Plan deleted successfully!");
+          await loadPlansFromFirestore();
+        } catch (e) {
+          showToast("Failed to delete plan.", "danger");
+        }
+      }
+
+      document
+        .getElementById("planForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          let id =
+            document.getElementById("editId").value || "plan-" + Date.now();
+          let p = {
+            name: document.getElementById("planName").value.trim(),
+            category: document.getElementById("category").value,
+            price: Number(document.getElementById("price").value),
+            period: document.getElementById("period").value,
+            description: document.getElementById("description").value.trim(),
+          };
+          try {
+            await db.collection("subscription_plans").doc(id).set(p);
+            document.getElementById("planForm").reset();
+            document.getElementById("editId").value = "";
+            document.getElementById("planFormTitle").textContent =
+              "Add subscription plan";
+            await loadPlansFromFirestore();
+            showToast("Plan saved to Firestore successfully! ✨");
+          } catch (err) {
+            console.error("Error saving plan:", err);
+            showToast("Failed to save plan: " + err.message, "danger");
+          }
+        });
+
+      document.getElementById("resetPlan")?.addEventListener("click", () => {
+        document.getElementById("planForm").reset();
+        document.getElementById("editId").value = "";
+        document.getElementById("planFormTitle").textContent =
+          "Add subscription plan";
+      });
+
       function renderWhatsAppTemplatesUI() {
         let container = document.getElementById("whatsapp-templates-container");
         if (!container) return;
@@ -3542,49 +4053,48 @@
         if (!container) return;
         let html = "";
 
-        // If you want to view all banners at once regardless of filter, remove the filter check or keep it separated cleanly:
         storefrontBanners.forEach((b, index) => {
-          // Optional: filter check based on currentBannerFilter ('carousel' or 'grid')
           if (b.type !== currentBannerFilter) return;
 
           html += `
-      <div style="background:var(--bg-main); padding:14px; border-radius:12px; border:1px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-weight:bold; color:var(--accent); font-size:12px;">Banner Type: ${b.type.toUpperCase()} (#${index + 1})</span>
-          <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteStorefrontBanner(${index})">🗑️ Delete</button>
-        </div>
-        <div class="form-grid-2" style="margin-bottom:8px;">
-          <input type="text" id="banner-title-${index}" value="${b.title || ""}" placeholder="Banner Title" />
-          <input type="text" id="banner-sub-${index}" value="${b.sub || ""}" placeholder="Subtitle / Description" />
-        </div>
-        <div class="form-grid-2" style="margin-bottom:8px;">
-          <input type="text" id="banner-img-${index}" value="${b.image || ""}" placeholder="Image URL (optional poster)" />
-          <input type="text" id="banner-url-${index}" value="${b.url || ""}" placeholder="Custom Redirect URL (optional)" />
-        </div>
-        <div class="form-grid-2">
-          <div>
-            <label style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:3px;">Action Button Function:</label>
-            <select id="banner-action-${index}" style="padding:8px;">
-              <option value="explore" ${b.action === "explore" ? "selected" : ""}>Explore Category 🔍</option>
-              <option value="order" ${b.action === "order" ? "selected" : ""}>Order Now 🛒</option>
-              <option value="scan" ${b.action === "scan" ? "selected" : ""}>Scan QR Standee 📷</option>
-              <option value="share" ${b.action === "share" ? "selected" : ""}>Share App 🔗</option>
-              <option value="beverages" ${b.action === "beverages" ? "selected" : ""}>Redirect to Beverages ☕</option>
-              <option value="snacks" ${b.action === "snacks" ? "selected" : ""}>Redirect to Snacks 🍿</option>
-            </select>
-          </div>
-          ${
-            b.type === "grid"
-              ? `
-          <div>
-            <label style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:3px;">Icon / Emoji:</label>
-            <input type="text" id="banner-icon-${index}" value="${b.icon || "🌿"}" placeholder="🌿" />
-          </div>`
-              : ""
-          }
-        </div>
-      </div>
-    `;
+            <div style="background:var(--bg-main); padding:14px; border-radius:12px; border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-weight:bold; color:var(--accent); font-size:12px;">Banner Type: ${b.type.toUpperCase()} (#${index + 1})</span>
+                <button class="btn btn-danger" style="padding:4px 8px; font-size:10px;" onclick="deleteStorefrontBanner(${index})">🗑️ Delete</button>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <input type="text" id="banner-title-${index}" value="${b.title || ""}" placeholder="Banner Title" />
+                <input type="text" id="banner-sub-${index}" value="${b.sub || ""}" placeholder="Subtitle / Description" />
+              </div>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <input type="text" id="banner-img-${index}" value="${b.image || ""}" placeholder="Image URL (optional poster)" />
+                <input type="text" id="banner-url-${index}" value="${b.url || ""}" placeholder="Custom Redirect URL (optional)" />
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:3px;">Action Button Function:</label>
+                  <select id="banner-action-${index}" style="padding:8px;">
+                    <option value="explore" ${b.action === "explore" ? "selected" : ""}>Explore Category 🔍</option>
+                    <option value="order" ${b.action === "order" ? "selected" : ""}>Order Now 🛒</option>
+                    <option value="scan" ${b.action === "scan" ? "selected" : ""}>Scan QR Standee 📷</option>
+                    <option value="share" ${b.action === "share" ? "selected" : ""}>Share App 🔗</option>
+                    <option value="enquiry" ${b.action === "enquiry" ? "selected" : ""}>WhatsApp Enquiry 💬</option>
+                    <option value="beverages" ${b.action === "beverages" ? "selected" : ""}>Redirect to Beverages ☕</option>
+                    <option value="snacks" ${b.action === "snacks" ? "selected" : ""}>Redirect to Snacks 🍿</option>
+                  </select>
+                </div>
+                ${
+                  b.type === "grid"
+                    ? `
+                <div>
+                  <label style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:3px;">Icon / Emoji:</label>
+                  <input type="text" id="banner-icon-${index}" value="${b.icon || "🌿"}" placeholder="🌿" />
+                </div>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
         });
         container.innerHTML =
           html ||
@@ -3677,74 +4187,6 @@
         }
       }
 
-      function renderPlansList() {
-        let ps = getPlans(),
-          el = document.getElementById("plansList");
-        if (!ps.length) {
-          el.innerHTML = '<div class="empty">No plans yet.</div>';
-          return;
-        }
-        el.innerHTML = ps
-          .map(
-            (p) =>
-              `<div style="padding:10px 0;border-bottom:1px solid #1e293b"><div><strong>${p.name}</strong><div style="font-size:12px;color:var(--text-muted);margin:3px 0">${p.category} · ₹${p.price}/${p.period}</div><div style="font-size:12px;color:var(--text-muted);">${p.description}</div></div><div style="margin-top:8px;"><button class="btn secondary small" onclick="editPlan('${p.id}')">Edit</button> <button class="btn danger small" onclick="deletePlan('${p.id}')">Delete</button></div></div>`,
-          )
-          .join("");
-      }
-
-      function editPlan(id) {
-        let p = getPlans().find((x) => x.id === id);
-        if (!p) return;
-        document.getElementById("editId").value = p.id;
-        document.getElementById("planName").value = p.name;
-        document.getElementById("category").value = p.category || "Food";
-        document.getElementById("price").value = p.price;
-        document.getElementById("period").value = p.period || "unit";
-        document.getElementById("description").value = p.description || "";
-        document.getElementById("planFormTitle").textContent =
-          "Edit subscription plan";
-      }
-
-      function deletePlan(id) {
-        if (!confirm("Delete this plan?")) return;
-        savePlans(getPlans().filter((p) => p.id !== id));
-        renderPlansList();
-        populateCompanyPlanDropdowns();
-      }
-
-      document.getElementById("planForm")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        let id =
-          document.getElementById("editId").value || "plan-" + Date.now();
-        let p = {
-          id,
-          name: document.getElementById("planName").value.trim(),
-          category: document.getElementById("category").value,
-          price: Number(document.getElementById("price").value),
-          period: document.getElementById("period").value,
-          description: document.getElementById("description").value.trim(),
-        };
-        let ps = getPlans(),
-          i = ps.findIndex((x) => x.id === id);
-        if (i >= 0) ps[i] = p;
-        else ps.push(p);
-        savePlans(ps);
-        document.getElementById("planForm").reset();
-        document.getElementById("editId").value = "";
-        document.getElementById("planFormTitle").textContent =
-          "Add subscription plan";
-        renderPlansList();
-        populateCompanyPlanDropdowns();
-        showToast("Plan saved successfully!");
-      });
-
-      document.getElementById("resetPlan")?.addEventListener("click", () => {
-        document.getElementById("planForm").reset();
-        document.getElementById("editId").value = "";
-        document.getElementById("planFormTitle").textContent =
-          "Add subscription plan";
-      });
-
       document.querySelectorAll("#panel-subscription .tab").forEach((b) => {
         b.addEventListener("click", () => {
           document
@@ -3779,6 +4221,40 @@
         });
       });
 
+      function switchMasterSub(subType, btn) {
+        btn.parentElement
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document
+          .querySelectorAll(".master-subpanel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .getElementById(`master-sub-${subType}`)
+          .classList.add("active");
+      }
+
+      function switchDispatchSub(subType, btn) {
+        btn.parentElement
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document
+          .querySelectorAll(".dispatch-subpanel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .getElementById(`dispatch-sub-${subType}`)
+          .classList.add("active");
+      }
+
+      function toggleCollapsibleForm(formId) {
+        document.getElementById(formId)?.classList.toggle("open");
+      }
+      function closeDetailModal() {
+        if (document.getElementById("detail-modal"))
+          document.getElementById("detail-modal").style.display = "none";
+      }
+
       function switchTab(id) {
         [
           "eagle",
@@ -3798,125 +4274,109 @@
         document.getElementById("fab-menu-popup")?.classList.remove("open");
       }
 
-      // Draggable FAB Logic
+      // Clean & Reliable Draggable / Tap FAB Logic
       const fab = document.getElementById("divine-fab");
       const menuPopup = document.getElementById("fab-menu-popup");
-      let isDrag = false,
-        startX,
-        startY,
-        initX,
-        initY,
-        dist = 0;
+      let isDragging = false;
+      let startX = 0,
+        startY = 0;
 
-      function startDrag(e) {
-        isDrag = true;
-        dist = 0;
-        const clientX =
-          e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
-        const clientY =
-          e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
-        startX = clientX;
-        startY = clientY;
-        const rect = fab.getBoundingClientRect();
-        initX = rect.left;
-        initY = rect.top;
-        fab.style.bottom = "auto";
-        fab.style.right = "auto";
-        fab.style.left = initX + "px";
-        fab.style.top = initY + "px";
-        menuPopup?.classList.remove("open");
-        document.addEventListener("mousemove", onDrag);
-        document.addEventListener("mouseup", endDrag);
-        document.addEventListener("touchmove", onDrag, { passive: false });
-        document.addEventListener("touchend", endDrag);
-      }
+      fab?.addEventListener("click", (e) => {
+        if (isDragging) return;
+        const isOpen = menuPopup?.classList.contains("open");
+        if (isOpen) {
+          menuPopup?.classList.remove("open");
+        } else {
+          menuPopup?.classList.add("open");
+          const rect = fab.getBoundingClientRect();
+          const screenWidth = window.innerWidth;
+          const screenHeight = window.innerHeight;
+          const menuWidth = 250;
+          const menuHeight = menuPopup.offsetHeight || 300;
 
-      function onDrag(e) {
-        if (!isDrag) return;
-        const clientX = e.type.includes("touch")
-          ? e.touches[0]
-            ? e.touches[0].clientX
-            : startX
-          : e.clientX;
-        const clientY = e.type.includes("touch")
-          ? e.touches[0]
-            ? e.touches[0].clientY
-            : startY
-          : e.clientY;
-        const dx = clientX - startX,
-          dy = clientY - startY;
-        dist += Math.abs(dx) + Math.abs(dy);
-        let nx = Math.max(
-          10,
-          Math.min(initX + dx, window.innerWidth - fab.offsetWidth - 10),
-        );
-        let ny = Math.max(
-          10,
-          Math.min(initY + dy, window.innerHeight - fab.offsetHeight - 10),
-        );
-        fab.style.left = nx + "px";
-        fab.style.top = ny + "px";
-      }
+          let menuLeft = rect.left - menuWidth - 8;
+          if (menuLeft < 10) menuLeft = rect.left + rect.width + 8;
+          if (menuLeft + menuWidth > screenWidth - 10)
+            menuLeft = screenWidth - menuWidth - 10;
 
-      function endDrag(e) {
-        if (!isDrag) return;
-        isDrag = false;
-        document.removeEventListener("mousemove", onDrag);
-        document.removeEventListener("mouseup", endDrag);
-        document.removeEventListener("touchmove", onDrag);
-        document.removeEventListener("touchend", endDrag);
-        const rect = fab.getBoundingClientRect();
-        const screenWidth = window.innerWidth,
-          screenHeight = window.innerHeight;
-        const isLeft = rect.left + rect.width / 2 < screenWidth / 2;
-        const targetX = isLeft ? 10 : screenWidth - rect.width - 10;
-        const targetY = Math.max(
-          10,
-          Math.min(rect.top, screenHeight - rect.height - 10),
-        );
-        fab.style.left = targetX + "px";
-        fab.style.top = targetY + "px";
+          let menuTop = rect.top;
+          if (menuTop + menuHeight > screenHeight - 10)
+            menuTop = screenHeight - menuHeight - 10;
 
-        if (dist < 8) {
-          const willOpen = !menuPopup?.classList.contains("open");
-          if (willOpen) {
-            menuPopup?.classList.add("open");
-            const menuWidth = 250,
-              menuHeight = menuPopup.offsetHeight || 300;
-            let menuLeft = isLeft
-              ? targetX + rect.width + 8
-              : targetX - menuWidth - 8;
-            if (menuLeft < 10) menuLeft = 10;
-            if (menuLeft + menuWidth > screenWidth - 10)
-              menuLeft = screenWidth - menuWidth - 10;
-            let menuTop = targetY;
-            if (targetY + menuHeight > screenHeight - 10)
-              menuTop = screenHeight - menuHeight - 10;
-            menuPopup.style.left = menuLeft + "px";
-            menuPopup.style.top = Math.max(10, menuTop) + "px";
-            menuPopup.style.bottom = "auto";
-          } else {
+          menuPopup.style.left = menuLeft + "px";
+          menuPopup.style.top = Math.max(10, menuTop) + "px";
+          menuPopup.style.bottom = "auto";
+        }
+      });
+
+      fab?.addEventListener("mousedown", (e) => {
+        isDragging = false;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        function onMouseMove(moveEvent) {
+          if (
+            Math.abs(moveEvent.clientX - startX) > 5 ||
+            Math.abs(moveEvent.clientY - startY) > 5
+          ) {
+            isDragging = true;
             menuPopup?.classList.remove("open");
+            fab.style.bottom = "auto";
+            fab.style.right = "auto";
+            let nx = Math.max(
+              10,
+              Math.min(
+                moveEvent.clientX - 32,
+                window.innerWidth - fab.offsetWidth - 10,
+              ),
+            );
+            let ny = Math.max(
+              10,
+              Math.min(
+                moveEvent.clientY - 32,
+                window.innerHeight - fab.offsetHeight - 10,
+              ),
+            );
+            fab.style.left = nx + "px";
+            fab.style.top = ny + "px";
           }
         }
-      }
-
-      fab?.addEventListener("mousedown", startDrag);
-      fab?.addEventListener("touchstart", startDrag, { passive: true });
+        function onMouseUp() {
+          document.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseup", onMouseUp);
+          setTimeout(() => {
+            isDragging = false;
+          }, 50);
+        }
+        document.addEventListener("mousemove", onMouseMove);
+        document.addEventListener("mouseup", onMouseUp);
+      });
 
       window.addEventListener("DOMContentLoaded", async () => {
         await loadCatalog();
         await loadBuildings();
         await loadOrdersForHistory();
         await loadCustomersCRM();
-        populateCompanyPlanDropdowns();
+        await loadPlansFromFirestore();
         renderSubRequests();
-        renderPlansList();
-        renderDashboards();
         renderMasterLedger();
         renderWhatsAppTemplatesUI();
         renderBannersAdminUI();
 
+        let isInitialLoad = true;
+        db.collection("orders_rows").onSnapshot((snapshot) => {
+          if (isInitialLoad) {
+            isInitialLoad = false;
+            return;
+          }
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === "added") {
+              showToast("New order or subscription request received! 📦");
+              loadOrdersForHistory();
+              loadCustomersCRM();
+            }
+          });
+        });
         document.getElementById("comp-sub-startdate").value = new Date()
           .toISOString()
           .split("T")[0];
