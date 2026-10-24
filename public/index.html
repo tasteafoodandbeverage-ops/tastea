@@ -1121,31 +1121,62 @@
 
       async function syncUserAccountData(phone) {
         try {
+          // Require an active QR scan location; block default generic strings
+          const verifiedBuilding = (
+            localStorage.getItem("tastea_building") || ""
+          )
+            .trim()
+            .toUpperCase();
+
+          if (!verifiedBuilding) {
+            showToast(
+              "Please scan your office standee QR code first to identify your building!",
+              "danger",
+            );
+            openQrModal();
+            return false;
+          }
+
           const snap = await db
             .collection("customers_rows")
             .where("phone", "==", phone)
             .get();
+
           if (!snap.empty) {
             const doc = snap.docs[0];
             currentUserRecord = { id: doc.id, ...doc.data() };
+
+            // Update building name to current QR scan if it was previously undefined/office
+            if (
+              !currentUserRecord.building_name ||
+              currentUserRecord.building_name === "Office" ||
+              currentUserRecord.building_name === "Main Office"
+            ) {
+              await db
+                .collection("customers_rows")
+                .doc(doc.id)
+                .update({ building_name: verifiedBuilding });
+              currentUserRecord.building_name = verifiedBuilding;
+            }
           } else {
             const newCust = {
               customer_name:
                 localStorage.getItem("tastea_user_name") || "Guest User",
               phone: phone,
-              building_name: currentBuilding || "Main Office",
-              credit_limit: 50,
+              building_name: verifiedBuilding, // Strictly set from QR Code Scan
+              credit_limit: 0,
               outstanding: 0,
               created_at: new Date().toISOString(),
             };
             const ref = await db.collection("customers_rows").add(newCust);
             currentUserRecord = { id: ref.id, ...newCust };
           }
+          return true;
         } catch (e) {
           console.error("Error syncing account:", e);
+          return false;
         }
       }
-
       async function loadStorefrontSubscriptionPlans() {
         const container = document.getElementById("storefront-plans-grid");
         if (!container) return;
@@ -1650,74 +1681,7 @@
         document.getElementById("checkout-modal").classList.remove("hidden");
       }
 
-      async function submitOrderToFirestore(mode) {
-        let itemsArr = [];
-        let subtotal = 0;
-        Object.values(cart).forEach((i) => {
-          subtotal += i.price * i.qty;
-          itemsArr.push({ name: i.name, price: i.price, qty: i.qty });
-        });
-        const deliveryFee = Number(
-          currentBuildingDeliveryCharges ||
-            localStorage.getItem("tastea_charge") ||
-            0,
-        );
-        const cartTotal = subtotal + deliveryFee;
-
-        // Retrieve user's credit limit and current outstanding due amount
-        const dueAmount = currentUserRecord
-          ? Number(currentUserRecord.outstanding || 0)
-          : 0;
-        const creditLimit = currentUserRecord
-          ? Number(
-              currentUserRecord.credit_limit ||
-                currentUserRecord.custom_credit_limit ||
-                50,
-            )
-          : 50;
-
-        const guestName = localStorage.getItem("tastea_user_name") || "Guest";
-        const phone = localStorage.getItem("tastea_user_phone") || "8754991879";
-
-        // Check if credit limit is exceeded or credit is not available for "Pay Later"
-        if (mode === "Pay Later" && cartTotal > creditLimit) {
-          showToast(
-            "Credit limit exceeded. Combining cart value and due amount for payment.",
-            "danger",
-          );
-          mode = "Pay Now (Combined)";
-        }
-
-        // Formula requested: Cart Value + Due Amount = Paid Amount when credit is not available
-        const totalPaidAmount = cartTotal + dueAmount;
-        const clearedDueAmount =
-          mode.includes("Combined") || mode === "Pay Now" ? dueAmount : 0;
-
-        if (mode.includes("Pay Now") || mode.includes("Combined")) {
-          document.getElementById("checkout-modal").classList.add("hidden");
-          triggerRazorpayCheckout(
-            guestName,
-            phone,
-            itemsArr,
-            totalPaidAmount,
-            deliveryFee,
-            clearedDueAmount,
-          );
-        } else {
-          await saveConfirmedOrder(
-            guestName,
-            phone,
-            itemsArr,
-            cartTotal,
-            deliveryFee,
-            "Pay Later",
-            "pending",
-            "",
-            0,
-          );
-        }
-      }
-
+      async function submitOrderToFirestore(mode) {}
       function triggerRazorpayCheckout(
         guestName,
         phone,
