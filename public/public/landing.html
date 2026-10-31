@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <title>Tastea | Luxury Corporate SnackPass & Refreshment</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#f59e0b" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -34,6 +36,7 @@
           #d97706 100%
         );
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
       }
       .gold-btn-gradient {
@@ -71,19 +74,27 @@
       .animate-marquee:hover {
         animation-play-state: paused;
       }
-      .storefront-item-card {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(245, 158, 11, 0.2);
-        border-radius: 20px;
-        overflow: hidden;
-        box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.05);
-        transition: transform 0.2s ease;
-      }
-      .storefront-item-card:hover {
-        transform: translateY(-2px);
-      }
     </style>
+    <script>
+      window.resolveLandingImg = function (imgEl, fileName) {
+        const step = Number(imgEl.dataset.fallbackStep || "0");
+        const candidates = [
+          "images/" + fileName,
+          "asset/" + fileName,
+          "./" + fileName,
+          "images/40884.jpg",
+          "asset/40884.jpg",
+          "images/logo.png",
+          "asset/logo.png",
+        ];
+        if (step < candidates.length) {
+          imgEl.dataset.fallbackStep = String(step + 1);
+          imgEl.src = candidates[step];
+        } else {
+          imgEl.onerror = null;
+        }
+      };
+    </script>
   </head>
   <body
     class="min-h-screen flex flex-col justify-between relative selection:bg-amber-500 selection:text-slate-950 pb-12"
@@ -102,9 +113,10 @@
               class="absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-amber-700 rounded-2xl blur opacity-75"
             ></div>
             <img
-              src="logo.png"
+              src="images/logo.png"
               alt="Tastea Logo"
-              class="relative w-11 h-11 rounded-2xl object-cover border border-amber-500/40 shadow-2xl animate-pulse"
+              onerror="resolveLandingImg(this, 'logo.png')"
+              class="relative w-11 h-11 rounded-2xl object-cover border border-amber-500/40 shadow-2xl"
             />
           </div>
           <div>
@@ -119,9 +131,8 @@
           </div>
         </div>
 
-        <!-- INSTALL APP & SHARE APP DUAL BUTTONS -->
+        <!-- INSTALL APP & SHARE APP BUTTONS -->
         <div class="flex items-center gap-2">
-          <!-- Install App Button -->
           <button
             id="install-app-btn"
             onclick="installTasteaApp()"
@@ -132,7 +143,6 @@
             <span class="hidden sm:inline">Install App</span>
           </button>
 
-          <!-- Share App Button -->
           <button
             onclick="shareTasteaApp()"
             class="gold-btn-gradient text-slate-950 font-black px-3 sm:px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider transition transform hover:scale-105 flex items-center gap-1.5 cursor-pointer shadow-lg"
@@ -149,38 +159,38 @@
     <main
       class="max-w-5xl mx-auto px-4 py-8 space-y-14 flex-1 w-full relative z-10"
     >
-      <!-- HERO SECTION WITH MODEL.JPG -->
+      <!-- HERO SECTION -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center pt-4">
         <div class="space-y-6 text-center md:text-left">
           <div
             class="inline-flex items-center gap-2 bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] font-extrabold uppercase px-4 py-1.5 rounded-full tracking-widest shadow-inner"
           >
             <img
-              src="logo.png"
+              src="images/logo.png"
               alt="Icon"
+              onerror="resolveLandingImg(this, 'logo.png')"
               class="w-4 h-4 rounded-md object-cover"
             />
-            Fresh Tea & Traditional South Indian Snacks
+            Fresh Beverages, Snacks, Food & Fried Delicacies
           </div>
           <h1
             class="text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white leading-[1.1]"
           >
             Tastea
-            <span class="gold-gradient-text">Traditional Taste</span> at Your
-            Office Desk!
+            <span class="gold-gradient-text">Premium Taste</span> at Your Office
+            Desk!
           </h1>
           <p
             class="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium"
           >
-            Experience steaming hot tea, crispy traditional snacks, and
-            corporate refreshments delivered right on time with lightning-fast
-            service.
+            Experience steaming hot tea, coffee, food items, crispy fried
+            snacks, and corporate refreshments delivered right on time.
           </p>
           <div
             class="pt-2 flex flex-wrap justify-center md:justify-start gap-3"
           >
             <a
-              href="index.html"
+              href="index.html?action=order&cat=snacks"
               class="gold-btn-gradient text-slate-950 font-black px-8 py-4 rounded-2xl text-xs uppercase tracking-widest transition transform hover:scale-105 shadow-2xl flex items-center gap-2"
             >
               <span>Order Now</span>
@@ -189,7 +199,7 @@
           </div>
         </div>
 
-        <!-- MODEL.JPG SHOWCASE -->
+        <!-- HERO IMAGE SHOWCASE WITH GUARANTEED FALLBACK -->
         <div class="flex justify-center relative">
           <div
             class="absolute -inset-2 bg-gradient-to-r from-amber-500 to-amber-700 rounded-3xl blur-xl opacity-30 animate-pulse"
@@ -199,9 +209,9 @@
             class="relative w-full max-w-md aspect-[4/5] rounded-3xl overflow-hidden luxury-glass border-2 border-amber-500/50 shadow-2xl bg-slate-900/90 group"
           >
             <img
-              src="model.jpg"
-              alt="Tastea Model"
-              onerror="this.src = 'Model.png'"
+              src="images/model.jpg"
+              alt="Tastea Signature Showcase"
+              onerror="resolveLandingImg(this, '40884.jpg')"
               class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700"
             />
 
@@ -222,81 +232,54 @@
                 Authentic Tirunelveli Taste, Crafted with Love ☕
               </h3>
               <p class="text-[11px] text-slate-300 leading-relaxed">
-                Steaming hot brew & traditional organic snacks delivered right
-                to your desk.
+                Steaming hot brew, food & snacks delivered right to your desk.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- MASTER CATALOG AUTO-SCROLLING TICKER -->
-      <div
-        class="py-6 space-y-4 luxury-glass rounded-3xl border-2 border-amber-500/40 relative overflow-hidden shadow-2xl"
+      <!-- MASTER CATALOG & CHEF'S MENU SPOTLIGHT -->
+      <section
+        class="py-6 space-y-4 luxury-glass rounded-3xl border-2 border-amber-500/40 relative overflow-hidden shadow-2xl px-4"
       >
         <div class="text-center px-4 space-y-1">
           <div class="inline-flex items-center gap-2">
             <img
-              src="logo.png"
+              src="images/logo.png"
+              alt="Tastea"
               class="w-5 h-5 rounded-md object-cover shadow"
             />
             <h2
               class="text-xs font-black uppercase tracking-widest gold-gradient-text"
             >
-              ✨ Live Master Catalog Spotlight
+              ✨ Live Master Catalog & Chef's Menu Spotlight
             </h2>
           </div>
           <p class="text-[10px] text-slate-300 font-medium">
-            Freshly brewed tea, hot snacks, and traditional delicacies ready to
-            order
+            Browse our fresh beverages, food items, and traditional snacks
+            preview
           </p>
         </div>
         <div class="overflow-hidden w-full relative">
           <div
-            class="animate-marquee flex gap-4 py-2 px-2"
-            id="marquee-catalog-grid"
+            class="animate-marquee flex gap-4 py-2 px-2 cursor-pointer"
+            id="landing-live-catalog-grid"
+            onclick="
+              window.location.href = 'index.html?action=order&cat=snacks'
+            "
           >
             <div
               class="flex-shrink-0 w-36 luxury-glass p-2.5 rounded-2xl text-center space-y-2 border border-amber-500/30 shadow-lg"
             >
-              <img
-                src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80"
-                class="w-full h-28 rounded-xl object-cover shadow-md"
-                alt="Snack"
-              />
-              <h4 class="font-bold text-[11px] truncate text-slate-200">
-                Kozhukattai
-              </h4>
-            </div>
-            <div
-              class="flex-shrink-0 w-36 luxury-glass p-2.5 rounded-2xl text-center space-y-2 border border-amber-500/30 shadow-lg"
-            >
-              <img
-                src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=150&auto=format&fit=crop&q=80"
-                class="w-full h-28 rounded-xl object-cover shadow-md"
-                alt="Tea"
-              />
-              <h4 class="font-bold text-[11px] truncate text-slate-200">
-                Special Tea
-              </h4>
-            </div>
-            <div
-              class="flex-shrink-0 w-36 luxury-glass p-2.5 rounded-2xl text-center space-y-2 border border-amber-500/30 shadow-lg"
-            >
-              <img
-                src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=150&auto=format&fit=crop&q=80"
-                class="w-full h-28 rounded-xl object-cover shadow-md"
-                alt="Food"
-              />
-              <h4 class="font-bold text-[11px] truncate text-slate-200">
-                Paniyaram
-              </h4>
+              <div class="text-xs text-slate-400 py-6">
+                Loading master catalog...
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- B2B CORPORATE SNACKPASS PRICING SECTION WITH 6 PULSES PHOTOS -->
+      </section>
+      <!-- B2B CORPORATE SNACKPASS PRICING SECTION -->
       <section
         class="luxury-glass p-6 sm:p-8 rounded-3xl space-y-8 border-2 border-amber-500/50 relative overflow-hidden"
       >
@@ -339,7 +322,7 @@
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               Pure, premium branded glass tea brewed fresh and served hot at
-              employee desks without side pulses.
+              employee desks.
             </p>
             <ul class="space-y-2 text-xs text-slate-300">
               <li class="flex items-center gap-2">
@@ -365,10 +348,10 @@
               <div>
                 <span
                   class="text-[10px] font-black text-amber-400 uppercase tracking-wider"
-                  >Value Pack</span
+                  >Value Pack (2-Batch Subscription)</span
                 >
                 <h3 class="text-xl font-extrabold text-white mt-0.5">
-                  Tea + Healthy Pulses
+                  Tea + Complimentary Snacks
                 </h3>
               </div>
               <div class="text-right">
@@ -379,85 +362,44 @@
               </div>
             </div>
             <p class="text-xs text-slate-200 leading-relaxed">
-              Hot tea served along with daily rotation of 6 healthy organic
-              pulses (Sundal varieties) for wholesome nutrition.
+              Subscribe to both Morning & Evening batches and get our signature
+              complimentary healthy snack.
             </p>
-
-            <div class="space-y-2 pt-1">
-              <span
-                class="text-[10px] font-extrabold uppercase text-amber-300 tracking-wider block"
-                >🌱 Daily Rotation 6 Healthy Pulses Included:</span
-              >
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                <div class="text-center space-y-1">
-                  <img
-                    src="8.png"
-                    alt="White Chana"
-                    class="w-full h-14 object-cover rounded-xl border border-amber-500/40 shadow-md"
-                  />
-                  <span
-                    class="text-[8px] font-bold text-slate-300 block truncate"
-                    >White Chana</span
-                  >
-                </div>
-                <div class="text-center space-y-1">
-                  <img
-                    src="9.png"
-                    alt="Black Chana"
-                    class="w-full h-14 object-cover rounded-xl border border-amber-500/40 shadow-md"
-                  />
-                  <span
-                    class="text-[8px] font-bold text-slate-300 block truncate"
-                    >Black Chana</span
-                  >
-                </div>
-                <div class="text-center space-y-1">
-                  <img
-                    src="10.png"
-                    alt="Green Moong"
-                    class="w-full h-14 object-cover rounded-xl border border-amber-500/40 shadow-md"
-                  />
-                  <span
-                    class="text-[8px] font-bold text-slate-300 block truncate"
-                    >Green Moong</span
-                  >
-                </div>
-                <div class="text-center space-y-1">
-                  <img
-                    src="11.png"
-                    alt="Thoor Dal"
-                    class="w-full h-14 object-cover rounded-xl border border-amber-500/40 shadow-md"
-                  />
-                  <span
-                    class="text-[8px] font-bold text-slate-300 block truncate"
-                    >Thoor Dal</span
-                  >
-                </div>
-                <div class="text-center space-y-1">
-                  <img
-                    src="12.png"
-                    alt="Thattapayiru"
-                    class="w-full h-14 object-cover rounded-xl border border-amber-500/40 shadow-md"
-                  />
-                  <span
-                    class="text-[8px] font-bold text-slate-300 block truncate"
-                    >Thattapayiru</span
-                  >
-                </div>
-                <div class="text-center space-y-1">
-                  <img
-                    src="13.png"
-                    alt="Pepper Corn"
-                    class="w-full h-14 object-cover rounded-xl border border-amber-500/40 shadow-md"
-                  />
-                  <span
-                    class="text-[8px] font-bold text-slate-300 block truncate"
-                    >Pepper Corn</span
-                  >
-                </div>
-              </div>
+            <div
+              class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold text-center"
+            >
+              🌿 <strong>No Oil, Only Boil Concept:</strong> Applied exclusively
+              to 2-batch subscription complimentary boiled items!
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- CHEF'S MENU CATEGORIES SPOTLIGHT -->
+      <section
+        class="luxury-glass p-6 sm:p-8 rounded-3xl space-y-6 border border-amber-500/30 text-center"
+      >
+        <span
+          class="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[9px] font-black uppercase px-3 py-1 rounded-full tracking-widest"
+        >
+          🍳 Full Chef's Menu Available
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold uppercase text-white">
+          Explore Beverages, Food &
+          <span class="gold-gradient-text">Crispy Fried Items</span>
+        </h2>
+        <p class="text-xs text-slate-300 max-w-lg mx-auto">
+          Our daily storefront menu features a diverse selection including hot
+          beverages, hearty food meals, and popular fried snacks to satisfy
+          every craving.
+        </p>
+        <div class="pt-2">
+          <a
+            href="index.html?action=order&cat=snacks"
+            class="inline-block gold-btn-gradient text-slate-950 font-black px-8 py-3.5 rounded-2xl text-xs uppercase tracking-widest shadow-xl"
+          >
+            Browse Full Menu in App →
+          </a>
         </div>
       </section>
 
@@ -489,8 +431,9 @@
               class="aspect-video rounded-2xl overflow-hidden border border-amber-500/30 shadow-md"
             >
               <img
-                src="40882.jpg"
+                src="images/40882.jpg"
                 alt="Milk Purity Testing"
+                onerror="resolveLandingImg(this, '40882.jpg')"
                 class="w-full h-full object-cover"
               />
             </div>
@@ -505,8 +448,9 @@
               class="aspect-video rounded-2xl overflow-hidden border border-amber-500/30 shadow-md"
             >
               <img
-                src="40883.jpg"
+                src="images/40883.jpg"
                 alt="UV-C Sterilization"
+                onerror="resolveLandingImg(this, '40883.jpg')"
                 class="w-full h-full object-cover"
               />
             </div>
@@ -533,63 +477,19 @@
               <span class="gold-gradient-text">South Indian Delicacies</span>
             </h2>
             <p class="text-xs text-slate-300 leading-relaxed">
-              From steaming hot Kozhukattai and Paniyaram to crispy traditional
-              snacks, prepared with pure ingredients.
+              From steaming hot Kozhukattai and Paniyaram to savory treats,
+              prepared with pure ingredients.
             </p>
           </div>
           <div
             class="aspect-video sm:aspect-[4/3] rounded-3xl overflow-hidden border-2 border-amber-500/40 shadow-2xl"
           >
             <img
-              src="40884.jpg"
+              src="images/40884.jpg"
               alt="Traditional Kitchen"
+              onerror="resolveLandingImg(this, '40884.jpg')"
               class="w-full h-full object-cover"
             />
-          </div>
-        </div>
-      </section>
-
-      <!-- DYNAMIC REELS & SOCIAL MEDIA SPOTLIGHT -->
-      <section
-        class="luxury-glass p-6 sm:p-8 rounded-3xl space-y-6 border border-amber-500/30"
-      >
-        <div class="text-center space-y-1.5">
-          <span
-            class="bg-rose-500/10 text-rose-400 border border-rose-500/30 text-[9px] font-black uppercase px-3 py-1 rounded-full tracking-widest"
-          >
-            📱 Tastea Shorts & Reels Spotlight
-          </span>
-          <h2 class="text-lg sm:text-xl font-extrabold uppercase text-white">
-            Watch Our Brew & Snack Reels
-          </h2>
-          <p class="text-xs text-slate-300">
-            Live YouTube shorts and social media videos updated from Admin Hub.
-          </p>
-        </div>
-
-        <div
-          class="grid grid-cols-2 sm:grid-cols-4 gap-4"
-          id="landing-reels-grid"
-        >
-          <div
-            class="relative aspect-[9/16] rounded-2xl overflow-hidden border border-amber-500/30 shadow-xl bg-slate-950 flex items-center justify-center text-xs text-slate-400"
-          >
-            Loading Reels...
-          </div>
-          <div
-            class="relative aspect-[9/16] rounded-2xl overflow-hidden border border-amber-500/30 shadow-xl bg-slate-950 flex items-center justify-center text-xs text-slate-400"
-          >
-            Loading Reels...
-          </div>
-          <div
-            class="relative aspect-[9/16] rounded-2xl overflow-hidden border border-amber-500/30 shadow-xl bg-slate-950 flex items-center justify-center text-xs text-slate-400"
-          >
-            Loading Reels...
-          </div>
-          <div
-            class="relative aspect-[9/16] rounded-2xl overflow-hidden border border-amber-500/30 shadow-xl bg-slate-950 flex items-center justify-center text-xs text-slate-400"
-          >
-            Loading Reels...
           </div>
         </div>
       </section>
@@ -644,22 +544,144 @@
       </div>
     </main>
 
-    <!-- FOOTER -->
+    <!-- FOOTER WITH CONNECTED PRIVACY POLICY -->
     <footer
       class="w-full py-6 px-6 border-t border-slate-800/80 text-center text-xs text-slate-400 space-y-2 mt-12 bg-slate-950/60 backdrop-blur-md"
     >
       <p>© 2026 Tastea Food & Beverage. All rights reserved.</p>
       <p class="text-amber-400 font-semibold tracking-wider">
-        Operating in Tirunelveli ☕
+        Operating in Tirunelveli ☕ • Support: +91 96295 11751
       </p>
-      <div class="pt-1">
+      <div class="pt-1 flex justify-center items-center gap-4">
         <a
           href="privacy.html"
-          class="text-slate-400 hover:text-amber-400 underline text-[11px] transition"
+          onclick="openPrivacyModal(event)"
+          class="text-amber-400 hover:text-amber-300 underline font-bold text-[11px] transition cursor-pointer"
           >Privacy Policy</a
+        >
+        <span>•</span>
+        <a
+          href="privacy.html"
+          target="_blank"
+          class="text-slate-400 hover:text-amber-400 underline text-[11px] transition"
+          >Open Full Privacy Page ↗</a
         >
       </div>
     </footer>
+
+    <!-- BUILT-IN PRIVACY POLICY MODAL -->
+    <div
+      id="privacy-modal"
+      class="fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4"
+    >
+      <div
+        class="max-w-2xl w-full max-h-[85vh] overflow-y-auto luxury-glass rounded-3xl p-6 sm:p-8 border border-amber-500/40 space-y-5 text-xs sm:text-sm text-slate-200"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-800 pb-4"
+        >
+          <div>
+            <h2
+              class="font-black text-base sm:text-lg gold-gradient-text uppercase"
+            >
+              Privacy Policy — Tastea Food & Beverage
+            </h2>
+            <p class="text-[11px] text-slate-400">Last updated: October 2026</p>
+          </div>
+          <button
+            onclick="closePrivacyModal()"
+            class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white font-bold px-3 py-1.5 rounded-xl text-xs transition"
+          >
+            ✕ Close
+          </button>
+        </div>
+
+        <section class="space-y-1.5">
+          <h3 class="font-bold text-amber-400 text-sm">
+            1. Information We Collect
+          </h3>
+          <p class="text-slate-300 leading-relaxed">
+            To provide seamless corporate snack, flask tea, and desk delivery
+            services, we collect basic user details when you register or place
+            an order:
+          </p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            <li>
+              Full Name and Mobile Number (used for order coordination and
+              verification).
+            </li>
+            <li>
+              Office Building, Block, and Floor Details (used for accurate
+              desk/office delivery).
+            </li>
+            <li>
+              Transaction References and Order History (such as UPI references,
+              Razorpay payments, or corporate subscription dues).
+            </li>
+          </ul>
+        </section>
+
+        <section class="space-y-1.5">
+          <h3 class="font-bold text-amber-400 text-sm">
+            2. How We Use Your Information
+          </h3>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            <li>
+              Processing and delivering your daily tea flasks, snacks, and food
+              orders to your exact workspace.
+            </li>
+            <li>
+              Managing corporate subscriptions, employee credit limits, and
+              payment verifications.
+            </li>
+            <li>
+              Communicating order statuses and batch dispatch updates via
+              WhatsApp or mobile alerts.
+            </li>
+          </ul>
+        </section>
+
+        <section class="space-y-1.5">
+          <h3 class="font-bold text-amber-400 text-sm">3. Data Security</h3>
+          <p class="text-slate-300 leading-relaxed">
+            We prioritize the security of your data. All records are securely
+            stored using Google Firebase Firestore cloud architecture with
+            encrypted transport layers. We do not sell, trade, or rent your
+            personal contact information to third parties.
+          </p>
+        </section>
+
+        <section class="space-y-1.5">
+          <h3 class="font-bold text-amber-400 text-sm">4. Contact Us</h3>
+          <div
+            class="bg-slate-900/90 p-4 rounded-2xl border border-amber-500/30 space-y-1 text-xs"
+          >
+            <p><b>Enterprise:</b> Tastea Food & Beverage</p>
+            <p>
+              <b>Address:</b> 34, Kamarajar Street, Sindhupoondurai, Junction,
+              Tirunelveli - 627001
+            </p>
+            <p><b>Helpline / WhatsApp:</b> +91 96295 11751 / +91 87549 91879</p>
+          </div>
+        </section>
+
+        <div
+          class="pt-2 flex justify-between items-center border-t border-slate-800"
+        >
+          <a
+            href="privacy.html"
+            class="text-amber-400 underline text-xs font-bold"
+            >Open Standalone Privacy Page →</a
+          >
+          <button
+            onclick="closePrivacyModal()"
+            class="gold-btn-gradient text-slate-950 font-black px-5 py-2 rounded-xl text-xs uppercase"
+          >
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- SCRIPT ENGINE -->
     <script>
@@ -675,7 +697,23 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
 
-      // Install App & Share App Logic
+      function openPrivacyModal(e) {
+        if (e) e.preventDefault();
+        const modal = document.getElementById("privacy-modal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+
+      function closePrivacyModal() {
+        const modal = document.getElementById("privacy-modal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      }
+
       let deferredPrompt;
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
@@ -687,10 +725,7 @@
       function installTasteaApp() {
         if (deferredPrompt) {
           deferredPrompt.prompt();
-          deferredPrompt.userChoice.then((choiceResult) => {
-            if (choiceResult.outcome === "accepted") {
-              console.log("User accepted the install prompt");
-            }
+          deferredPrompt.userChoice.then(() => {
             deferredPrompt = null;
           });
         } else {
@@ -718,79 +753,53 @@
       }
 
       window.addEventListener("DOMContentLoaded", async () => {
-        // 1. Load Master Catalog Ticker
         try {
-          const snap = await Promise.race([
+          const [snap1, snap2] = await Promise.all([
+            db.collection("menu_catalog").get(),
             db.collection("menu_items_rows").get(),
-            new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Timeout")), 4000),
-            ),
           ]);
-          let items = [];
-          snap.forEach((doc) => {
-            items.push(doc.data());
-          });
 
+          let catalogMap = new Map();
+          snap1.forEach((doc) =>
+            catalogMap.set(doc.id, { id: doc.id, ...doc.data() }),
+          );
+          snap2.forEach((doc) =>
+            catalogMap.set(doc.id, { id: doc.id, ...doc.data() }),
+          );
+
+          let items = Array.from(catalogMap.values());
           if (items.length > 0) {
             let html = "";
+            // Double loop for continuous smooth marquee ticker effect
             for (let i = 0; i < 2; i++) {
               items.forEach((item) => {
+                const name = item.name || item.item_name || "Chef Special";
+                const price = item.price || item.unit_price || 20;
+                const cat = item.category || "snacks";
                 const img =
                   item.image ||
-                  "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=150&auto=format&fit=crop&q=80";
-                const name = item.name || "Item";
+                  item.image_url ||
+                  "https://cdn-icons-png.flaticon.com/512/3076/3076137.png";
+
                 html += `
-                  <div class="flex-shrink-0 w-36 luxury-glass p-2.5 rounded-2xl text-center space-y-2 border border-amber-500/30 shadow-lg">
-                    <img src="${img}" class="w-full h-28 rounded-xl object-cover shadow-md" alt="${name}">
-                    <h4 class="font-bold text-[11px] truncate text-slate-200">${name}</h4>
+                  <div onclick="window.location.href='index.html?action=order&cat=${cat}'" class="flex-shrink-0 w-40 luxury-glass p-3 rounded-2xl text-center space-y-2 border border-amber-500/30 shadow-xl bg-slate-900/90 cursor-pointer hover:border-amber-400 transition">
+                    <img src="${img}" class="w-full h-24 rounded-xl object-cover shadow-md bg-slate-950" alt="${name}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3076/3076137.png'">
+                    <div>
+                      <span class="text-[8px] font-black uppercase text-amber-400 block">${cat}</span>
+                      <h4 class="font-extrabold text-[11px] truncate text-slate-100">${name}</h4>
+                      <span class="text-[10px] text-emerald-400 font-bold">₹${price}</span>
+                    </div>
                   </div>
                 `;
               });
             }
-            const marqueeContainer = document.getElementById(
-              "marquee-catalog-grid",
+            const container = document.getElementById(
+              "landing-live-catalog-grid",
             );
-            if (marqueeContainer) marqueeContainer.innerHTML = html;
+            if (container) container.innerHTML = html;
           }
         } catch (e) {
-          console.log("Catalog ticker fallback loaded.");
-        }
-
-        // 2. Load Reels from Firestore with URL Converter
-        try {
-          const reelsSnap = await db.collection("reels_rows").get();
-          let reelsHtml = "";
-          let count = 0;
-          reelsSnap.forEach((doc) => {
-            const r = doc.data();
-            if (r.video_url && count < 4) {
-              let embedUrl = r.video_url;
-              if (embedUrl.includes("watch?v=")) {
-                embedUrl = embedUrl.replace("watch?v=", "embed/");
-              } else if (embedUrl.includes("youtu.be/")) {
-                embedUrl = embedUrl.replace(
-                  "youtu.be/",
-                  "www.youtube.com/embed/",
-                );
-              } else if (embedUrl.includes("/shorts/")) {
-                embedUrl = embedUrl.replace("/shorts/", "/embed/");
-              }
-
-              reelsHtml += `
-                <div class="relative aspect-[9/16] rounded-2xl overflow-hidden border border-amber-500/30 shadow-xl bg-slate-950">
-                  <iframe src="${embedUrl}" class="w-full h-full object-cover" frameborder="0" allowfullscreen></iframe>
-                </div>`;
-              count++;
-            }
-          });
-          if (reelsHtml !== "") {
-            document.getElementById("landing-reels-grid").innerHTML = reelsHtml;
-          } else {
-            document.getElementById("landing-reels-grid").innerHTML =
-              `<div class="col-span-4 text-center py-6 text-xs text-slate-400">No reels added yet. Use Admin Hub to publish YouTube links!</div>`;
-          }
-        } catch (e) {
-          console.log("Error loading reels:", e);
+          console.error("Error loading landing catalog preview:", e);
         }
       });
     </script>
