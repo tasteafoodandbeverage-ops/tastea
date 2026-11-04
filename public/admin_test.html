@@ -1,0 +1,2557 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tastea Admin Hub - Master Command Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/admin-manifest.json" />
+    <meta name="theme-color" content="#f59e0b" />
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <style>
+      :root {
+        --bg-main: #060913;
+        --surface: #0f172a;
+        --surface-hover: #1e293b;
+        --accent: #f59e0b;
+        --accent-glow: rgba(245, 158, 11, 0.25);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: rgba(245, 158, 11, 0.3);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg-main);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        font-size: 14px;
+      }
+      .container {
+        width: 98% !important;
+        max-width: none !important;
+        margin: 0 auto;
+        padding: 18px 16px 90px 16px;
+      }
+
+      #panel-live .metrics-grid-full,
+      .metrics-grid-full {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        margin-bottom: 20px;
+        width: 100%;
+      }
+      @media (min-width: 768px) {
+        #panel-live .metrics-grid-full,
+        .metrics-grid-full {
+          grid-template-columns: repeat(4, 1fr) !important;
+        }
+      }
+      @media (min-width: 1200px) {
+        #panel-live .metrics-grid-full {
+          grid-template-columns: repeat(6, 1fr) !important;
+        }
+      }
+
+      .metric-card {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        padding: 14px 10px;
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          border-color 0.15s ease;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+      }
+      .metric-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        background: var(--surface-hover);
+      }
+      .metric-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--accent);
+      }
+      .metric-title {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        font-weight: 700;
+        display: block;
+        margin-bottom: 4px;
+        letter-spacing: 0.5px;
+      }
+      .metric-value {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0;
+        color: var(--accent);
+      }
+
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+        animation: fadeIn 0.2s ease;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        overflow: hidden;
+      }
+      .kitchen-grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      @media (min-width: 768px) {
+        kitchen-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .filter-tabs,
+      .tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        margin: 14px 0;
+      }
+      .filter-btn,
+      .tab {
+        background: var(--surface);
+        color: var(--text-muted);
+        border: 1.5px solid var(--border);
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .filter-btn.active,
+      .tab.active {
+        background: var(--accent);
+        color: #060913;
+        border-color: var(--accent);
+      }
+      .master-subpanel {
+        display: none;
+      }
+      .master-subpanel.active {
+        display: block;
+        animation: fadeIn 0.15s ease;
+      }
+      .table-box {
+        width: 100% !important;
+        overflow-x: auto !important;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        margin-bottom: 16px;
+        -webkit-overflow-scrolling: touch;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-main);
+      }
+      th {
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--accent);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .pill {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 10px;
+        font-weight: 850;
+        text-transform: uppercase;
+        background: #fff0d4;
+        color: #855b00;
+      }
+      .pill.active {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+      }
+      .pill.cancelled {
+        background: rgba(248, 113, 113, 0.15);
+        color: #f87171;
+      }
+      .btn {
+        background: var(--accent);
+        color: #060913;
+        border: none;
+        padding: 10px 16px;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 12.5px;
+        transition: transform 0.1s;
+      }
+      .btn:active {
+        transform: scale(0.96);
+      }
+      .btn-danger {
+        background: #f87171;
+        color: #fff;
+      }
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+        width: 100%;
+      }
+      @media (min-width: 600px) {
+        .form-grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      input[type="text"],
+      input[type="number"],
+      select,
+      input[type="time"],
+      input[type="date"],
+      textarea,
+      input[type="password"] {
+        width: 100%;
+        max-width: 100%;
+        background: var(--bg-main);
+        color: var(--text-main);
+        border: 1.5px solid var(--border);
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        outline: none;
+      }
+      .collapsible-form {
+        display: none;
+        background: var(--surface-hover);
+        padding: 18px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+        border: 1.5px solid var(--border);
+      }
+      .collapsible-form.open {
+        display: block;
+      }
+      .hidden {
+        display: none;
+      }
+
+      #divine-fab {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        width: 65px;
+        height: 65px;
+        background: var(--surface);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        cursor: grab;
+        z-index: 99999;
+        user-select: none;
+        touch-action: none;
+        border: 2.5px solid var(--accent);
+        overflow: hidden;
+      }
+      #divine-fab img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      #fab-menu-popup {
+        position: fixed;
+        width: 250px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 8px;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+        z-index: 99998;
+        backdrop-filter: blur(14px);
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+      #fab-menu-popup.open {
+        display: flex;
+        animation: fadeIn 0.15s ease;
+      }
+      .fab-menu-item {
+        background: transparent;
+        color: var(--text-muted);
+        border: none;
+        padding: 11px 12px;
+        text-align: left;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s;
+      }
+      .fab-menu-item:hover,
+      .fab-menu-item.active {
+        background: var(--accent-glow);
+        color: var(--accent);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 18px;
+          padding: 0 4px;
+        "
+      >
+        <div style="display: flex; align-items: center; gap: 12px">
+          <img
+            src="images/logo.png"
+            alt="Tastea Logo"
+            style="
+              width: 42px;
+              height: 42px;
+              object-fit: cover;
+              border-radius: 50%;
+              border: 1.5px solid var(--accent);
+            "
+            onerror="this.style.display = 'none'"
+          />
+          <div>
+            <h1
+              style="
+                margin: 0;
+                font-size: 19px;
+                color: var(--accent);
+                letter-spacing: 0.5px;
+              "
+            >
+              TASTEA ADMIN HUB
+            </h1>
+            <p
+              id="running-date-clock"
+              style="
+                margin: 3px 0 0;
+                font-size: 11.5px;
+                color: var(--text-muted);
+              "
+            >
+              Loading date & time...
+            </p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <span
+            id="current-logged-staff-badge"
+            class="pill active"
+            style="font-size: 11px; padding: 6px 10px"
+            >👑 Suresh</span
+          >
+          <button
+            class="btn"
+            onclick="openStaffLoginScreen()"
+            style="
+              padding: 8px 12px;
+              font-size: 11px;
+              background: var(--surface-hover);
+              color: var(--accent);
+              border: 1px solid var(--border);
+            "
+          >
+            🔐 Switch Login
+          </button>
+          <button
+            class="btn"
+            onclick="syncData()"
+            style="padding: 8px 14px; font-size: 11.5px"
+          >
+            🔄 Sync
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. LIVE ORDER TAB -->
+      <section id="panel-live" class="panel active">
+        <div class="metrics-grid-full">
+          <div
+            class="metric-card"
+            style="--accent: #34d399"
+            onclick="jumpToLedgerSub('all')"
+          >
+            <span class="metric-title">🪙 TODAY'S REVENUE</span>
+            <h3 id="stat-today-rev" class="metric-value" style="color: #34d399">
+              ₹0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #f43f5e"
+            onclick="jumpToLedgerSub('all')"
+          >
+            <span class="metric-title">📦 TOTAL ORDERS</span>
+            <h3
+              id="stat-today-orders"
+              class="metric-value"
+              style="color: #f43f5e"
+            >
+              0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #38bdf8"
+            onclick="jumpToLedgerSub('all')"
+          >
+            <span class="metric-title">📊 TOTAL REVENUE</span>
+            <h3 id="stat-total-rev" class="metric-value" style="color: #38bdf8">
+              ₹0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #34d399"
+            onclick="jumpToLedgerSub('collected')"
+          >
+            <span class="metric-title">💵 COLLECTED</span>
+            <h3 id="stat-received" class="metric-value" style="color: #34d399">
+              ₹0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #f87171"
+            onclick="jumpToLedgerSub('pending')"
+          >
+            <span class="metric-title">⏳ PENDING / DUE</span>
+            <h3
+              id="stat-receivables"
+              class="metric-value"
+              style="color: #f87171"
+            >
+              ₹0
+            </h3>
+          </div>
+          <div
+            class="metric-card"
+            style="--accent: #f59e0b"
+            onclick="jumpToSubFilter('Active')"
+          >
+            <span class="metric-title">📦 ACTIVE SUBS</span>
+            <h3 id="stat-active-count" class="metric-value">0</h3>
+          </div>
+        </div>
+
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 12px;
+              flex-wrap: wrap;
+              gap: 8px;
+            "
+          >
+            <h3 style="margin: 0; color: var(--accent); font-size: 14px">
+              ⚡ Live Orders Manifest (Today)
+            </h3>
+            <div
+              style="
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                flex-wrap: wrap;
+              "
+            >
+              <button
+                class="filter-btn active"
+                onclick="setLiveOrderStageFilter('ALL', this)"
+                style="padding: 5px 10px; font-size: 10px"
+              >
+                All
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setLiveOrderStageFilter('PREPARATION', this)"
+                style="padding: 5px 10px; font-size: 10px"
+              >
+                🔥 In Prep
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setLiveOrderStageFilter('PREPARED', this)"
+                style="padding: 5px 10px; font-size: 10px"
+              >
+                ✅ Ready
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setLiveOrderStageFilter('DISPATCHED', this)"
+                style="padding: 5px 10px; font-size: 10px"
+              >
+                🚚 Dispatched
+              </button>
+              <button
+                class="filter-btn"
+                onclick="setLiveOrderStageFilter('DELIVERED', this)"
+                style="padding: 5px 10px; font-size: 10px"
+              >
+                📦 Delivered
+              </button>
+              <button
+                class="btn"
+                style="
+                  padding: 6px 12px;
+                  font-size: 11px;
+                  background: #38bdf8;
+                  color: #060913;
+                "
+                onclick="renderLiveOrdersTable()"
+              >
+                🔄 Refresh
+              </button>
+            </div>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time & Batch</th>
+                  <th>Customer & Building</th>
+                  <th>Items & Kitchen Stage</th>
+                  <th>Amount</th>
+                  <th>Payment / Action</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr>
+                  <td
+                    colspan="5"
+                    style="
+                      text-align: center;
+                      color: var(--text-muted);
+                      padding: 20px;
+                    "
+                  >
+                    Loading live orders...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LIVE KITCHEN TAB -->
+      <section id="panel-kitchen" class="panel">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 14px;
+            "
+          >
+            <h3 style="margin: 0; color: var(--accent); font-size: 15px">
+              🍳 Chef's Kitchen Command Center
+            </h3>
+            <button
+              class="btn"
+              style="
+                padding: 6px 12px;
+                font-size: 11px;
+                background: #38bdf8;
+                color: #060913;
+              "
+              onclick="window.print()"
+            >
+              🖨️ Print Kitchen Report
+            </button>
+          </div>
+          <div class="kitchen-grid">
+            <div
+              class="card"
+              style="
+                text-align: center;
+                color: var(--text-muted);
+                padding: 20px;
+                grid-column: span 2;
+              "
+            >
+              Loading batch slots...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GLOBAL CRM & CREDIT LIMIT TAB -->
+      <section id="panel-crm" class="panel" style="display: none">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 14px;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <div>
+              <h3 style="margin: 0; color: var(--accent); font-size: 16px">
+                👥 Global Customer CRM & Credit Hub
+              </h3>
+              <p
+                style="
+                  margin: 3px 0 0;
+                  font-size: 11.5px;
+                  color: var(--text-muted);
+                "
+              >
+                Unified customer database across QR Scheduled Orders and
+                Corporate Subscriptions.
+              </p>
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                align-items: center;
+              "
+            >
+              <input
+                type="text"
+                id="global-crm-search-input"
+                placeholder="🔍 Search name, building, phone..."
+                oninput="syncCrmSearchInputs(this.value)"
+                style="width: 220px"
+              />
+              <select
+                id="global-crm-filter-select"
+                onchange="syncCrmFilterSelects(this.value)"
+                style="width: 190px"
+              >
+                <option value="all">🌐 All Customers</option>
+                <option value="pending_due">⏳ Pending Dues Only</option>
+                <option value="order_high">📊 Order Value: High → Low</option>
+                <option value="order_low">📉 Order Value: Low → High</option>
+              </select>
+              <button
+                class="btn"
+                style="background: #10b981; color: #060913"
+                onclick="openCrmBroadcastModal('all')"
+              >
+                💬 WhatsApp Queue All
+              </button>
+            </div>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer & Building</th>
+                  <th>Reg & Total Order Value</th>
+                  <th>Credit Limit</th>
+                  <th>Dues</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="global-customers-tbody">
+                <tr>
+                  <td
+                    colspan="5"
+                    style="text-align: center; color: var(--text-muted)"
+                  >
+                    Loading CRM customers...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SUBSCRIPTION TAB WITH CONTAINER TRACKER -->
+      <section id="panel-subscription" class="panel">
+        <div class="card">
+          <h4 style="margin: 0 0 14px 0; color: var(--accent); font-size: 13px">
+            📦 Enterprise Subscription Management
+          </h4>
+          <div
+            class="stats"
+            style="
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 13px;
+              margin-bottom: 20px;
+            "
+          >
+            <div
+              class="card"
+              style="
+                margin: 0;
+                padding: 15px;
+                background: var(--surface-hover);
+                cursor: pointer;
+              "
+              onclick="jumpToSubFilter('All')"
+            >
+              <span>Total requests</span>
+              <strong
+                id="sub-total"
+                style="font-size: 24px; color: var(--accent); margin-top: 5px"
+                >0</strong
+              >
+            </div>
+            <div
+              class="card"
+              style="
+                margin: 0;
+                padding: 15px;
+                background: var(--surface-hover);
+                cursor: pointer;
+              "
+              onclick="jumpToSubFilter('Pending')"
+            >
+              <span>Pending confirmation</span>
+              <strong
+                id="sub-pending"
+                style="font-size: 24px; color: #f87171; margin-top: 5px"
+                >0</strong
+              >
+            </div>
+            <div
+              class="card"
+              style="
+                margin: 0;
+                padding: 15px;
+                background: var(--surface-hover);
+                cursor: pointer;
+              "
+              onclick="jumpToSubFilter('Active')"
+            >
+              <span>Active subscriptions</span>
+              <strong
+                id="sub-active"
+                style="font-size: 24px; color: #34d399; margin-top: 5px"
+                >0</strong
+              >
+            </div>
+            <div
+              class="card"
+              style="
+                margin: 0;
+                padding: 15px;
+                background: var(--surface-hover);
+                cursor: pointer;
+              "
+              onclick="jumpToLedgerSub('subscription')"
+            >
+              <span>Pending Weekly Revenue</span>
+              <strong
+                id="sub-revenue"
+                style="font-size: 24px; color: #38bdf8; margin-top: 5px"
+                >₹0</strong
+              >
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="requests">
+              Customer requests
+            </button>
+            <button class="tab" data-tab="addcompany">
+              🏢 Register Corporate Sub
+            </button>
+            <button class="tab" data-tab="plans">Plan management</button>
+            <button class="tab" data-tab="containers">
+              🧴 Flask & Container Hub
+            </button>
+            <button class="tab" data-tab="unitssetting">
+              ⚙️ Units Setting
+            </button>
+          </div>
+
+          <!-- Sub-Tab 1: Customer Requests -->
+          <div id="subtab-requests">
+            <div
+              class="row"
+              style="
+                margin-bottom: 14px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+              "
+            >
+              <input
+                id="sub-search"
+                placeholder="Search name, phone, plan..."
+                onkeyup="renderSubRequests()"
+              />
+              <select id="sub-statusFilter" onchange="renderSubRequests()">
+                <option value="All">All statuses</option>
+                <option>Pending</option>
+                <option>Active</option>
+                <option>Paused</option>
+                <option>Cancelled</option>
+              </select>
+            </div>
+            <div class="table-box" id="subRequestsTable">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer / Company</th>
+                    <th>Plan & Pricing</th>
+                    <th>Batch Counts & Pause Control</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      Loading requests...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 2: Register Corporate Sub -->
+          <div id="subtab-addcompany" class="hidden">
+            <div class="card" style="background: var(--surface-hover)">
+              <h4 style="color: var(--accent); margin-top: 0">
+                🏢 Register Corporate Subscription (4-Batch & Day-Wise Menu)
+              </h4>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <div>
+                  <label>Company / Building Name *</label>
+                  <select id="comp-sub-name" style="padding: 11px">
+                    <option value="">Select Building / Company...</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Select Subscription Plan *</label>
+                  <select
+                    id="comp-sub-plan"
+                    onchange="calculateCompBill()"
+                    style="padding: 11px"
+                  >
+                    <option value="">Select Plan...</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <div>
+                  <label>☀️ Morning Batch Qty</label>
+                  <input
+                    type="number"
+                    id="comp-sub-morning"
+                    min="0"
+                    placeholder="0"
+                    oninput="calculateCompBill()"
+                  />
+                </div>
+                <div>
+                  <label>🌤️ Noon Batch Qty</label>
+                  <input
+                    type="number"
+                    id="comp-sub-noon"
+                    min="0"
+                    placeholder="0"
+                    oninput="calculateCompBill()"
+                  />
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <div>
+                  <label>🌇 Evening Batch Qty</label>
+                  <input
+                    type="number"
+                    id="comp-sub-evening"
+                    min="0"
+                    placeholder="0"
+                    oninput="calculateCompBill()"
+                  />
+                </div>
+                <div>
+                  <label>🌙 Night Batch Qty</label>
+                  <input
+                    type="number"
+                    id="comp-sub-night"
+                    min="0"
+                    placeholder="0"
+                    oninput="calculateCompBill()"
+                  />
+                </div>
+              </div>
+              <div
+                style="
+                  background: var(--bg-main);
+                  padding: 14px;
+                  border-radius: 12px;
+                  border: 1.5px solid var(--border);
+                  margin-bottom: 15px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 10px;
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    id="comp-has-complimentary"
+                    style="
+                      width: 18px;
+                      height: 18px;
+                      accent-color: var(--accent);
+                    "
+                    onchange="toggleComplimentaryBuilder()"
+                  />
+                  <label
+                    for="comp-has-complimentary"
+                    style="
+                      font-weight: bold;
+                      color: var(--accent);
+                      cursor: pointer;
+                      font-size: 13px;
+                    "
+                    >🎁 Include Complimentary Snacks with Schedule</label
+                  >
+                </div>
+                <div
+                  id="complimentary-builder-container"
+                  class="hidden"
+                  style="
+                    margin-top: 10px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                  "
+                >
+                  <span style="font-size: 11px; color: var(--text-muted)"
+                    >Assign Day-wise Complimentary Items:</span
+                  >
+                  <div
+                    id="day-snacks-rows"
+                    style="display: flex; flex-direction: column; gap: 6px"
+                  ></div>
+                  <button
+                    type="button"
+                    class="btn"
+                    style="
+                      padding: 6px 12px;
+                      font-size: 11px;
+                      background: #38bdf8;
+                      color: #060913;
+                      width: fit-content;
+                    "
+                    onclick="addDaySnackRow()"
+                  >
+                    ➕ Add Day Snack
+                  </button>
+                </div>
+              </div>
+              <div
+                style="
+                  background: var(--bg-main);
+                  padding: 14px;
+                  border-radius: 12px;
+                  border: 1.5px solid var(--border);
+                  margin-bottom: 15px;
+                "
+              >
+                <label
+                  style="
+                    font-weight: bold;
+                    color: var(--accent);
+                    font-size: 13px;
+                    display: block;
+                    margin-bottom: 6px;
+                  "
+                  >📅 Select Active Working Days</label
+                >
+                <div style="display: flex; gap: 12px; flex-wrap: wrap">
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Mon"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Mon</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Tue"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Tue</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Wed"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Wed</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Thu"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Thu</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Fri"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Fri</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Sat"
+                      checked
+                      onchange="calculateCompBill()"
+                    />
+                    Sat</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="op-day-chk"
+                      value="Sun"
+                      onchange="calculateCompBill()"
+                    />
+                    Sun</label
+                  >
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 15px">
+                <div>
+                  <label>Billing Cycle Start Date *</label>
+                  <input type="date" id="comp-sub-startdate" />
+                </div>
+                <div>
+                  <label>Estimated Total Bill Amount (₹)</label>
+                  <input
+                    type="text"
+                    id="comp-sub-totaldisplay"
+                    value="₹0"
+                    readonly
+                    style="
+                      font-weight: bold;
+                      color: var(--accent);
+                      font-size: 16px;
+                    "
+                  />
+                </div>
+              </div>
+              <div style="display: flex; gap: 10px">
+                <button
+                  class="btn"
+                  style="background: #34d399; color: #060913; flex: 1"
+                  onclick="saveCompanySubscription()"
+                >
+                  Save & Register Subscription 🚀
+                </button>
+                <button
+                  class="btn"
+                  style="background: #38bdf8; color: #060913"
+                  onclick="previewCompanyBill()"
+                >
+                  📄 Generate & Preview Bill
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 3: Plan Management -->
+          <div id="subtab-plans" class="hidden">
+            <div
+              style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 17px"
+            >
+              <div class="card" style="background: var(--surface-hover)">
+                <h4
+                  id="planFormTitle"
+                  style="color: var(--accent); margin-top: 0"
+                >
+                  Add subscription plan
+                </h4>
+                <form id="planForm">
+                  <input id="editId" type="hidden" />
+                  <label for="planName">Plan name *</label>
+                  <input
+                    id="planName"
+                    required
+                    placeholder="e.g. Morning Tea Plan"
+                  />
+                  <div
+                    class="row"
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                      margin-top: 10px;
+                    "
+                  >
+                    <div>
+                      <label for="category">Category</label>
+                      <select id="category">
+                        <option>Snacks</option>
+                        <option>Beverages</option>
+                        <option>Food</option>
+                        <option>Combo</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="price">Price (₹) *</label>
+                      <input
+                        id="price"
+                        type="number"
+                        min="0"
+                        step="1"
+                        required
+                        oninput="calculateCompBill()"
+                      />
+                    </div>
+                  </div>
+                  <div style="margin-bottom: 10px; margin-top: 10px">
+                    <label
+                      style="
+                        font-size: 11px;
+                        color: var(--text-muted);
+                        display: block;
+                        margin-bottom: 4px;
+                      "
+                      >Banner Image URL:</label
+                    >
+                    <input
+                      type="text"
+                      id="plan-image-input"
+                      placeholder="https://images.unsplash.com/..."
+                      style="
+                        width: 100%;
+                        padding: 8px;
+                        border-radius: 8px;
+                        background: var(--surface-hover);
+                        color: white;
+                        border: 1px solid var(--border);
+                      "
+                    />
+                  </div>
+                  <div
+                    class="row"
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                      margin-top: 10px;
+                    "
+                  >
+                    <div>
+                      <label for="period">Price period / Unit</label>
+                      <select id="period">
+                        <option value="per day">per day</option>
+                        <option value="per cup" selected>per cup</option>
+                        <option value="per flask">per flask</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="minBatchQty">Min Qty (Per Batch) *</label>
+                      <input
+                        id="minBatchQty"
+                        type="number"
+                        min="1"
+                        required
+                        placeholder="Enter Min Qty"
+                      />
+                    </div>
+                  </div>
+                  <label for="description" style="margin-top: 10px"
+                    >Short description</label
+                  >
+                  <textarea
+                    id="description"
+                    rows="2"
+                    placeholder="What is included?"
+                  ></textarea>
+                  <div style="margin-top: 14px; display: flex; gap: 10px">
+                    <button
+                      class="btn"
+                      type="submit"
+                      style="background: #34d399; color: #060913"
+                    >
+                      Save plan
+                    </button>
+                    <button
+                      class="btn secondary"
+                      type="button"
+                      id="resetPlan"
+                      style="
+                        background: var(--surface);
+                        color: var(--text-main);
+                      "
+                    >
+                      Clear form
+                    </button>
+                  </div>
+                </form>
+              </div>
+              <div class="card" style="background: var(--surface-hover)">
+                <h4 style="color: var(--accent); margin-top: 0">
+                  Current plans
+                </h4>
+                <div id="plansList">Loading plans...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 4: Flask & Container Tracking Hub -->
+          <div id="subtab-containers" class="hidden">
+            <div class="card" style="background: var(--surface-hover)">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 14px;
+                  flex-wrap: wrap;
+                  gap: 10px;
+                "
+              >
+                <div>
+                  <h4 style="color: var(--accent); margin: 0; font-size: 14px">
+                    🧴 Flask & Insulated Container Asset Tracker
+                  </h4>
+                  <p
+                    style="
+                      margin: 3px 0 0;
+                      font-size: 11px;
+                      color: var(--text-muted);
+                    "
+                  >
+                    Track outgoing insulated flasks (300ml - 7500ml) & collect
+                    empty containers during delivery batches.
+                  </p>
+                </div>
+                <button
+                  class="btn"
+                  style="
+                    background: #34d399;
+                    color: #060913;
+                    padding: 6px 12px;
+                    font-size: 11px;
+                  "
+                  onclick="renderContainerTracker()"
+                >
+                  🔄 Refresh Containers
+                </button>
+              </div>
+              <div
+                class="metrics-grid-full"
+                style="
+                  grid-template-columns: repeat(3, 1fr);
+                  margin-bottom: 14px;
+                "
+              >
+                <div
+                  class="metric-card"
+                  style="--accent: #f59e0b; cursor: default"
+                >
+                  <span class="metric-title">TOTAL FLASKS DISPATCHED</span>
+                  <h3
+                    id="stat-containers-out"
+                    class="metric-value"
+                    style="color: #f59e0b"
+                  >
+                    0
+                  </h3>
+                </div>
+                <div
+                  class="metric-card"
+                  style="--accent: #34d399; cursor: default"
+                >
+                  <span class="metric-title">RETURNED / IN STOCK</span>
+                  <h3
+                    id="stat-containers-in"
+                    class="metric-value"
+                    style="color: #34d399"
+                  >
+                    0
+                  </h3>
+                </div>
+                <div
+                  class="metric-card"
+                  style="--accent: #f87171; cursor: default"
+                >
+                  <span class="metric-title">PENDING COLLECTION</span>
+                  <h3
+                    id="stat-containers-pending"
+                    class="metric-value"
+                    style="color: #f87171"
+                  >
+                    0
+                  </h3>
+                </div>
+              </div>
+              <div class="table-box">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Company / Building</th>
+                      <th>Morning Flask Size & Qty</th>
+                      <th>Evening Flask Size & Qty</th>
+                      <th>Container Return Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="containers-tracker-tbody">
+                    <tr>
+                      <td
+                        colspan="5"
+                        style="text-align: center; color: var(--text-muted)"
+                      >
+                        Loading container inventory...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 5: Units Setting -->
+          <div id="subtab-unitssetting" class="hidden">
+            <div class="card" style="background: var(--surface-hover)">
+              <h4 style="color: var(--accent); margin-top: 0">
+                ⚙️ Dynamic Unit Measurement Settings
+              </h4>
+              <div style="display: flex; gap: 10px; margin-bottom: 15px">
+                <input
+                  type="text"
+                  id="new-unit-input"
+                  placeholder="Enter Unit Name (e.g. per flask, per packet)"
+                  style="flex: 1"
+                />
+                <button
+                  class="btn"
+                  style="background: #34d399; color: #060913"
+                  onclick="addNewMeasurementUnit()"
+                >
+                  ➕ Add Unit
+                </button>
+              </div>
+              <div class="table-box">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Measurement Unit Name</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="units-setting-tbody">
+                    <tr>
+                      <td
+                        colspan="3"
+                        style="text-align: center; color: var(--text-muted)"
+                      >
+                        Loading units...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MASTER HUB TAB (Catalog & Buildings 2-Step Approval) -->
+      <section id="panel-master" class="panel" style="display: none">
+        <div class="card">
+          <h3 style="margin: 0 0 14px 0; color: var(--accent); font-size: 16px">
+            ⚙️ Master Command Hub (Catalog & Buildings)
+          </h3>
+          <div
+            style="
+              display: flex;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 20px;
+              border-bottom: 1px solid var(--border);
+              padding-bottom: 14px;
+            "
+          >
+            <button
+              class="filter-btn active"
+              onclick="switchMasterSub('catalog', this)"
+              style="padding: 10px 18px; font-size: 12.5px"
+            >
+              🍲 Menu Catalog
+            </button>
+            <button
+              class="filter-btn"
+              onclick="switchMasterSub('buildings', this)"
+              style="padding: 10px 18px; font-size: 12.5px"
+            >
+              🏢 Buildings & Batches
+            </button>
+            <button
+              class="filter-btn"
+              onclick="
+                switchMasterSub('roles', this);
+                renderRolesAndCashHub();
+              "
+              style="padding: 10px 18px; font-size: 12.5px"
+            >
+              🛡️ Roles & Cash-in-Hand
+            </button>
+          </div>
+
+          <!-- Catalog Subpanel -->
+          <div id="master-sub-catalog" class="master-subpanel active">
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+                background: var(--surface-hover);
+                padding: 10px;
+                border-radius: 10px;
+              "
+            >
+              <input
+                type="text"
+                id="catalog-search"
+                placeholder="🔍 Search product name..."
+                onkeyup="renderFilteredCatalogTable()"
+                style="flex: 2; min-width: 180px"
+              />
+              <select
+                id="filter-cat"
+                onchange="renderFilteredCatalogTable()"
+                style="flex: 1"
+              >
+                <option value="all">All Categories</option>
+                <option value="snacks">🍿 Snacks</option>
+                <option value="beverages">☕ Beverages</option>
+                <option value="food">🍲 Food</option>
+              </select>
+              <select
+                id="filter-dietary"
+                onchange="renderFilteredCatalogTable()"
+                style="flex: 1"
+              >
+                <option value="all">All Dietary</option>
+                <option value="veg">🌱 Veg</option>
+                <option value="nonveg">🍗 Non-Veg</option>
+              </select>
+            </div>
+            <button
+              class="btn"
+              style="margin-bottom: 12px"
+              onclick="toggleCollapsibleForm('catalog-form')"
+            >
+              ➕ Add New Product
+            </button>
+            <div id="catalog-form" class="collapsible-form">
+              <div class="form-grid-2">
+                <input
+                  type="text"
+                  id="new-prod-name"
+                  placeholder="Product Name (e.g. Special Tea)"
+                />
+                <input
+                  type="number"
+                  id="new-prod-price"
+                  placeholder="Price (₹)"
+                />
+              </div>
+              <div class="form-grid-2">
+                <select id="new-prod-category">
+                  <option value="snacks">🍿 Snacks</option>
+                  <option value="beverages">☕ Beverages</option>
+                  <option value="food">🍲 Food</option>
+                </select>
+                <select id="new-prod-dietary">
+                  <option value="veg">🌱 Veg</option>
+                  <option value="nonveg">🍗 Non-Veg</option>
+                </select>
+              </div>
+              <input
+                type="text"
+                id="new-prod-img"
+                placeholder="Image URL (optional)"
+                style="margin-bottom: 10px"
+              />
+              <button
+                class="btn"
+                style="background: #34d399; color: #060913"
+                onclick="addNewProduct()"
+              >
+                Save Product 🚀
+              </button>
+            </div>
+            <div class="table-box" style="margin-top: 15px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Category / Veg</th>
+                    <th>Daily Routine</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-table-body">
+                  <tr>
+                    <td
+                      colspan="6"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      Loading catalog...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Buildings Subpanel (Mandatory 2-Step Approval Wizard) -->
+          <div id="master-sub-buildings" class="master-subpanel">
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+                background: var(--surface-hover);
+                padding: 10px;
+                border-radius: 10px;
+              "
+            >
+              <input
+                type="text"
+                id="building-search"
+                placeholder="🔍 Search building name or area..."
+                onkeyup="loadBuildings()"
+                style="flex: 1; min-width: 220px"
+              />
+            </div>
+            <button
+              class="btn"
+              style="margin-bottom: 12px"
+              onclick="openNewBuildingForm()"
+            >
+              ➕ Register New Building
+            </button>
+
+            <div
+              id="building-form"
+              class="collapsible-form"
+              style="
+                background: var(--surface-hover);
+                border: 2px solid var(--accent);
+                padding: 18px;
+                border-radius: 16px;
+              "
+            >
+              <input type="hidden" id="edit-building-id" />
+              <input type="hidden" id="edit-building-req-id" />
+
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  border-bottom: 1px solid var(--border);
+                  padding-bottom: 10px;
+                  margin-bottom: 14px;
+                "
+              >
+                <h4
+                  id="bldg-form-title"
+                  style="margin: 0; color: var(--accent); font-size: 15px"
+                >
+                  🏢 Building Onboarding & Verification Wizard
+                </h4>
+                <span
+                  id="assigned-price-count-badge"
+                  class="pill"
+                  style="
+                    background: rgba(245, 158, 11, 0.2);
+                    color: var(--accent);
+                  "
+                  >0 Items Priced</span
+                >
+              </div>
+
+              <div class="form-grid-2" style="margin-bottom: 10px">
+                <div>
+                  <label
+                    style="
+                      font-size: 11px;
+                      color: var(--text-muted);
+                      display: block;
+                      margin-bottom: 4px;
+                    "
+                    >Building / Company Name *</label
+                  >
+                  <input
+                    type="text"
+                    id="bldg-name"
+                    placeholder="e.g. UNITED NERO SOLUTION"
+                  />
+                </div>
+                <div>
+                  <label
+                    style="
+                      font-size: 11px;
+                      color: var(--text-muted);
+                      display: block;
+                      margin-bottom: 4px;
+                    "
+                    >Area / Floor / Location *</label
+                  >
+                  <input
+                    type="text"
+                    id="bldg-area"
+                    placeholder="e.g. Thalayouthu"
+                  />
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom: 14px">
+                <div>
+                  <label
+                    style="
+                      font-size: 11px;
+                      color: var(--text-muted);
+                      display: block;
+                      margin-bottom: 4px;
+                    "
+                    >Contact WhatsApp Phone</label
+                  >
+                  <input
+                    type="text"
+                    id="bldg-contact"
+                    placeholder="10-digit number"
+                  />
+                </div>
+                <div>
+                  <label
+                    style="
+                      font-size: 11px;
+                      color: var(--text-muted);
+                      display: block;
+                      margin-bottom: 4px;
+                    "
+                    >Pincode / Landmark</label
+                  >
+                  <input
+                    type="text"
+                    id="bldg-pincode"
+                    placeholder="e.g. 627001"
+                  />
+                </div>
+              </div>
+
+              <!-- STEP 1: Batches Configuration -->
+              <div
+                style="
+                  background: var(--bg-main);
+                  padding: 12px;
+                  border-radius: 12px;
+                  border: 1.5px solid rgba(56, 189, 248, 0.4);
+                  margin-bottom: 14px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <label
+                    style="font-size: 12px; font-weight: bold; color: #38bdf8"
+                    >⏰ STEP 1: Delivery Batches (Min 1 Batch Required) *</label
+                  >
+                  <button
+                    type="button"
+                    class="btn"
+                    style="
+                      padding: 4px 10px;
+                      font-size: 10.5px;
+                      background: #38bdf8;
+                      color: #060913;
+                    "
+                    onclick="addBuildingBatchRow()"
+                  >
+                    ➕ Add Batch Slot
+                  </button>
+                </div>
+                <div
+                  id="building-batches-list"
+                  style="display: flex; flex-direction: column; gap: 8px"
+                ></div>
+              </div>
+
+              <!-- STEP 2: Corporate Offer Price Assignment -->
+              <div
+                style="
+                  background: var(--bg-main);
+                  padding: 12px;
+                  border-radius: 12px;
+                  border: 1.5px solid rgba(52, 211, 153, 0.4);
+                  margin-bottom: 16px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <div>
+                    <label
+                      style="font-size: 12px; font-weight: bold; color: #34d399"
+                      >🏷️ STEP 2: Assign Corporate Offer Prices *</label
+                    >
+                    <span
+                      style="
+                        font-size: 10px;
+                        color: var(--text-muted);
+                        display: block;
+                      "
+                      >Assign offer prices to unlock ordering for this
+                      building.</span
+                    >
+                  </div>
+                </div>
+                <div
+                  id="building-price-items-list"
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(
+                      auto-fill,
+                      minmax(210px, 1fr)
+                    );
+                    gap: 8px;
+                    max-height: 240px;
+                    overflow-y: auto;
+                    padding: 4px;
+                  "
+                >
+                  <span style="color: var(--text-muted); font-size: 11px"
+                    >Loading catalog products...</span
+                  >
+                </div>
+              </div>
+
+              <!-- Save Action -->
+              <div style="display: flex; gap: 10px; align-items: center">
+                <button
+                  type="button"
+                  class="btn"
+                  style="
+                    background: #34d399;
+                    color: #060913;
+                    flex: 1;
+                    padding: 13px;
+                    font-size: 13px;
+                    font-weight: 900;
+                  "
+                  onclick="saveBuildingRecord()"
+                >
+                  ✅ Verify, Assign Prices & Approve Building 🚀
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  style="
+                    background: var(--surface);
+                    color: var(--text-muted);
+                    border: 1px solid var(--border);
+                  "
+                  onclick="clearBuildingForm()"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <div class="table-box" style="margin-top: 15px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Building & Status</th>
+                    <th>Area</th>
+                    <th>Contact</th>
+                    <th>Batches Configured</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="buildings-table-body">
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; color: var(--text-muted)"
+                    >
+                      Loading buildings...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Roles Subpanel -->
+          <div id="master-sub-roles" class="master-subpanel">
+            <div
+              class="card"
+              style="
+                background: var(--surface-hover);
+                border: 1.5px solid #34d399;
+                margin-bottom: 18px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 10px;
+                "
+              >
+                <h4 style="margin: 0; color: #34d399; font-size: 14px">
+                  💵 Live Staff Cash-in-Hand & COD Tracker
+                </h4>
+                <span class="pill active">Real-Time Drawer</span>
+              </div>
+              <div class="table-box">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Staff / Collector Name</th>
+                      <th>Cash Orders Count</th>
+                      <th>Pending COD</th>
+                      <th>Total Cash in Hand</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cash-in-hand-tbody">
+                    <tr>
+                      <td colspan="5" style="text-align: center">
+                        Calculating cash in hand...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. LEDGER TAB -->
+      <section id="panel-ledger" class="panel">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 14px;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <div>
+              <h4 style="margin: 0; color: var(--accent); font-size: 15px">
+                📜 Master Financial, Audit & Transaction Ledger
+              </h4>
+              <p
+                id="ledger-active-subtitle"
+                style="
+                  margin: 3px 0 0;
+                  font-size: 11.5px;
+                  color: var(--text-muted);
+                "
+              >
+                Showing: All Unified Transactions
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <input
+                type="text"
+                id="ledger-search-input"
+                placeholder="🔍 Search bill #, customer, building..."
+                onkeyup="renderMasterLedger()"
+                style="width: 250px; padding: 7px 12px"
+              />
+              <button
+                class="btn"
+                style="background: #34d399; color: #060913; padding: 7px 14px"
+                onclick="window.print()"
+              >
+                🖨️ Print Statement
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="metrics-grid-full"
+            style="grid-template-columns: repeat(4, 1fr); margin-bottom: 14px"
+          >
+            <div class="metric-card" style="--accent: #38bdf8; cursor: default">
+              <span class="metric-title">📑 MATCHING RECORDS</span>
+              <h3
+                id="ledger-sum-count"
+                class="metric-value"
+                style="color: #38bdf8"
+              >
+                0
+              </h3>
+            </div>
+            <div class="metric-card" style="--accent: #f59e0b; cursor: default">
+              <span class="metric-title">💰 GROSS VOLUME</span>
+              <h3
+                id="ledger-sum-total"
+                class="metric-value"
+                style="color: #f59e0b"
+              >
+                ₹0
+              </h3>
+            </div>
+            <div class="metric-card" style="--accent: #34d399; cursor: default">
+              <span class="metric-title">✅ SETTLED / PAID</span>
+              <h3
+                id="ledger-sum-paid"
+                class="metric-value"
+                style="color: #34d399"
+              >
+                ₹0
+              </h3>
+            </div>
+            <div class="metric-card" style="--accent: #f87171; cursor: default">
+              <span class="metric-title">⏳ OUTSTANDING / DUE</span>
+              <h3
+                id="ledger-sum-due"
+                class="metric-value"
+                style="color: #f87171"
+              >
+                ₹0
+              </h3>
+            </div>
+          </div>
+
+          <div
+            class="filter-tabs"
+            id="ledger-subtabs-bar"
+            style="margin-bottom: 16px"
+          >
+            <button
+              class="filter-btn active"
+              data-lsub="all"
+              onclick="setLedgerFilter('all', this)"
+            >
+              🌐 1. All Transactions
+            </button>
+            <button
+              class="filter-btn"
+              data-lsub="collected"
+              onclick="setLedgerFilter('collected', this)"
+            >
+              💵 2. Collected / Paid
+            </button>
+            <button
+              class="filter-btn"
+              data-lsub="pending"
+              onclick="setLedgerFilter('pending', this)"
+            >
+              ⏳ 3. Pending Dues
+            </button>
+            <button
+              class="filter-btn"
+              data-lsub="scheduled"
+              onclick="setLedgerFilter('scheduled', this)"
+            >
+              📦 4. QR Scheduled Orders
+            </button>
+            <button
+              class="filter-btn"
+              data-lsub="subscription"
+              onclick="setLedgerFilter('subscription', this)"
+            >
+              📋 5. Corporate Subscriptions
+            </button>
+            <button
+              class="filter-btn"
+              data-lsub="cash_cod"
+              onclick="setLedgerFilter('cash_cod', this)"
+            >
+              💼 6. Cash Drawer
+            </button>
+            <button
+              class="filter-btn"
+              data-lsub="bldg_summary"
+              onclick="setLedgerFilter('bldg_summary', this)"
+            >
+              🏢 7. Building Summary
+            </button>
+          </div>
+
+          <div class="table-box">
+            <table>
+              <thead id="master-ledger-thead">
+                <tr>
+                  <th>Bill ID & Date</th>
+                  <th>Channel & Batch</th>
+                  <th>Customer & Building</th>
+                  <th>Detailed Items / Plan</th>
+                  <th>Amount</th>
+                  <th>Payment Mode</th>
+                  <th>Status / Action</th>
+                </tr>
+              </thead>
+              <tbody id="master-ledger-tbody">
+                <tr>
+                  <td
+                    colspan="7"
+                    style="text-align: center; color: var(--text-muted)"
+                  >
+                    Loading master ledger transactions...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SOCIAL MEDIA TAB -->
+      <section id="panel-social" class="panel">
+        <div class="card">
+          <h4 style="margin: 0 0 14px 0; color: var(--accent); font-size: 13px">
+            📢 Social Media Hub, Post Connector & Storefront Banners
+          </h4>
+          <div class="tabs">
+            <button class="tab active" data-tab="whatsapp">
+              💬 WhatsApp Templates
+            </button>
+            <button class="tab" data-tab="postconnect">
+              🌐 Multi-Page Post Connector
+            </button>
+            <button class="tab" data-tab="banners">
+              🖼️ Storefront Banners
+            </button>
+          </div>
+
+          <!-- Sub-Tab 1: WhatsApp Templates -->
+          <div id="socialsub-whatsapp">
+            <div
+              class="card"
+              style="
+                background: var(--surface-hover);
+                border: 1.5px solid var(--border);
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 12px;
+                "
+              >
+                <h4 style="margin: 0; color: var(--accent); font-size: 13px">
+                  💬 WhatsApp API Templates Generator
+                </h4>
+                <button
+                  class="btn"
+                  style="
+                    background: #34d399;
+                    color: #060913;
+                    padding: 6px 12px;
+                    font-size: 11px;
+                  "
+                  onclick="openNewTemplateModal()"
+                >
+                  ➕ Create New Template
+                </button>
+              </div>
+              <div
+                id="whatsapp-templates-container"
+                style="display: flex; flex-direction: column; gap: 14px"
+              ></div>
+              <button
+                class="btn"
+                style="
+                  background: #34d399;
+                  color: #060913;
+                  padding: 10px;
+                  margin-top: 16px;
+                "
+                onclick="saveWhatsAppTemplates()"
+              >
+                Save All Templates 💾
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 2: Post Connector -->
+          <div id="socialsub-postconnect" class="hidden">
+            <div
+              class="card"
+              style="
+                background: var(--surface-hover);
+                border: 1.5px solid var(--border);
+              "
+            >
+              <h4
+                style="
+                  margin: 0 0 10px 0;
+                  color: var(--accent);
+                  font-size: 13px;
+                "
+              >
+                🚀 Multi-Platform Social Media Post Pusher
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <div>
+                  <label
+                    style="
+                      font-size: 11px;
+                      font-weight: bold;
+                      color: var(--text-main);
+                    "
+                    >Post Caption & Content:</label
+                  >
+                  <textarea
+                    id="social-post-text"
+                    rows="4"
+                    placeholder="Write your announcement or daily special menu here..."
+                    style="margin-top: 4px"
+                  ></textarea>
+                </div>
+                <div>
+                  <label
+                    style="
+                      font-size: 11px;
+                      font-weight: bold;
+                      color: var(--text-main);
+                    "
+                    >Image / Media URL (Optional):</label
+                  >
+                  <input
+                    type="text"
+                    id="social-post-img"
+                    placeholder="https://..."
+                    style="margin-top: 4px"
+                  />
+                </div>
+                <button
+                  class="btn"
+                  style="background: #34d399; color: #060913; padding: 12px"
+                  onclick="publishSocialPostToAllPages()"
+                >
+                  Broadcast & Push Post to All Pages 🚀
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 3: Storefront Banners -->
+          <div id="socialsub-banners" class="hidden">
+            <div
+              class="card"
+              style="
+                background: var(--surface-hover);
+                border: 1.5px solid var(--border);
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 12px;
+                "
+              >
+                <h4 style="margin: 0; color: var(--accent); font-size: 13px">
+                  🖼️ Storefront Banners Manager
+                </h4>
+                <button
+                  class="btn"
+                  style="
+                    background: #34d399;
+                    color: #060913;
+                    padding: 6px 12px;
+                    font-size: 11px;
+                  "
+                  onclick="openNewBannerModal()"
+                >
+                  ➕ Add Banner
+                </button>
+              </div>
+              <div class="filter-tabs" style="margin-bottom: 16px">
+                <button
+                  class="filter-btn active"
+                  onclick="setBannerFilter('carousel', this)"
+                >
+                  ✨ Header Banners
+                </button>
+                <button
+                  class="filter-btn"
+                  onclick="setBannerFilter('grid', this)"
+                >
+                  🔲 3-Grid Banners
+                </button>
+              </div>
+              <div
+                id="admin-banners-list-container"
+                style="display: flex; flex-direction: column; gap: 14px"
+              ></div>
+              <button
+                class="btn"
+                style="
+                  background: #34d399;
+                  color: #060913;
+                  padding: 10px;
+                  margin-top: 16px;
+                "
+                onclick="saveAllBannersConfig()"
+              >
+                Save & Publish All Banners 💾
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Global Staff Login Overlay -->
+    <div
+      id="staff-login-overlay"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(6, 9, 19, 0.96);
+        backdrop-filter: blur(16px);
+        z-index: 999999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      "
+    >
+      <div
+        class="card"
+        style="
+          max-width: 380px;
+          width: 100%;
+          text-align: center;
+          border: 2px solid var(--accent);
+        "
+      >
+        <div style="font-size: 32px; margin-bottom: 6px">☕</div>
+        <h3 style="margin: 0 0 4px 0; color: var(--accent); font-size: 17px">
+          TASTEA STAFF PORTAL
+        </h3>
+        <div style="text-align: left; margin-bottom: 12px">
+          <label
+            style="
+              font-size: 11px;
+              color: var(--text-muted);
+              display: block;
+              margin-bottom: 4px;
+            "
+            >Select Staff Profile</label
+          >
+          <select
+            id="login-staff-select"
+            style="padding: 11px; font-weight: bold"
+          ></select>
+        </div>
+        <div style="text-align: left; margin-bottom: 16px">
+          <label
+            style="
+              font-size: 11px;
+              color: var(--text-muted);
+              display: block;
+              margin-bottom: 4px;
+            "
+            >Phone Number or PIN</label
+          >
+          <input
+            type="password"
+            id="login-staff-pin"
+            placeholder="Enter PIN"
+            style="padding: 11px; text-align: center; letter-spacing: 2px"
+          />
+        </div>
+        <button
+          class="btn"
+          style="
+            width: 100%;
+            padding: 12px;
+            background: #34d399;
+            color: #060913;
+          "
+          onclick="authenticateStaffLogin()"
+        >
+          🔓 Unlock Workspace
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div
+      id="detail-modal"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(6, 9, 19, 0.9);
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      "
+    >
+      <div
+        style="
+          background: var(--surface);
+          border: 1.5px solid var(--border);
+          border-radius: 16px;
+          width: 100%;
+          max-width: 650px;
+          max-height: 85vh;
+          overflow-y: auto;
+          padding: 20px;
+          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+          "
+        >
+          <h3
+            id="modal-title"
+            style="margin: 0; font-size: 15px; color: var(--accent)"
+          >
+            Statement
+          </h3>
+          <button
+            class="btn"
+            style="
+              padding: 4px 10px;
+              font-size: 11px;
+              background: #f87171;
+              color: #fff;
+            "
+            onclick="closeDetailModal()"
+          >
+            ✕ Close
+          </button>
+        </div>
+        <div
+          id="modal-body"
+          style="font-size: 12.5px; color: var(--text-main); line-height: 1.6"
+        >
+          Loading statement...
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Navigation Menu Popup -->
+    <div id="fab-menu-popup">
+      <button
+        onclick="switchTab('crm')"
+        id="menu-crm"
+        class="fab-menu-item active"
+      >
+        1. Global CRM
+      </button>
+      <button onclick="switchTab('live')" id="menu-live" class="fab-menu-item">
+        2. Live Order
+      </button>
+      <button
+        onclick="switchTab('kitchen')"
+        id="menu-kitchen"
+        class="fab-menu-item"
+      >
+        3. Live Kitchen
+      </button>
+      <button
+        onclick="switchTab('master')"
+        id="menu-master"
+        class="fab-menu-item"
+      >
+        4. Master Hub
+      </button>
+      <button
+        onclick="switchTab('subscription')"
+        id="menu-subscription"
+        class="fab-menu-item"
+      >
+        5. Subscription
+      </button>
+      <button
+        onclick="switchTab('ledger')"
+        id="menu-ledger"
+        class="fab-menu-item"
+      >
+        6. Ledger
+      </button>
+      <button
+        onclick="switchTab('social')"
+        id="menu-social"
+        class="fab-menu-item"
+      >
+        7. Social Media
+      </button>
+    </div>
+
+    <div id="divine-fab" title="Tastea Quick Hub">
+      <img
+        src="asset/floating_icon.png"
+        alt="Vel Icon"
+        onerror="this.src = 'images/floting_icon.png'"
+      />
+    </div>
+    <div
+      id="toast-container"
+      style="
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      "
+    ></div>
+
+   <!-- Priority-Wise Modular Admin Scripts -->
+    <script src="js/1-core-firebase_test.js"></script>
+    <script src="js/2-live-kitchen_test.js"></script>
+    <script src="js/3-pos-master_test.js"></script>
+    <script src="js/4-crm-ledger_test.js"></script>
+    <script src="js/5-subscription_test.js"></script>
+    <script src="js/6-social_test.js"></script>
+  </body>
+</html>

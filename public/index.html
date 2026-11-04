@@ -21,6 +21,43 @@
       rel="stylesheet"
     />
     <style>
+      @keyframes flashSoldOutBtn {
+        0%,
+        100% {
+          opacity: 1;
+          background: rgba(239, 68, 68, 0.95);
+          color: #ffffff;
+          box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+          border-color: #f87171;
+        }
+        50% {
+          opacity: 0.3;
+          background: rgba(127, 29, 29, 0.45);
+          color: #fecaca;
+          box-shadow: 0 0 4px rgba(239, 68, 68, 0.2);
+        }
+      }
+      .flash-sold-out-btn {
+        animation: flashSoldOutBtn 0.95s infinite ease-in-out;
+      }
+      .diet-toggle-track {
+        display: inline-flex;
+        align-items: center;
+        background: #060913;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        border-radius: 999px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .diet-toggle-opt {
+        font-size: 9px;
+        font-weight: 900;
+        text-transform: uppercase;
+        padding: 4px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
       @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
       body {
         font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -2006,7 +2043,45 @@
           openQrModal("scan");
         }
       }
+      // ================= ROUTE-LOCK CHECK FOR B2B HOLIDAYS =================
+      function applyBuildingRouteLockState(buildingDoc) {
+        const isLocked = buildingDoc && buildingDoc.b2b_route_locked === true;
+        const lockReason =
+          (buildingDoc && buildingDoc.route_lock_reason) ||
+          "Delivery Suspended Today (Office Holiday)";
 
+        const orderButtons = document.querySelectorAll(
+          ".add-to-cart-btn, #submit-order-btn, .pass-buy-btn, button[onclick*='addToCart']",
+        );
+        const banner = document.getElementById(
+          "pending-building-approval-banner",
+        );
+        const bannerText = document.getElementById(
+          "pending-building-banner-text",
+        );
+
+        if (isLocked) {
+          if (banner && bannerText) {
+            banner.style.display = "flex";
+            banner.style.background = "#ef4444";
+            bannerText.innerHTML = `🚫 <strong>Office Route Closed:</strong> ${lockReason}. Individual orders are disabled today.`;
+          }
+          orderButtons.forEach((btn) => {
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            btn.style.cursor = "not-allowed";
+            btn.innerText = "Delivery Suspended Today";
+          });
+          return true; // Route is locked
+        } else {
+          orderButtons.forEach((btn) => {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+          });
+          return false; // Route is open
+        }
+      }
       // Header & Building Approval Banner UI Updater
       function updateHeaderBuildingDisplay(buildingName, creditLimit = null) {
         const cardEl = document.getElementById("header-qr-pass-card");
@@ -2033,8 +2108,10 @@
         if (!titleEl || !subEl) return;
 
         const cleanName = isRealBuildingName(buildingName)
-          ? buildingName.split("(")[0].trim()
+          ? String(buildingName).trim()
           : "";
+
+        // Properly calculate available credit inside the function scope
         let availableCredit = creditLimit;
         if (availableCredit === null && currentUserRecord) {
           const due = Number(currentUserRecord.outstanding || 0);

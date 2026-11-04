@@ -1,1 +1,3 @@
-{"cleanUrls": true, "rewrites": [{"source": "/api/(.*)", "destination": "/api/$1"}, {"source": "/admin", "destination": "/public/admin.html"}, {"source": "/landing", "destination": "/public/landing.html"}, {"source": "/(.*)", "destination": "/public/$1"}, {"source": "/", "destination": "/public/index.html"}]}
+{
+  "cleanUrls": true
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Tastea Admin Hub",
+  "short_name": "Tastea Admin",
+  "start_url": "/admin.html",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
