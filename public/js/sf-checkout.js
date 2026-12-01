@@ -1556,7 +1556,7 @@ async function triggerRazorpayCheckout(
   }
 
   const options = {
-    key: "rzp_live_Tt5zryDu7KhR5y",
+    key: "rzp_live_U6w8oiDzKHXhO1",
     amount: Math.round(totalPaidAmount * 100),
     currency: "INR",
     name: "Tastea Office Delivery",
@@ -1672,7 +1672,7 @@ window.payAccountOutstandingDueOnline = function () {
   }
 
   const options = {
-    key: "rzp_live_Tt5zryDu7KhR5y",
+    key: "rzp_live_U6w8oiDzKHXhO1",
     amount: Math.round(dueAmount * 100),
     currency: "INR",
     name: "Tastea Due Settlement",
