@@ -17,5 +17,8 @@
   "dependencies": {
     "firebase": "^12.19.0",
     "razorpay": "^2.9.8"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.3.5"
   }
 }

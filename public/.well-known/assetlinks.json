@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "in.tasteasnacks.twa",
+        "sha256_cert_fingerprints": ["B9:DF:C9:3F:A5:8C:82:42:2F:25:0C:B0:44:FE:7B:0A:4C:AC:E4:2C:98:3A:A8:AA:81:53:77:0B:FE:DD:70:6D"]
+      }
+    }]
