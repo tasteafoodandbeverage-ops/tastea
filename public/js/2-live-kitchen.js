@@ -49,12 +49,15 @@ async function loadOrdersForHistory() {
 
     if (typeof window.renderLiveOrdersTable === "function")
       window.renderLiveOrdersTable();
+    if (typeof window.loadCustomersCRM === "function")
+      window.loadCustomersCRM();
+    if (typeof window.renderDashboards === "function")
+      window.renderDashboards();
   } catch (e) {
     console.error("Error loading orders:", e);
   }
 }
 window.loadOrdersForHistory = loadOrdersForHistory;
-
 function getCombinedTodaysOrders() {
   const seenIds = new Set();
   const list = [];
@@ -828,6 +831,18 @@ window.renderLiveOrdersTable = function () {
       "10:00 - 10:30 AM";
     const amt = Number(ord.total_amount || 0);
 
+    const payStatusRaw = String(ord.payment_status || "Pending").toLowerCase();
+    const isOrderPaid =
+      payStatusRaw === "paid" ||
+      payStatusRaw === "settled" ||
+      payStatusRaw === "completed";
+    const payModeTxt = String(ord.payment_mode || "UPI");
+    const payBadgeHtml = isOrderPaid
+      ? `<div style="margin-top:4px;"><span style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid #10b981; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">✅ PAID (${payModeTxt})</span></div>`
+      : `<div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+           <span style="background:rgba(248,113,113,0.2); color:#f87171; border:1px solid #ef4444; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">⏳ ${payModeTxt.toUpperCase()} (DUE)</span>
+           <button type="button" onclick="markOrderPaidFromLiveTable('${ord.id}')" style="background:#10b981; color:#060913; border:none; padding:3px 8px; border-radius:6px; font-size:10px; font-weight:900; cursor:pointer;">✅ Mark Paid</button>
+         </div>`;
     const itemsArr = Array.isArray(ord.items_json)
       ? ord.items_json
       : Array.isArray(ord.items)
@@ -876,6 +891,7 @@ window.renderLiveOrdersTable = function () {
         </td>
         <td>
           <strong style="color:var(--accent); font-weight:900; font-size:15px;">₹${amt.toLocaleString("en-IN")}</strong>
+          ${payBadgeHtml}
         </td>
         <td>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -892,7 +908,6 @@ window.renderLiveOrdersTable = function () {
     html ||
     `<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted);">No orders in "${activeLiveOrderStageFilter}" stage for today.</td></tr>`;
 };
-
 function updateTopLiveMetrics(todaysOrders) {
   let todayRev = 0;
   todaysOrders.forEach((o) => {
@@ -1114,3 +1129,67 @@ if (typeof firebase !== "undefined" && firebase.messaging) {
     }
   });
 }
+window.markOrderPaidFromLiveTable = async function (orderId) {
+  const ord = (window.firebaseOrdersCache || []).find(
+    (o) => String(o.id) === String(orderId),
+  );
+  if (!ord) return;
+
+  const amt = Number(ord.total_amount || 0);
+  const bldg = ord.buildingName || ord.building_name || "Office";
+  if (!confirm(`Confirm Razorpay payment received for ${bldg} (₹${amt})?`)) {
+    return;
+  }
+
+  try {
+    const colName = ord._collection || "orders_rows";
+    const nowIso = new Date().toISOString();
+
+    // 1. Order-ஐ Paid என மாற்றுகிறது
+    await db
+      .collection(colName)
+      .doc(String(ord.id))
+      .set(
+        {
+          payment_status: "paid",
+          payment_mode: ord.payment_mode || "Online (Razorpay)",
+          payment_settled: true,
+          settled_at: nowIso,
+        },
+        { merge: true },
+      );
+
+    ord.payment_status = "paid";
+
+    // 2. Customer Due-லிருந்து இந்தத் தொகையைக் கழிக்கிறது
+    const cleanPh = String(ord.phone || ord.customer_phone || "")
+      .replace(/\D/g, "")
+      .slice(-10);
+    if (cleanPh.length === 10) {
+      const custRef = db.collection("customers_rows").doc(cleanPh);
+      const custSnap = await custRef.get();
+      if (custSnap.exists) {
+        const curDue = Number(custSnap.data()?.outstanding || 0);
+        const nextDue = Math.max(0, curDue - amt);
+        await custRef.set(
+          {
+            outstanding: nextDue,
+            last_due_cleared_at: nowIso,
+            updated_at: nowIso,
+          },
+          { merge: true },
+        );
+      }
+    }
+
+    if (typeof showToast === "function") {
+      showToast(`✅ ${bldg} (₹${amt}) Paid என அப்டேட் ஆனது!`);
+    }
+    await window.loadOrdersForHistory();
+  } catch (e) {
+    console.error("Mark paid error:", e);
+    if (typeof showToast === "function") {
+      showToast("Failed to mark order paid.", "danger");
+    }
+  }
+};

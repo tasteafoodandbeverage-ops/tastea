@@ -1450,13 +1450,8 @@ async function submitOrderToFirestore(mode) {
       const availableCredit = Math.max(0, creditLimit - dueAmount);
 
       if (creditLimit <= 0) {
-        closeCheckoutModal();
-        const compLbl = document.getElementById("modal-auto-company-lbl");
-        if (compLbl) compLbl.innerText = currentBuilding || "Office";
-        document
-          .getElementById("credit-limit-request-modal")
-          ?.classList.remove("hidden");
-        showToast("Request credit limit first.", "danger");
+        selectCheckoutPaymentFilter("Pay Now");
+        showToast("No credit limit available. Please use Pay Now.", "danger");
         return;
       }
 
@@ -1516,7 +1511,7 @@ async function submitOrderToFirestore(mode) {
   }
 }
 
-function triggerRazorpayCheckout(
+async function triggerRazorpayCheckout(
   guestName,
   phone,
   itemsArr,
@@ -1524,26 +1519,100 @@ function triggerRazorpayCheckout(
   deliveryFee,
   clearedDueAmount,
 ) {
+  const cleanPh = window.TasteaCheckoutFlow.getCleanPhone(phone);
+  const batchLabel =
+    checkoutSelectedBatchKey === "evening" ? "EVENING BATCH" : "MORNING BATCH";
+  const deliverySlot = selectedCheckoutSlotPill || "09:00 - 09:30 AM";
+  const savedFloor =
+    localStorage.getItem("tastea_floor") ||
+    localStorage.getItem("tastea_user_desk") ||
+    "Office Desk";
+
+  // 1. Razorpay திறப்பதற்கு முன்பே ஆர்டரை "Initiated" என சேவ் செய்து Doc ID எடுக்கிறது
+  let orderDocId = "";
+  try {
+    const docRef = await db.collection("orders_rows").add({
+      buildingName: currentBuilding,
+      floorBlock: savedFloor,
+      batch_name: batchLabel,
+      deliveryTime: deliverySlot,
+      slotTime: deliverySlot,
+      guestName,
+      phone: cleanPh || phone,
+      items_json: itemsArr,
+      total_amount: totalPaidAmount,
+      delivery_charges: deliveryFee,
+      payment_mode: "Online (Razorpay)",
+      payment_status: "Initiated",
+      payment_settled: false,
+      cleared_due: clearedDueAmount,
+      order_mode: "scheduled",
+      created_at: new Date().toISOString(),
+    });
+    orderDocId = docRef.id;
+  } catch (err) {
+    showToast("Could not initialize order. Check network.", "danger");
+    return;
+  }
+
   const options = {
     key: "rzp_live_Tt5zryDu7KhR5y",
     amount: Math.round(totalPaidAmount * 100),
     currency: "INR",
     name: "Tastea Office Delivery",
     description: "Office Order",
-    handler: async function (response) {
-      await saveConfirmedOrder(
-        guestName,
-        phone,
-        itemsArr,
-        totalPaidAmount,
-        deliveryFee,
-        "Online (Razorpay)",
-        "paid",
-        response.razorpay_payment_id,
-        clearedDueAmount,
-      );
+    notes: {
+      order_id: orderDocId,
+      phone: cleanPh || "",
+      cleared_due: String(clearedDueAmount || 0),
+      payment_type: "order",
     },
-    prefill: { name: guestName, contact: phone },
+    handler: async function (response) {
+      const payId = response?.razorpay_payment_id || "";
+      try {
+        await db.collection("orders_rows").doc(orderDocId).set(
+          {
+            payment_status: "paid",
+            payment_settled: true,
+            razorpay_payment_id: payId,
+            settled_at: new Date().toISOString(),
+          },
+          { merge: true },
+        );
+
+        if (cleanPh) {
+          await window.TasteaCheckoutFlow.syncCustomerAndOrdersAfterPayment({
+            phone: cleanPh,
+            customerName: guestName || "Customer",
+            buildingName: currentBuilding || "Office",
+            clearedDueAmount,
+            paymentId: payId,
+            setZeroDue: false,
+          });
+        }
+
+        const itemsSummary = (itemsArr || [])
+          .map((i) => `${i.qty}x ${i.name}`)
+          .join(", ");
+        sendStorefrontOrderNtfy(
+          `New Order Rs.${totalPaidAmount} - ${currentBuilding}`,
+          `${guestName} (${cleanPh}) | ${itemsSummary} | Slot: ${deliverySlot} | Online (Razorpay)`,
+        );
+
+        cart = {};
+        updateCartUI();
+        renderStorefrontSections();
+        closeCheckoutModal();
+        showToast("Order placed!");
+      } catch (e) {
+        // பிரவுசர் அப்டேட் ஃபெயில் ஆனாலும், Webhook பேக்-எண்டில் Paid ஆக்கிவிடும்
+        cart = {};
+        updateCartUI();
+        closeCheckoutModal();
+        showToast("Payment received! Syncing order...");
+      }
+    },
+    prefill: { name: guestName, contact: cleanPh || phone },
     theme: { color: "#581c87" },
   };
 
@@ -1557,7 +1626,6 @@ function triggerRazorpayCheckout(
     showToast("Could not launch payment.", "danger");
   }
 }
-
 async function sendStorefrontOrderNtfy(title, bodyText) {
   try {
     let topic = localStorage.getItem("tastea_ntfy_topic_cache") || "";
@@ -1609,6 +1677,11 @@ window.payAccountOutstandingDueOnline = function () {
     currency: "INR",
     name: "Tastea Due Settlement",
     description: `Clear Due (₹${dueAmount})`,
+    notes: {
+      phone: cleanPh,
+      cleared_due: String(dueAmount),
+      payment_type: "due_settlement",
+    },
     handler: async function (response) {
       await window.TasteaCheckoutFlow.syncCustomerAndOrdersAfterPayment({
         phone: cleanPh,
@@ -1631,7 +1704,6 @@ window.payAccountOutstandingDueOnline = function () {
   });
   rzp.open();
 };
-
 async function saveConfirmedOrder(
   guestName,
   phone,
@@ -1700,49 +1772,6 @@ async function saveConfirmedOrder(
     showToast("Order placed!");
   } catch (e) {
     showToast("Failed to save order.", "danger");
-  }
-}
-
-function closeCreditLimitModal() {
-  document
-    .getElementById("credit-limit-request-modal")
-    ?.classList.add("hidden");
-  if (typeof setGlobalModalScrollLock === "function") {
-    setGlobalModalScrollLock(false);
-  }
-}
-
-async function submitCreditLimitRequest() {
-  const compFile = document.getElementById("req-company-id-file")?.files?.[0];
-  const govFrontFile =
-    document.getElementById("req-gov-front-file")?.files?.[0];
-  const govBackFile = document.getElementById("req-gov-back-file")?.files?.[0];
-
-  const phone = localStorage.getItem("tastea_user_phone");
-  const customerName = localStorage.getItem("tastea_user_name") || "Customer";
-
-  if (!compFile || !govFrontFile || !govBackFile) {
-    showToast("Select all 3 ID files.", "danger");
-    return;
-  }
-
-  try {
-    await db.collection("credit_limit_requests_rows").add({
-      phone,
-      customer_name: customerName,
-      building_name: currentBuilding || "Office",
-      company_details: currentBuilding || "Office",
-      company_id_filename: compFile.name,
-      gov_id_front_filename: govFrontFile.name,
-      gov_id_back_filename: govBackFile.name,
-      status: "Pending Admin Approval",
-      requested_limit: 5000,
-      created_at: new Date().toISOString(),
-    });
-    closeCreditLimitModal();
-    showToast("Credit request submitted.");
-  } catch (err) {
-    showToast("Request failed. Try again.", "danger");
   }
 }
 

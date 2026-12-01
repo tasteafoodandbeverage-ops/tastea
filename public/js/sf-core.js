@@ -414,16 +414,15 @@ function getOpenSlotsForBatch(batchKey) {
     Number(batchCutoffsConfig.morBuffer ?? batchCutoffsConfig.eveBuffer ?? 60),
   );
   const earliestAllowedStartMin = currentMins + bufferMins;
-  const maxWindowEndMin = earliestAllowedStartMin + 180;
 
-  const allSlots = combinedRaw
+  // 1. பஃபர் நேரத்திற்குப் பிறகு வரும் அனைத்து ஸ்லாட்களையும் எடுக்கும் (3-hr cap நீக்கப்பட்டது)
+  let allSlots = combinedRaw
     .map((label) => {
       const cleanLabel = String(label).trim();
       const startMin = parseSlotStartMinutes(cleanLabel);
       const endMin = parseSlotEndMinutes(cleanLabel);
       const isSlotValidForTime =
         startMin >= earliestAllowedStartMin &&
-        startMin <= maxWindowEndMin &&
         currentMins + bufferMins <= endMin;
 
       return {
@@ -435,12 +434,34 @@ function getOpenSlotsForBatch(batchKey) {
     })
     .sort((a, b) => a.startMin - b.startMin);
 
+  let openSlots = allSlots.filter((s) => s.isOpen).map((s) => s.label);
+
+  // 2. அட்மின் OPEN வைத்திருந்து, இரவு நேரம் என்பதால் ஸ்லாட் காலியாக இருந்தால் பஃபர் நேரத்தில் 6 ஸ்லாட் உருவாக்கும்
+  if (openSlots.length === 0 && batchCutoffsConfig.forceOpenOverride) {
+    const roundedStart = Math.ceil(earliestAllowedStartMin / 30) * 30;
+    const fmt12 = (m) => {
+      const h24 = Math.floor(m / 60) % 24;
+      const mn = m % 60;
+      const mer = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, "0")}:${String(mn).padStart(2, "0")} ${mer}`;
+    };
+
+    allSlots = [];
+    for (let i = 0; i < 6; i++) {
+      const sMin = roundedStart + i * 30;
+      const eMin = sMin + 30;
+      const lbl = `${fmt12(sMin)} - ${fmt12(eMin)}`;
+      allSlots.push({ label: lbl, startMin: sMin, endMin: eMin, isOpen: true });
+    }
+    openSlots = allSlots.map((s) => s.label);
+  }
+
   return {
     allSlots,
-    openSlots: allSlots.filter((s) => s.isOpen).map((s) => s.label),
+    openSlots,
   };
 }
-
 function evaluateLiveBatchStates() {
   const unified = getOpenSlotsForBatch("all");
   const isOpen = unified.openSlots.length > 0;
