@@ -1519,6 +1519,23 @@ async function triggerRazorpayCheckout(
   deliveryFee,
   clearedDueAmount,
 ) {
+  const numericAmount = Number(totalPaidAmount || 0);
+  const amountPaise = Math.round(numericAmount * 100);
+
+  if (!Number.isFinite(numericAmount) || amountPaise < 100) {
+    if (typeof showToast === "function") {
+      showToast("Invalid payment amount (min ₹1).", "danger");
+    }
+    return;
+  }
+
+  if (typeof Razorpay !== "function") {
+    if (typeof showToast === "function") {
+      showToast("Payment gateway not loaded. Refresh page.", "danger");
+    }
+    return;
+  }
+
   const cleanPh = window.TasteaCheckoutFlow.getCleanPhone(phone);
   const batchLabel =
     checkoutSelectedBatchKey === "evening" ? "EVENING BATCH" : "MORNING BATCH";
@@ -1528,7 +1545,6 @@ async function triggerRazorpayCheckout(
     localStorage.getItem("tastea_user_desk") ||
     "Office Desk";
 
-  // 1. Razorpay திறப்பதற்கு முன்பே ஆர்டரை "Initiated" என சேவ் செய்து Doc ID எடுக்கிறது
   let orderDocId = "";
   try {
     const docRef = await db.collection("orders_rows").add({
@@ -1540,24 +1556,26 @@ async function triggerRazorpayCheckout(
       guestName,
       phone: cleanPh || phone,
       items_json: itemsArr,
-      total_amount: totalPaidAmount,
-      delivery_charges: deliveryFee,
+      total_amount: numericAmount,
+      delivery_charges: Number(deliveryFee || 0),
       payment_mode: "Online (Razorpay)",
       payment_status: "Initiated",
       payment_settled: false,
-      cleared_due: clearedDueAmount,
+      cleared_due: Number(clearedDueAmount || 0),
       order_mode: "scheduled",
       created_at: new Date().toISOString(),
     });
     orderDocId = docRef.id;
   } catch (err) {
-    showToast("Could not initialize order. Check network.", "danger");
+    if (typeof showToast === "function") {
+      showToast("Could not initialize order. Check network.", "danger");
+    }
     return;
   }
 
   const options = {
     key: "rzp_live_U6w8oiDzKHXhO1",
-    amount: Math.round(totalPaidAmount * 100),
+    amount: amountPaise,
     currency: "INR",
     name: "Tastea Office Delivery",
     description: "Office Order",
@@ -1595,7 +1613,7 @@ async function triggerRazorpayCheckout(
           .map((i) => `${i.qty}x ${i.name}`)
           .join(", ");
         sendStorefrontOrderNtfy(
-          `New Order Rs.${totalPaidAmount} - ${currentBuilding}`,
+          `New Order Rs.${numericAmount} - ${currentBuilding}`,
           `${guestName} (${cleanPh}) | ${itemsSummary} | Slot: ${deliverySlot} | Online (Razorpay)`,
         );
 
@@ -1605,7 +1623,6 @@ async function triggerRazorpayCheckout(
         closeCheckoutModal();
         showToast("Order placed!");
       } catch (e) {
-        // பிரவுசர் அப்டேட் ஃபெயில் ஆனாலும், Webhook பேக்-எண்டில் Paid ஆக்கிவிடும்
         cart = {};
         updateCartUI();
         closeCheckoutModal();
@@ -1618,12 +1635,49 @@ async function triggerRazorpayCheckout(
 
   try {
     const rzp = new Razorpay(options);
-    rzp.on("payment.failed", function (response) {
-      showToast("Payment failed: " + response.error.description, "danger");
+    rzp.on("payment.failed", async function (response) {
+      const errDesc =
+        response?.error?.description ||
+        response?.error?.reason ||
+        "Payment failed";
+      if (orderDocId && typeof db !== "undefined" && db) {
+        try {
+          await db.collection("orders_rows").doc(orderDocId).set(
+            {
+              payment_status: "failed",
+              payment_settled: false,
+              payment_error: errDesc,
+              failed_at: new Date().toISOString(),
+            },
+            { merge: true },
+          );
+        } catch (dbErr) {}
+      }
+      if (typeof showToast === "function") {
+        showToast("Payment failed: " + errDesc, "danger");
+      }
     });
     rzp.open();
   } catch (err) {
-    showToast("Could not launch payment.", "danger");
+    if (orderDocId && typeof db !== "undefined" && db) {
+      try {
+        await db
+          .collection("orders_rows")
+          .doc(orderDocId)
+          .set(
+            {
+              payment_status: "failed",
+              payment_settled: false,
+              payment_error: err?.message || "Could not launch payment",
+              failed_at: new Date().toISOString(),
+            },
+            { merge: true },
+          );
+      } catch (dbErr) {}
+    }
+    if (typeof showToast === "function") {
+      showToast("Could not launch payment.", "danger");
+    }
   }
 }
 async function sendStorefrontOrderNtfy(title, bodyText) {
