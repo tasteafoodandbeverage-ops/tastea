@@ -604,6 +604,41 @@ window.saveEditedCustomerRecord = async function (customerId) {
       showToast("Failed to update customer.", "danger");
   }
 };
+window._tasteaDeletedCustomerKeys = window._tasteaDeletedCustomerKeys || {
+  phones: new Set(),
+  ids: new Set(),
+  names: new Set(),
+};
+
+function isCustomerMarkedDeleted(obj = {}) {
+  const store = window._tasteaDeletedCustomerKeys;
+  if (!store) return false;
+  const ph = cleanPhone10(obj.phone || obj.id);
+  const id = String(obj.id || "").trim();
+  const nm = normalizeNameKey(obj.customer_name || obj.name);
+  if (ph && store.phones.has(ph)) return true;
+  if (id && store.ids.has(id)) return true;
+  if (nm && store.names.has(nm)) return true;
+  return false;
+}
+
+window.loadDeletedCustomersRegistry = async function () {
+  if (typeof db === "undefined" || !db) return;
+  try {
+    const snap = await db.collection("deleted_customers").get();
+    const store = window._tasteaDeletedCustomerKeys;
+    snap.forEach((doc) => {
+      const d = doc.data() || {};
+      const ph = cleanPhone10(d.phone || doc.id);
+      const id = String(d.id || doc.id || "").trim();
+      const nm = normalizeNameKey(d.customer_name || d.name);
+      if (ph) store.phones.add(ph);
+      if (id) store.ids.add(id);
+      if (nm) store.names.add(nm);
+    });
+  } catch (e) {}
+};
+
 window.deleteCustomerRecord = async function (customerId) {
   const c = (window.cachedCustomers || []).find(
     (x) => String(x.id) === String(customerId),
@@ -612,34 +647,75 @@ window.deleteCustomerRecord = async function (customerId) {
   if (!confirm(`Delete customer "${c.customer_name || "Customer"}" from CRM?`))
     return;
 
+  const ph = cleanPhone10(c.phone);
+  const idStr = String(c.id || "").trim();
+  const nmKey = normalizeNameKey(c.customer_name || c.name);
+  const store = window._tasteaDeletedCustomerKeys;
+
+  if (ph) store.phones.add(ph);
+  if (idStr) store.ids.add(idStr);
+  if (nmKey) store.names.add(nmKey);
+
   try {
-    const ph = cleanPhone10(c.phone);
-    if (ph) {
+    if (typeof db !== "undefined" && db) {
+      const markerKey = ph || idStr || `DEL_${Date.now()}`;
       await db
-        .collection("customers_rows")
-        .doc(ph)
-        .delete()
-        .catch(() => {});
+        .collection("deleted_customers")
+        .doc(markerKey)
+        .set(
+          {
+            id: idStr,
+            phone: ph,
+            customer_name: c.customer_name || "",
+            deleted_at: new Date().toISOString(),
+          },
+          { merge: true },
+        );
+
+      if (ph) {
+        await db
+          .collection("customers_rows")
+          .doc(ph)
+          .delete()
+          .catch(() => {});
+      }
+      if (idStr && idStr !== ph) {
+        await db
+          .collection("customers_rows")
+          .doc(idStr)
+          .delete()
+          .catch(() => {});
+      }
+
+      const matchedSub = findMatchingSub(c);
+      if (matchedSub && matchedSub.id) {
+        await db
+          .collection("subscriptions_rows")
+          .doc(String(matchedSub.id))
+          .delete()
+          .catch(() => {});
+        window.cachedSubscriptions = (window.cachedSubscriptions || []).filter(
+          (s) => String(s.id) !== String(matchedSub.id),
+        );
+      }
     }
-    if (c.id && String(c.id) !== ph) {
-      await db
-        .collection("customers_rows")
-        .doc(String(c.id))
-        .delete()
-        .catch(() => {});
-    }
+
     window.cachedCustomers = (window.cachedCustomers || []).filter(
       (x) => String(x.id) !== String(customerId),
     );
+    cachedCustomers = window.cachedCustomers;
     closeDetailModal();
     if (typeof showToast === "function") showToast("Customer deleted.");
     renderCrmTable();
     renderMasterLedger();
+    if (typeof renderDashboards === "function") renderDashboards();
   } catch (e) {
     console.error("Delete customer error:", e);
+    if (typeof showToast === "function") {
+      showToast("Failed to delete customer.", "danger");
+    }
   }
 };
-
 window.openCustomerCreditModal = function (customerId, defaultKind = "CREDIT") {
   const c = (window.cachedCustomers || []).find(
     (x) => String(x.id) === String(customerId),

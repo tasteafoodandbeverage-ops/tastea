@@ -2567,18 +2567,53 @@ window.recalculateTimingInputsFromOpenClose = function () {
 };
 
 window.saveDynamicKitchenTimingSettings = async function () {
-  const statusVal =
-    document.getElementById("admin-kitchen-manual-status")?.value || "open";
+  const statusEl = document.getElementById("admin-kitchen-manual-status");
+  const dateEl = document.getElementById("admin-kitchen-date");
+  const openEl = document.getElementById("admin-kitchen-open-time");
+  const closeEl = document.getElementById("admin-kitchen-close-time");
+  const bufEl = document.getElementById("admin-mor-buffer");
+
+  let existingData = {};
+  try {
+    if (typeof db !== "undefined" && db) {
+      const prevDoc = await db
+        .collection("settings")
+        .doc("kitchen_timing")
+        .get();
+      if (prevDoc.exists) existingData = prevDoc.data() || {};
+    }
+  } catch (e) {}
+
+  const statusVal = String(
+    statusEl?.value ||
+      existingData.manual_status ||
+      existingData.status ||
+      (window.isMainKitchenClosed ? "closed" : "open"),
+  ).toLowerCase();
   const dateVal =
-    document.getElementById("admin-kitchen-date")?.value ||
+    dateEl?.value?.trim() ||
+    existingData.date ||
     new Date().toISOString().slice(0, 10);
   const openTime =
-    document.getElementById("admin-kitchen-open-time")?.value || "09:00";
+    openEl?.value?.trim() ||
+    existingData.open_time ||
+    existingData.openTime ||
+    "09:00";
   const closeTime =
-    document.getElementById("admin-kitchen-close-time")?.value || "19:00";
+    closeEl?.value?.trim() ||
+    existingData.close_time ||
+    existingData.closeTime ||
+    "19:00";
   const bufferMins = Number(
-    document.getElementById("admin-mor-buffer")?.value || 60,
+    bufEl?.value !== undefined && bufEl?.value !== ""
+      ? bufEl.value
+      : (existingData.buffer_mins ?? existingData.bufferMinutes ?? 60),
   );
+
+  if (openEl) openEl.value = openTime;
+  if (closeEl) closeEl.value = closeTime;
+  if (bufEl) bufEl.value = String(bufferMins);
+  if (statusEl) statusEl.value = statusVal;
 
   window.recalculateTimingInputsFromOpenClose();
   const built = window.buildDynamic30MinSlotsBetween(openTime, closeTime);
@@ -2586,6 +2621,7 @@ window.saveDynamicKitchenTimingSettings = async function () {
   const payload = {
     manual_status: statusVal,
     status: statusVal,
+    force_open_override: statusVal === "open",
     date: dateVal,
     open_time: openTime,
     close_time: closeTime,
@@ -2602,21 +2638,23 @@ window.saveDynamicKitchenTimingSettings = async function () {
 
   try {
     if (typeof db !== "undefined" && db) {
-      await db
-        .collection("settings")
-        .doc("kitchen_timing")
-        .set(payload, { merge: true });
-      await db
-        .collection("settings_rows")
-        .doc("batch_timing_v1")
-        .set(payload, { merge: true });
+      await Promise.all([
+        db
+          .collection("settings")
+          .doc("kitchen_timing")
+          .set(payload, { merge: true }),
+        db
+          .collection("settings_rows")
+          .doc("batch_timing_v1")
+          .set(payload, { merge: true }),
+      ]);
     }
     if (typeof window.syncMainKitchenToggleUi === "function") {
       window.syncMainKitchenToggleUi(statusVal === "closed");
     }
     if (typeof showToast === "function") {
       showToast(
-        `Timing saved (${openTime} – ${closeTime}, Buffer ${bufferMins}m, ${built.allSlots.length} slots)!`,
+        `Timing saved (${openTime} – ${closeTime}, Buffer ${bufferMins}m)!`,
       );
     }
   } catch (e) {
@@ -2626,7 +2664,6 @@ window.saveDynamicKitchenTimingSettings = async function () {
     }
   }
 };
-
 window.resetDefaultKitchenTiming9to7 = async function () {
   if (document.getElementById("admin-kitchen-manual-status"))
     document.getElementById("admin-kitchen-manual-status").value = "open";
