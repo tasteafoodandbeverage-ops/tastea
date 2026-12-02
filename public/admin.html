@@ -2311,6 +2311,37 @@
         }
       };
 
+      (function enableDashboardTabCleanly() {
+        const prevSwitchTab = window.switchTab;
+        window.switchTab = function (tabName) {
+          if (tabName === "dashboard") {
+            document.querySelectorAll(".panel").forEach((p) => {
+              p.classList.remove("active");
+              p.style.display = "none";
+            });
+            const dashPanel = document.getElementById("panel-dashboard");
+            if (dashPanel) {
+              dashPanel.classList.add("active");
+              dashPanel.style.display = "block";
+            }
+            document.getElementById("fab-menu-popup")?.classList.remove("open");
+            if (typeof window.renderTasteaDashboard === "function") {
+              window.renderTasteaDashboard();
+            }
+            return;
+          }
+
+          const dashPanel = document.getElementById("panel-dashboard");
+          if (dashPanel) {
+            dashPanel.classList.remove("active");
+            dashPanel.style.display = "none";
+          }
+          if (typeof prevSwitchTab === "function") {
+            return prevSwitchTab(tabName);
+          }
+        };
+      })();
+
       function toggleBuildingInternalView(viewKey, btnEl) {
         var listView = document.getElementById("bldg-internal-view-list");
         var setupView = document.getElementById(
