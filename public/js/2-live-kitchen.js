@@ -82,9 +82,25 @@ function getCombinedTodaysOrders() {
     list.push({ ...o, _collection: o._collection || "orders_rows" });
   });
 
-  return list;
-}
+  const isSub = (o) =>
+    String(o.order_source || "").toUpperCase() === "SUBSCRIPTION" ||
+    String(o.id || "").startsWith("SUB_");
 
+  // Assign stable daily token numbers: subscriptions first (#1, #2), then regular orders chronologically (#3, #4...)
+  list.sort((a, b) => {
+    const subA = isSub(a) ? 0 : 1;
+    const subB = isSub(b) ? 0 : 1;
+    if (subA !== subB) return subA - subB;
+    return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+  });
+
+  list.forEach((ord, idx) => {
+    ord._tokenNo = idx + 1;
+  });
+
+  // Return latest token on top (#4, #3, #2, #1)
+  return list.reverse();
+}
 async function pushOrderToFirestore(ord) {
   if (!ord || !ord.id) return;
   const colName = ord._collection || "orders_rows";
