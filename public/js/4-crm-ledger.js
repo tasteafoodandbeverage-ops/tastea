@@ -1,5 +1,5 @@
 // ============================================================================
-// TASTEA PRO: MASTER HUB CRM & DAY-WISE LEDGER ENGINE (A4 PRINT + CREDIT ENTRY)
+// TASTEA PRO: MASTER HUB CRM & CRYSTAL-CLEAR LEDGER ENGINE
 // ============================================================================
 
 window.cachedCustomers = window.cachedCustomers || [];
@@ -7,11 +7,11 @@ window.partyOrdersCache = window.partyOrdersCache || [];
 window.subscriptionLedgerCache = window.subscriptionLedgerCache || [];
 
 window.ledgerViewState = window.ledgerViewState || {
-  tab: "subscription", // "subscription" | "daily_party" | "all"
+  tab: "all", // "all" | "subscription" | "daily_party"
   duesOnly: false,
   search: "",
   selectedKey: "",
-  fromDate: "2026-07-01",
+  fromDate: "",
   toDate: "",
 };
 
@@ -22,7 +22,6 @@ window.crmViewState = window.crmViewState || {
   expanded: {},
 };
 
-// Enforce Latest by default on first CRM load unless user explicitly clicked High
 if (!window.crmViewState._userPickedSort) {
   window.crmViewState.sort = "lifo";
 }
@@ -55,21 +54,6 @@ function getSafeIsoDate(val) {
   const d = new Date(str);
   if (isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function getSafeFormattedDate(val) {
-  const d = new Date(val || Date.now());
-  if (isNaN(d.getTime())) return "Active";
-  if (typeof getFormattedDate === "function") {
-    try {
-      return getFormattedDate(d);
-    } catch (e) {}
-  }
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
 }
 
 function findMatchingSub(c) {
@@ -256,7 +240,7 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
   const isSubAcct = detectCustomerType(c, matchedSub) === "subscription";
   const events = [];
 
-  // 1. All Recorded Cycle Bills, Payments & Manual Adjustments (subscription_ledger_rows)
+  // 1. Cycle Bills, Payments & Manual Credit/Debit Entries
   let hasSubCycleDebitRow = false;
   (window.subscriptionLedgerCache || []).forEach((row) => {
     const rPh = cleanPhone10(row.phone);
@@ -304,6 +288,7 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
       id: row.id || "",
       editable: Boolean(row.id),
       entryKind: isDebitRow ? "DEBIT" : "CREDIT",
+      statusTag: isDebitRow ? "DUE" : "PAID",
       paymentMode: row.payment_mode || "",
       utrRef: row.utr_ref || "",
       date: isoDate,
@@ -313,14 +298,14 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
       particulars:
         row.notes ||
         (debit > 0
-          ? `Cycle / Manual Debit (${isoDate})`
+          ? `Cycle / Manual Bill (${isoDate})`
           : `Payment Received (${paidDate})`),
       debit,
       credit,
     });
   });
 
-  // 2. Legacy Fallback: Active Unpaid Subscription created before cycle-ledger logging
+  // 2. Legacy Fallback for Active Unpaid Subscription
   if (isSubAcct && matchedSub && !hasSubCycleDebitRow) {
     const isPaidNow =
       String(
@@ -336,6 +321,7 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
       events.push({
         date: cycleIso,
         paidDate: "",
+        statusTag: "DUE",
         timeMs: new Date(`${cycleIso}T09:00:00`).getTime(),
         channel: "subscription",
         particulars: `${matchedSub.period || "Weekly"} Subscription Cycle Due`,
@@ -345,25 +331,27 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
     }
   }
 
-  // 3. Regular Hot Menu & Party Orders
+  // 3. Regular Daily & Party Orders
   getCustomerOrders(c).forEach((ord) => {
     const amt = Number(ord.total_amount || 0);
     const isoDate = getSafeIsoDate(ord.created_at || ord.date);
     const dt = new Date(ord.created_at || `${isoDate}T12:00:00`);
     const itemsText = getOrderItemsSummaryWithQty(ord);
+    const payMode = ord.payment_mode ? ` • ${ord.payment_mode}` : "";
 
     events.push({
       date: isoDate,
       paidDate: ord._isPaid ? isoDate : "",
+      statusTag: ord._isPaid ? "PAID" : "DUE",
       timeMs: isNaN(dt.getTime()) ? 0 : dt.getTime(),
       channel: ord._isParty ? "party" : "daily",
-      particulars: `${itemsText} (${ord.building_name || "Office"})`,
+      particulars: `${itemsText} (${ord.building_name || "Office"})${payMode}`,
       debit: amt,
       credit: ord._isPaid ? amt : 0,
     });
   });
 
-  // 4. Legacy Customer Opening Due Fallback
+  // 4. Legacy Opening Due Fallback
   const drSumRaw = events.reduce((s, e) => s + e.debit, 0);
   const crSumRaw = events.reduce((s, e) => s + e.credit, 0);
   const dbDue = Number(c?.db_outstanding ?? c?.outstanding ?? 0);
@@ -376,6 +364,7 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
     events.push({
       date: legacyIso,
       paidDate: "",
+      statusTag: "DUE",
       timeMs: isNaN(dt.getTime()) ? 0 : dt.getTime(),
       channel: detectCustomerType(c),
       particulars: "Opening / Pending Due",
@@ -430,10 +419,48 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
     rows: rows.reverse(),
   };
 }
-// ============================================================================
-// EDIT CUSTOMER & ADD CREDIT / DUE MODALS (FROM CRM & LEDGER)
-// ============================================================================
 
+// ============================================================================
+// DELETED CUSTOMERS REGISTRY (PERSISTENT ACROSS REFRESH)
+// ============================================================================
+window._tasteaDeletedCustomerKeys = window._tasteaDeletedCustomerKeys || {
+  phones: new Set(),
+  ids: new Set(),
+  names: new Set(),
+};
+
+function isCustomerMarkedDeleted(obj = {}) {
+  const store = window._tasteaDeletedCustomerKeys;
+  if (!store) return false;
+  const ph = cleanPhone10(obj.phone || obj.id);
+  const id = String(obj.id || "").trim();
+  const nm = normalizeNameKey(obj.customer_name || obj.name);
+  if (ph && store.phones.has(ph)) return true;
+  if (id && store.ids.has(id)) return true;
+  if (nm && store.names.has(nm)) return true;
+  return false;
+}
+
+window.loadDeletedCustomersRegistry = async function () {
+  if (typeof db === "undefined" || !db) return;
+  try {
+    const snap = await db.collection("deleted_customers").get();
+    const store = window._tasteaDeletedCustomerKeys;
+    snap.forEach((doc) => {
+      const d = doc.data() || {};
+      const ph = cleanPhone10(d.phone || doc.id);
+      const id = String(d.id || doc.id || "").trim();
+      const nm = normalizeNameKey(d.customer_name || d.name);
+      if (ph) store.phones.add(ph);
+      if (id) store.ids.add(id);
+      if (nm) store.names.add(nm);
+    });
+  } catch (e) {}
+};
+
+// ============================================================================
+// EDIT CUSTOMER & ADD CREDIT / DUE MODALS
+// ============================================================================
 window.openEditCustomerModal = function (customerId) {
   const c = (window.cachedCustomers || []).find(
     (x) => String(x.id) === String(customerId),
@@ -514,7 +541,7 @@ window.openEditCustomerModal = function (customerId) {
         <div>
           <label style="font-size:11px; color:var(--text-muted);">Account Type</label>
           <select id="edit-crm-type">
-            <option value="hot" ${currentType === "hot" ? "selected" : ""}>Hot Menu</option>
+            <option value="hot" ${currentType === "hot" ? "selected" : ""}>Daily / Hot Menu</option>
             <option value="subscription" ${currentType === "subscription" ? "selected" : ""}>Subscription</option>
             <option value="party" ${currentType === "party" ? "selected" : ""}>Party</option>
           </select>
@@ -604,40 +631,6 @@ window.saveEditedCustomerRecord = async function (customerId) {
       showToast("Failed to update customer.", "danger");
   }
 };
-window._tasteaDeletedCustomerKeys = window._tasteaDeletedCustomerKeys || {
-  phones: new Set(),
-  ids: new Set(),
-  names: new Set(),
-};
-
-function isCustomerMarkedDeleted(obj = {}) {
-  const store = window._tasteaDeletedCustomerKeys;
-  if (!store) return false;
-  const ph = cleanPhone10(obj.phone || obj.id);
-  const id = String(obj.id || "").trim();
-  const nm = normalizeNameKey(obj.customer_name || obj.name);
-  if (ph && store.phones.has(ph)) return true;
-  if (id && store.ids.has(id)) return true;
-  if (nm && store.names.has(nm)) return true;
-  return false;
-}
-
-window.loadDeletedCustomersRegistry = async function () {
-  if (typeof db === "undefined" || !db) return;
-  try {
-    const snap = await db.collection("deleted_customers").get();
-    const store = window._tasteaDeletedCustomerKeys;
-    snap.forEach((doc) => {
-      const d = doc.data() || {};
-      const ph = cleanPhone10(d.phone || doc.id);
-      const id = String(d.id || doc.id || "").trim();
-      const nm = normalizeNameKey(d.customer_name || d.name);
-      if (ph) store.phones.add(ph);
-      if (id) store.ids.add(id);
-      if (nm) store.names.add(nm);
-    });
-  } catch (e) {}
-};
 
 window.deleteCustomerRecord = async function (customerId) {
   const c = (window.cachedCustomers || []).find(
@@ -716,6 +709,7 @@ window.deleteCustomerRecord = async function (customerId) {
     }
   }
 };
+
 window.openCustomerCreditModal = function (customerId, defaultKind = "CREDIT") {
   const c = (window.cachedCustomers || []).find(
     (x) => String(x.id) === String(customerId),
@@ -736,7 +730,7 @@ window.openCustomerCreditModal = function (customerId, defaultKind = "CREDIT") {
 
   if (document.getElementById("modal-title")) {
     document.getElementById("modal-title").innerText =
-      `💳 Credit / Balance: ${c.customer_name || "Customer"}`;
+      `💳 Credit / Payment Entry: ${c.customer_name || "Customer"}`;
   }
   if (document.getElementById("modal-body")) {
     document.getElementById("modal-body").innerHTML = `
@@ -745,29 +739,29 @@ window.openCustomerCreditModal = function (customerId, defaultKind = "CREDIT") {
           <div>
             <span>🏢 <strong>${c.building_name || "Office"}</strong> (${c.phone || "-"})</span>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-              Limit: <strong style="color:#c084fc;">₹${creditLimit.toLocaleString("en-IN")}</strong> •
+              Credit Limit: <strong style="color:#c084fc;">₹${creditLimit.toLocaleString("en-IN")}</strong> •
               Available: <strong style="color:#38bdf8;">₹${availCredit.toLocaleString("en-IN")}</strong> •
               Bill: <strong>${billingDateStr}</strong>
             </div>
           </div>
           <span>
             Due: <strong style="color:${dueBal > 0 ? "#f87171" : "#34d399"};">₹${dueBal.toLocaleString("en-IN")}</strong>
-            ${advCred > 0 ? ` • <strong style="color:#38bdf8;">Credit: ₹${advCred.toLocaleString("en-IN")}</strong>` : ""}
+            ${advCred > 0 ? ` • <strong style="color:#38bdf8;">Advance: ₹${advCred.toLocaleString("en-IN")}</strong>` : ""}
           </span>
         </div>
 
         <div>
           <label style="font-size:11px; color:var(--accent); font-weight:800; display:block; margin-bottom:4px;">1. Transaction Type *</label>
           <select id="crm-credit-kind" style="padding:9px; font-weight:700;">
-            <option value="CREDIT" ${defaultKind === "CREDIT" ? "selected" : ""}>🟢 Credit / Payment Received (Reduces Due / Adds Credit)</option>
-            <option value="DEBIT" ${defaultKind === "DEBIT" ? "selected" : ""}>🟠 Add Due / Credit Sale (Adds Balance Due)</option>
+            <option value="CREDIT" ${defaultKind === "CREDIT" ? "selected" : ""}>🟢 Payment Received (Reduces Due / Adds Credit)</option>
+            <option value="DEBIT" ${defaultKind === "DEBIT" ? "selected" : ""}>🟠 Add Due / Credit Bill (Adds Balance Due)</option>
           </select>
         </div>
 
         <div class="form-grid-2">
           <div>
             <label style="font-size:11px; color:var(--text-muted);">Amount (₹) *</label>
-            <input type="number" id="crm-credit-amt" min="1" value="${dueBal > 0 ? dueBal : ""}" placeholder="e.g. 2500" />
+            <input type="number" id="crm-credit-amt" min="1" value="${dueBal > 0 ? dueBal : ""}" placeholder="e.g. 500" />
           </div>
           <div>
             <label style="font-size:11px; color:var(--text-muted);">Entry Date *</label>
@@ -793,17 +787,18 @@ window.openCustomerCreditModal = function (customerId, defaultKind = "CREDIT") {
 
         <div>
           <label style="font-size:11px; color:var(--text-muted);">Notes / Particulars</label>
-          <input type="text" id="crm-credit-note" placeholder="e.g. Partial UPI Payment / Cash Received" />
+          <input type="text" id="crm-credit-note" placeholder="e.g. UPI Payment Received / Weekly Bill" />
         </div>
 
         <button type="button" class="btn" style="width:100%; padding:12px; background:#34d399; color:#060913; font-weight:900;" onclick="saveCustomerCreditEntry('${c.id}')">
-          ✅ Save Credit Entry
+          ✅ Save Entry
         </button>
       </div>
     `;
   }
   document.getElementById("detail-modal").style.display = "flex";
 };
+
 window.edit_ledger_voucher = function (entryId) {
   const row = (window.subscriptionLedgerCache || []).find(
     (x) => String(x.id) === String(entryId),
@@ -1019,13 +1014,14 @@ window.saveCustomerCreditEntry = async function (customerId) {
   ) {
     return;
   }
+
   const prevStmt = computeDayWiseStatement(c);
   const wasZeroDue = Number(prevStmt.closingBalance || 0) === 0;
   const sub = findMatchingSub(c);
   const isDebit = kind === "DEBIT";
   const entryId = `LED_${isDebit ? "DR" : "CR"}_${c.id}_${Date.now()}`;
   const defaultNote = isDebit
-    ? `Manual Credit Sale / Due (${entryDate})`
+    ? `Manual Credit Bill / Due (${entryDate})`
     : `Payment Received (${entryDate})`;
 
   const entry = {
@@ -1092,7 +1088,7 @@ window.saveCustomerCreditEntry = async function (customerId) {
       showToast(
         advCred > 0
           ? `Credit Balance: +₹${advCred.toLocaleString("en-IN")}! ✅`
-          : `${isDebit ? "Added Due" : "Added Credit"} ₹${amt.toLocaleString("en-IN")}! Due: ₹${nextBal.toLocaleString("en-IN")}`,
+          : `${isDebit ? "Added Due" : "Payment Saved"} ₹${amt.toLocaleString("en-IN")}! Due: ₹${nextBal.toLocaleString("en-IN")}`,
       );
     }
     renderCrmTable();
@@ -1111,12 +1107,8 @@ window.openCustomerExactLedger = function (customerId) {
   );
   if (!c) return;
 
-  const sub = findMatchingSub(c);
-  const cType = detectCustomerType(c, sub);
   const accKey = getAccountKey(c);
-
-  window.ledgerViewState.tab =
-    cType === "subscription" ? "subscription" : "daily_party";
+  window.ledgerViewState.tab = "all";
   window.ledgerViewState.duesOnly = false;
   window.ledgerViewState.search = "";
   window.ledgerViewState.selectedKey = accKey;
@@ -1135,113 +1127,8 @@ window.openCustomerExactLedger = function (customerId) {
 };
 
 // ============================================================================
-// CREDIT ENTRY, PRINT & LEDGER VIEW
+// PRINT A4 & LEDGER CONTROLS
 // ============================================================================
-
-window.settleCustomerWithDate = async function (customerId) {
-  const c = (window.cachedCustomers || []).find((x) => x.id === customerId);
-  if (!c || typeof db === "undefined" || !db) return;
-
-  await loadSubscriptionLedgerHistory();
-  const stmt = computeDayWiseStatement(c);
-  const curBal = Math.max(0, Number(stmt.closingBalance || 0));
-
-  const payDate =
-    document.getElementById("ledger-settled-date")?.value ||
-    new Date().toISOString().slice(0, 10);
-  if (curBal <= 0) {
-    return typeof showToast === "function"
-      ? showToast("Balance is already ₹0.", "info")
-      : alert("Balance is already ₹0.");
-  }
-  const rawPayAmt = Number(
-    document.getElementById("ledger-settled-amt")?.value ?? curBal,
-  );
-  const payAmt = Math.max(
-    0,
-    Math.min(curBal, isNaN(rawPayAmt) ? curBal : rawPayAmt),
-  );
-
-  if (payAmt <= 0) {
-    return typeof showToast === "function"
-      ? showToast("Balance is already ₹0.", "info")
-      : alert("Balance is already ₹0.");
-  }
-
-  if (
-    !confirm(
-      `Confirm Credit of ₹${payAmt.toLocaleString("en-IN")} on ${payDate} for ${c.customer_name || "Customer"}?`,
-    )
-  ) {
-    return;
-  }
-
-  const sub = findMatchingSub(c);
-  const crId = `LED_CR_${c.id}_${Date.now()}`;
-  const crEntry = {
-    id: crId,
-    subId: sub ? String(sub.id) : String(c.id),
-    bill_no: `#CR-${payDate.replace(/-/g, "")}`,
-    customer_name: c.customer_name || "Customer",
-    building_name: c.building_name || "Office",
-    phone: cleanPhone10(c.phone),
-    customer_type: detectCustomerType(c, sub),
-    period: "Credit Entry",
-    period_range: payDate,
-    payment_date: payDate,
-    entry_kind: "CREDIT",
-    event_type: "SETTLED_PAYMENT",
-    debit_amount: 0,
-    credit_amount: payAmt,
-    billed_amount: 0,
-    paid_amount: payAmt,
-    notes: `Payment Received on ${payDate}`,
-    created_at: new Date(`${payDate}T18:30:00`).toISOString(),
-  };
-
-  window.subscriptionLedgerCache = window.subscriptionLedgerCache || [];
-  window.subscriptionLedgerCache.unshift(crEntry);
-  await db.collection("subscription_ledger_rows").doc(crId).set(crEntry);
-
-  const nextBal = Math.max(0, curBal - payAmt);
-  const ph = cleanPhone10(c.phone);
-  if (ph.length === 10) {
-    await db
-      .collection("customers_rows")
-      .doc(ph)
-      .set(
-        {
-          customer_name: c.customer_name,
-          building_name: c.building_name,
-          phone: ph,
-          outstanding: nextBal,
-          last_payment_date: payDate,
-        },
-        { merge: true },
-      )
-      .catch(() => {});
-  }
-  c.db_outstanding = nextBal;
-  c.outstanding = nextBal;
-
-  if (sub && nextBal === 0) {
-    sub.payment_status = "Paid";
-    await db
-      .collection("subscriptions_rows")
-      .doc(String(sub.id))
-      .set({ payment_status: "Paid", lastPaidDate: payDate }, { merge: true })
-      .catch(() => {});
-  }
-
-  if (typeof showToast === "function") {
-    showToast(
-      `Credited ₹${payAmt.toLocaleString("en-IN")} on ${payDate}! Balance: ₹${nextBal.toLocaleString("en-IN")}`,
-    );
-  }
-  await renderMasterLedger();
-  await loadCustomersCRM();
-};
-
 window.printA4LedgerStatement = function (customerId) {
   const c = (window.cachedCustomers || []).find((x) => x.id === customerId);
   if (!c) return;
@@ -1256,6 +1143,11 @@ window.printA4LedgerStatement = function (customerId) {
       ? `${fromStr || "Start"} to ${toStr || "Today"}`
       : "Full Statement";
   const bal = Number(stmt.closingBalance || 0);
+  const limit = Math.max(
+    0,
+    Number(c.credit_limit ?? c.custom_credit_limit ?? 0),
+  );
+  const avail = Math.max(0, limit - bal);
 
   const rowsHtml = stmt.rows
     .map(
@@ -1263,6 +1155,7 @@ window.printA4LedgerStatement = function (customerId) {
       <tr>
         <td>${r.date}${r.paidDate ? ` (Paid ${r.paidDate})` : ""}</td>
         <td>${r.particulars}</td>
+        <td style="text-align:center;">${r.statusTag || (r.credit > 0 ? "PAID" : "DUE")}</td>
         <td style="text-align:right;">₹${Number(r.debit || 0).toLocaleString("en-IN")}</td>
         <td style="text-align:right;">₹${Number(r.credit || 0).toLocaleString("en-IN")}</td>
         <td style="text-align:right; font-weight:700;">₹${Number(r.balance || 0).toLocaleString("en-IN")}</td>
@@ -1281,7 +1174,7 @@ window.printA4LedgerStatement = function (customerId) {
           @page { size: A4 portrait; margin: 14mm; }
           body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 12px; }
           .hdr { display: flex; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
-          .sum { display: flex; gap: 16px; margin-bottom: 12px; font-weight: 700; }
+          .sum { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; font-weight: 700; }
           table { width: 100%; border-collapse: collapse; }
           th, td { border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 11px; }
           th { background: #f1f5f9; text-align: left; }
@@ -1299,18 +1192,20 @@ window.printA4LedgerStatement = function (customerId) {
           </div>
         </div>
         <div class="sum">
-          <span>Opening: ₹${stmt.openingBalance.toLocaleString("en-IN")}</span>
-          <span>Total Debit: ₹${stmt.totalDebit.toLocaleString("en-IN")}</span>
-          <span>Total Credit: ₹${stmt.totalCredit.toLocaleString("en-IN")}</span>
-          <span>Balance: ₹${bal.toLocaleString("en-IN")}</span>
+          <span>Credit Limit: ₹${limit.toLocaleString("en-IN")}</span>
+          <span>Available: ₹${avail.toLocaleString("en-IN")}</span>
+          <span>Total Billed: ₹${stmt.totalDebit.toLocaleString("en-IN")}</span>
+          <span>Total Paid: ₹${stmt.totalCredit.toLocaleString("en-IN")}</span>
+          <span>Balance Due: ₹${bal.toLocaleString("en-IN")}</span>
         </div>
         <table>
           <thead>
             <tr>
               <th>Date</th>
               <th>Particulars</th>
-              <th style="text-align:right;">Debit</th>
-              <th style="text-align:right;">Credit</th>
+              <th style="text-align:center;">Status</th>
+              <th style="text-align:right;">Billed (Dr)</th>
+              <th style="text-align:right;">Paid (Cr)</th>
               <th style="text-align:right;">Balance</th>
             </tr>
           </thead>
@@ -1328,7 +1223,7 @@ window.printA4LedgerStatement = function (customerId) {
 };
 
 window.setLedgerSubTab = function (tabKey) {
-  window.ledgerViewState.tab = tabKey || "subscription";
+  window.ledgerViewState.tab = tabKey || "all";
   const subHub = document.getElementById("ledger-subscription-hub-host");
   if (subHub) {
     subHub.style.display =
@@ -1354,23 +1249,41 @@ window.selectLedgerAccount = function (accKey) {
 };
 
 window.applyLedgerDateRangeFilter = function () {
+  if (
+    document.activeElement &&
+    typeof document.activeElement.blur === "function"
+  ) {
+    document.activeElement.blur();
+  }
   const fEl = document.getElementById("ledger-stmt-from");
   const tEl = document.getElementById("ledger-stmt-to");
-  const fVal = (fEl && fEl.value) || window.ledgerViewState.draftFrom || "";
-  const tVal = (tEl && tEl.value) || window.ledgerViewState.draftTo || "";
+  const fVal = fEl ? fEl.value : "";
+  const tVal = tEl ? tEl.value : "";
+
   window.ledgerViewState.fromDate = isValidFullIsoDate(fVal) ? fVal : "";
   window.ledgerViewState.toDate = isValidFullIsoDate(tVal) ? tVal : "";
   renderMasterLedger();
+
+  if (typeof showToast === "function") {
+    showToast(
+      `Filtered: ${window.ledgerViewState.fromDate || "Start"} to ${window.ledgerViewState.toDate || "Today"}`,
+    );
+  }
 };
 
-window.setLedgerJuly1ToToday = function () {
-  const now = new Date();
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  window.ledgerViewState.fromDate = "2026-07-01";
-  window.ledgerViewState.toDate = todayStr;
-  window.ledgerViewState.draftFrom = "2026-07-01";
-  window.ledgerViewState.draftTo = todayStr;
+window.resetLedgerDateRangeFilter = function () {
+  if (
+    document.activeElement &&
+    typeof document.activeElement.blur === "function"
+  ) {
+    document.activeElement.blur();
+  }
+  window.ledgerViewState.fromDate = "";
+  window.ledgerViewState.toDate = "";
   renderMasterLedger();
+  if (typeof showToast === "function") {
+    showToast("Showing all entries");
+  }
 };
 
 function renderMasterLedger() {
@@ -1447,6 +1360,17 @@ function renderMasterLedger() {
   const activeAdvCredit = activeAcc
     ? Number(activeAcc.stmt.advanceCredit || 0)
     : 0;
+  const activeLimit = activeAcc
+    ? Math.max(
+        0,
+        Number(
+          activeAcc.customer.credit_limit ??
+            activeAcc.customer.custom_credit_limit ??
+            0,
+        ),
+      )
+    : 0;
+  const activeAvail = Math.max(0, activeLimit - activeBal);
 
   const leftCardsHtml = filteredAccounts.length
     ? filteredAccounts
@@ -1454,6 +1378,10 @@ function renderMasterLedger() {
           const isSel = activeAcc && activeAcc.key === key;
           const bal = Number(allStmt.closingBalance || 0);
           const adv = Number(allStmt.advanceCredit || 0);
+          const lim = Math.max(
+            0,
+            Number(customer.credit_limit ?? customer.custom_credit_limit ?? 0),
+          );
           const tag =
             cType === "subscription"
               ? "Subscription"
@@ -1464,30 +1392,41 @@ function renderMasterLedger() {
             <div onclick="selectLedgerAccount('${key}')" style="cursor:pointer; padding:10px 12px; border-radius:10px; margin-bottom:8px; border:1.5px solid ${isSel ? "var(--accent)" : "var(--border)"}; background:${isSel ? "var(--surface-hover)" : "var(--bg-main)"}; display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div>
                 <div style="font-weight:800; font-size:13px;">${customer.customer_name || "Customer"} <span class="pill" style="margin-left:4px;">${tag}</span></div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${customer.building_name || "Office"} • Dr ₹${allStmt.totalDebit.toLocaleString("en-IN")} | Cr ₹${allStmt.totalCredit.toLocaleString("en-IN")}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                  ${customer.building_name || "Office"} • Paid ₹${allStmt.totalCredit.toLocaleString("en-IN")}
+                  ${lim > 0 ? ` • Limit ₹${lim.toLocaleString("en-IN")}` : ""}
+                </div>
               </div>
               <div style="text-align:right;">
                 <div style="font-weight:900; font-size:14px; color:${bal > 0 ? "#f87171" : adv > 0 ? "#38bdf8" : "#34d399"};">
                   ${adv > 0 && bal === 0 ? `+₹${adv.toLocaleString("en-IN")}` : `₹${bal.toLocaleString("en-IN")}`}
                 </div>
                 <div style="font-size:10px; font-weight:800; color:${bal > 0 ? "#f87171" : adv > 0 ? "#38bdf8" : "#34d399"};">
-                  ${bal > 0 ? "Due" : adv > 0 ? "Credit Bal" : "Zero Bal"}
+                  ${bal > 0 ? "Due" : adv > 0 ? "Advance Cr" : "Zero Bal"}
                 </div>
               </div>
             </div>
           `;
         })
         .join("")
-    : `<div style="padding:18px; text-align:center; color:var(--text-muted); background:var(--bg-main); border-radius:10px;">No accounts in this view.</div>`;
+    : `<div style="padding:18px; text-align:center; color:var(--text-muted); background:var(--bg-main); border-radius:10px;">No accounts found.</div>`;
 
   const statementRowsHtml =
     activeAcc && activeAcc.stmt.rows.length
       ? activeAcc.stmt.rows
-          .map(
-            (r) => `
+          .map((r) => {
+            const isPaidRow = r.credit > 0 && r.debit === r.credit;
+            const isCreditOnly = r.credit > 0 && r.debit === 0;
+            const badgeHtml = isCreditOnly
+              ? `<span class="pill active" style="font-size:9.5px;">PAID</span>`
+              : isPaidRow
+                ? `<span class="pill active" style="font-size:9.5px;">PAID</span>`
+                : `<span class="pill cancelled" style="font-size:9.5px;">DUE</span>`;
+            return `
          <tr>
            <td><strong>${r.date}</strong>${r.paidDate ? `<br><small style="color:#34d399;">Paid: ${r.paidDate}</small>` : ""}</td>
            <td style="white-space:normal; font-size:11.5px;">${r.particulars}</td>
+           <td>${badgeHtml}</td>
            <td style="font-weight:800; color:var(--accent);">₹${Number(r.debit || 0).toLocaleString("en-IN")}</td>
            <td style="font-weight:800; color:#34d399;">₹${Number(r.credit || 0).toLocaleString("en-IN")}</td>
            <td style="font-weight:900; color:${r.balance > 0 ? "#f87171" : "#34d399"};">₹${Number(r.balance || 0).toLocaleString("en-IN")}</td>
@@ -1498,26 +1437,26 @@ function renderMasterLedger() {
                       <button type="button" class="btn" style="padding:3px 7px; font-size:10px; background:#f59e0b !important; color:#060913 !important; font-weight:900;" onclick="edit_ledger_voucher('${r.id}')" title="Edit">✏️</button>
                       <button type="button" class="btn btn-danger" style="padding:3px 7px; font-size:10px;" onclick="delete_ledger_voucher('${r.id}')" title="Delete">🗑️</button>
                     </div>`
-                 : `<span style="font-size:10px; color:var(--text-muted);">Auto</span>`
+                 : `<span style="font-size:10px; color:var(--text-muted);">Order</span>`
              }
            </td>
          </tr>
-       `,
-          )
+       `;
+          })
           .join("")
-      : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">No day-wise entries found.</td></tr>`;
+      : `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">No entries found for this date range.</td></tr>`;
 
   panel.innerHTML = `
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="filter-btn ${st.tab === "all" ? "active" : ""}" onclick="setLedgerSubTab('all')">All Accounts</button>
           <button type="button" class="filter-btn ${st.tab === "subscription" ? "active" : ""}" onclick="setLedgerSubTab('subscription')">Subscriptions</button>
-          <button type="button" class="filter-btn ${st.tab === "daily_party" ? "active" : ""}" onclick="setLedgerSubTab('daily_party')">Daily & Party</button>
-          <button type="button" class="filter-btn ${st.tab === "all" ? "active" : ""}" onclick="setLedgerSubTab('all')">All</button>
+          <button type="button" class="filter-btn ${st.tab === "daily_party" ? "active" : ""}" onclick="setLedgerSubTab('daily_party')">Daily Orders</button>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button type="button" class="filter-btn ${st.duesOnly ? "active" : ""}" onclick="toggleLedgerDuesOnly()">Dues Only</button>
-          <input type="text" placeholder="Search..." value="${st.search}" oninput="window.ledgerViewState.search=this.value; renderMasterLedger();" style="padding:6px 10px; font-size:12px; width:155px;" />
+          <input type="text" placeholder="Search name, phone, office..." value="${st.search}" oninput="window.ledgerViewState.search=this.value; renderMasterLedger();" style="padding:6px 10px; font-size:12px; width:185px;" />
         </div>
       </div>
 
@@ -1538,27 +1477,31 @@ function renderMasterLedger() {
                     <div style="font-size:11px; color:var(--text-muted);">${activeAcc.customer.building_name || "Office"} • ${activeAcc.customer.phone || ""}</div>
                   </div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#10b981; color:#060913; font-weight:900;" onclick="openCustomerCreditModal('${activeAcc.customer.id}', 'CREDIT')">💳 + Credit</button>
-                    <button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#38bdf8; color:#060913;" onclick="printA4LedgerStatement('${activeAcc.customer.id}')">Print A4</button>
+                    <button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#10b981; color:#060913; font-weight:900;" onclick="openCustomerCreditModal('${activeAcc.customer.id}', 'CREDIT')">💳 + Credit / Pay</button>
+                    <button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#38bdf8; color:#060913;" onclick="printA4LedgerStatement('${activeAcc.customer.id}')">🖨️ Print A4</button>
                   </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; font-size:11.5px;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:8px; margin-bottom:12px; font-size:11.5px;">
                   <div style="background:var(--surface); padding:8px; border-radius:8px; border:1px solid var(--border);">
-                    <span style="color:var(--text-muted); font-size:10px; display:block;">Opening</span>
-                    <strong>₹${activeAcc.stmt.openingBalance.toLocaleString("en-IN")}</strong>
+                    <span style="color:#c084fc; font-size:10px; display:block;">Credit Limit</span>
+                    <strong style="color:#c084fc;">₹${activeLimit.toLocaleString("en-IN")}</strong>
                   </div>
                   <div style="background:var(--surface); padding:8px; border-radius:8px; border:1px solid var(--border);">
-                    <span style="color:var(--accent); font-size:10px; display:block;">Debit</span>
+                    <span style="color:#38bdf8; font-size:10px; display:block;">Available</span>
+                    <strong style="color:#38bdf8;">₹${activeAvail.toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div style="background:var(--surface); padding:8px; border-radius:8px; border:1px solid var(--border);">
+                    <span style="color:var(--accent); font-size:10px; display:block;">Total Billed (Dr)</span>
                     <strong style="color:var(--accent);">₹${activeAcc.stmt.totalDebit.toLocaleString("en-IN")}</strong>
                   </div>
                   <div style="background:var(--surface); padding:8px; border-radius:8px; border:1px solid var(--border);">
-                    <span style="color:#34d399; font-size:10px; display:block;">Credit</span>
+                    <span style="color:#34d399; font-size:10px; display:block;">Total Paid (Cr)</span>
                     <strong style="color:#34d399;">₹${activeAcc.stmt.totalCredit.toLocaleString("en-IN")}</strong>
                   </div>
-                  <div style="background:var(--surface); padding:8px; border-radius:8px; border:1px solid var(--border);">
+                  <div style="background:var(--surface); padding:8px; border-radius:8px; border:1px solid ${activeBal > 0 ? "#f87171" : "#34d399"};">
                     <span style="color:${activeBal > 0 ? "#f87171" : activeAdvCredit > 0 ? "#38bdf8" : "#34d399"}; font-size:10px; display:block;">
-                      ${activeAdvCredit > 0 && activeBal === 0 ? "Credit Bal" : "Balance"}
+                      ${activeAdvCredit > 0 && activeBal === 0 ? "Advance Credit" : "Balance Due"}
                     </span>
                     <strong style="color:${activeBal > 0 ? "#f87171" : activeAdvCredit > 0 ? "#38bdf8" : "#34d399"};">
                       ₹${(activeAdvCredit > 0 && activeBal === 0 ? activeAdvCredit : activeBal).toLocaleString("en-IN")}
@@ -1568,17 +1511,17 @@ function renderMasterLedger() {
 
                 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
                   <span style="font-size:11px; color:var(--text-muted); font-weight:800;">From:</span>
-                  <input type="date" id="ledger-stmt-from" min="2020-01-01" max="2099-12-31" value="${isValidFullIsoDate(st.fromDate) ? st.fromDate : ""}" oninput="window.ledgerViewState.draftFrom=this.value;" onchange="if(isValidFullIsoDate(this.value)){window.ledgerViewState.fromDate=this.value; window.ledgerViewState.draftFrom=this.value;}" style="padding:5px 8px; font-size:11px; width:140px;" />
+                  <input type="date" id="ledger-stmt-from" min="2020-01-01" max="2099-12-31" value="${isValidFullIsoDate(st.fromDate) ? st.fromDate : ""}" style="padding:5px 8px; font-size:11px; width:140px;" />
                   <span style="font-size:11px; color:var(--text-muted); font-weight:800;">To:</span>
-                  <input type="date" id="ledger-stmt-to" min="2020-01-01" max="2099-12-31" value="${isValidFullIsoDate(st.toDate) ? st.toDate : ""}" oninput="window.ledgerViewState.draftTo=this.value;" onchange="if(isValidFullIsoDate(this.value)){window.ledgerViewState.toDate=this.value; window.ledgerViewState.draftTo=this.value;}" style="padding:5px 8px; font-size:11px; width:140px;" />
+                  <input type="date" id="ledger-stmt-to" min="2020-01-01" max="2099-12-31" value="${isValidFullIsoDate(st.toDate) ? st.toDate : ""}" style="padding:5px 8px; font-size:11px; width:140px;" />
                   <button type="button" class="btn" style="padding:5px 10px; font-size:11px; background:#f59e0b; color:#060913; font-weight:900;" onclick="applyLedgerDateRangeFilter()">Show</button>
-                  <button type="button" class="btn" style="padding:5px 9px; font-size:10.5px; background:var(--surface); color:#38bdf8; border:1px solid var(--border);" onclick="setLedgerJuly1ToToday()">Jul 1–Today</button>
+                  <button type="button" class="btn" style="padding:5px 9px; font-size:10.5px; background:var(--surface); color:#38bdf8; border:1px solid var(--border);" onclick="resetLedgerDateRangeFilter()">All</button>
                 </div>
 
                 <div class="table-box" style="max-height:46vh; overflow-y:auto;">
                   <table>
                     <thead>
-                      <tr><th>Date</th><th>Particulars</th><th>Debit</th><th>Credit</th><th>Balance</th><th>Action</th></tr>
+                      <tr><th>Date</th><th>Particulars</th><th>Status</th><th>Billed (Dr)</th><th>Paid (Cr)</th><th>Balance</th><th>Action</th></tr>
                     </thead>
                     <tbody>${statementRowsHtml}</tbody>
                   </table>
@@ -1603,11 +1546,9 @@ function renderMasterLedger() {
 }
 window.renderMasterLedger = renderMasterLedger;
 
-window.toggleCrmExpand = function (id) {
-  window.crmViewState.expanded[id] = !window.crmViewState.expanded[id];
-  renderCrmTable();
-};
-
+// ============================================================================
+// CRM WHATSAPP, ADD CUSTOMER & TABLE
+// ============================================================================
 window.sendPaymentReceivedWA = function (customerId, paidAmt = 0) {
   const c = (window.cachedCustomers || []).find((x) => x.id === customerId);
   if (!c) return;
@@ -1682,8 +1623,8 @@ window.openAddCustomerModal = function () {
         </div>
         <div><label style="font-size:11px; color:var(--text-muted);">Type</label>
           <select id="new-crm-type">
+            <option value="hot">Daily / Hot</option>
             <option value="subscription">Subscription</option>
-            <option value="hot">Hot</option>
             <option value="party">Party</option>
           </select>
         </div>
@@ -1700,8 +1641,7 @@ window.saveNewCustomerRecord = async function () {
   const building_name =
     document.getElementById("new-crm-building")?.value.trim().toUpperCase() ||
     "OFFICE";
-  const customer_type =
-    document.getElementById("new-crm-type")?.value || "subscription";
+  const customer_type = document.getElementById("new-crm-type")?.value || "hot";
 
   if (!customer_name || phone.length !== 10) {
     return typeof showToast === "function"
@@ -1782,20 +1722,7 @@ async function loadCustomersCRM() {
             : `NM_${name || bldg || obj.id}`;
       if (!k || k === "NM_") return;
       const prev = map.get(k);
-      const isSubRow =
-        String(obj.customer_type || obj.type || "")
-          .toLowerCase()
-          .includes("sub") ||
-        (bldg &&
-          bldg !== "OFFICE" &&
-          bldg !== "NOT SCANNED" &&
-          (window.cachedSubscriptions || []).some(
-            (sub) =>
-              normalizeNameKey(
-                sub.buildingName || sub.building_name || sub.name,
-              ) === bldg,
-          ));
-      const cleanCustName = isSubRow
+      const cleanCustName = explicitSub
         ? obj.building_name || obj.customer_name || "Customer"
         : obj.customer_name || obj.building_name || "Customer";
 
@@ -1811,7 +1738,9 @@ async function loadCustomersCRM() {
           customer_name: cleanCustName,
           building_name: obj.building_name || "Office",
           phone: ph || obj.phone || "",
-          customer_type: isSubRow ? "subscription" : obj.customer_type || "hot",
+          customer_type: explicitSub
+            ? "subscription"
+            : obj.customer_type || "hot",
           credit_limit: objLimit,
           next_billing_date: objBillDate,
           db_outstanding: Number(obj.outstanding || 0),
@@ -1819,7 +1748,7 @@ async function loadCustomersCRM() {
           created_at: obj.created_at || "",
           updated_at: obj.updated_at || obj.created_at || "",
         });
-      } else if (isSubRow && obj.building_name) {
+      } else if (explicitSub && obj.building_name) {
         prev.customer_name = obj.building_name;
         prev.customer_type = "subscription";
         prev.credit_limit = Math.max(Number(prev.credit_limit || 0), objLimit);
@@ -1980,7 +1909,11 @@ function renderCrmTable() {
         .map((c) => {
           const tag = detectCustomerType(c, findMatchingSub(c));
           const typeLabel =
-            tag === "subscription" ? "Sub" : tag === "party" ? "Party" : "Hot";
+            tag === "subscription"
+              ? "Sub"
+              : tag === "party"
+                ? "Party"
+                : "Daily";
           const stmt = computeDayWiseStatement(c);
           const bal = Math.max(0, Number(stmt.closingBalance || 0));
           const adv = Math.max(0, Number(stmt.advanceCredit || 0));
@@ -2006,18 +1939,11 @@ function renderCrmTable() {
                 <strong style="font-size:13px; color:var(--text-main); display:block;">${c.customer_name || "Customer"}</strong>
                 <span style="font-size:11px; color:var(--text-muted);">${bldgTxt} • ${phoneTxt}</span>
               </td>
-              <td>
-                <span class="pill">${typeLabel}</span>
-              </td>
-              <td style="font-weight:800; color:#c084fc;">
-                ₹${limit.toLocaleString("en-IN")}
-              </td>
-              <td style="font-weight:800; color:#38bdf8;">
-                ₹${avail.toLocaleString("en-IN")}
-              </td>
-              <td>
-                ${dueDisplay}
-              </td>
+              <td><span class="pill">${typeLabel}</span></td>
+              <td style="font-weight:800; color:#c084fc;">₹${limit.toLocaleString("en-IN")}</td>
+              <td style="font-weight:800; color:#38bdf8;">₹${avail.toLocaleString("en-IN")}</td>
+              <td style="font-weight:800; color:#34d399;">₹${Number(stmt.totalCredit || 0).toLocaleString("en-IN")}</td>
+              <td>${dueDisplay}</td>
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   ${
@@ -2038,14 +1964,14 @@ function renderCrmTable() {
           `;
         })
         .join("")
-    : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">No records.</td></tr>`;
+    : `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">No records.</td></tr>`;
 
   host.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="filter-btn ${st.type === "all" ? "active" : ""}" onclick="window.crmViewState.type='all'; renderCrmTable();">All</button>
         <button type="button" class="filter-btn ${st.type === "subscription" ? "active" : ""}" onclick="window.crmViewState.type='subscription'; renderCrmTable();">Subscription</button>
-        <button type="button" class="filter-btn ${st.type === "hot" ? "active" : ""}" onclick="window.crmViewState.type='hot'; renderCrmTable();">Hot</button>
+        <button type="button" class="filter-btn ${st.type === "hot" ? "active" : ""}" onclick="window.crmViewState.type='hot'; renderCrmTable();">Daily</button>
         <button type="button" class="filter-btn ${st.type === "party" ? "active" : ""}" onclick="window.crmViewState.type='party'; renderCrmTable();">Party</button>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -2067,6 +1993,7 @@ function renderCrmTable() {
             <th>Type</th>
             <th>Credit Limit</th>
             <th>Available</th>
+            <th>Paid</th>
             <th>Due</th>
             <th>Actions</th>
           </tr>
@@ -2077,13 +2004,14 @@ function renderCrmTable() {
   `;
 }
 window.renderCrmTable = renderCrmTable;
+
+// ============================================================================
+// TOP METRIC CARDS & REVENUE BREAKUP MODAL
+// ============================================================================
 function renderDashboards() {
   const allOrders = window.getUnifiedAllOrders();
   const now = new Date();
   const todayStr = now.toDateString();
-  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const todayDayName = dayNames[now.getDay()];
 
   let todayRev = 0;
   let todayOrdersCount = 0;
@@ -2114,96 +2042,20 @@ function renderDashboards() {
     0,
   );
 
-  let localSubsFallback = [];
-  try {
-    localSubsFallback = JSON.parse(
-      localStorage.getItem("dailybasket_subscriptions_v1") || "[]",
-    );
-  } catch (e) {}
+  const allSubs = (window.cachedSubscriptions || []).filter(
+    (s) =>
+      !String(s.status || "")
+        .toLowerCase()
+        .includes("cancel"),
+  );
 
-  const allSubs =
-    (Array.isArray(window.cachedSubscriptions) &&
-    window.cachedSubscriptions.length > 0
-      ? window.cachedSubscriptions
-      : typeof getSubs === "function" &&
-          Array.isArray(getSubs()) &&
-          getSubs().length > 0
-        ? getSubs()
-        : localSubsFallback) || [];
-
-  let subTotalFromStart = 0;
   let subDueTotal = 0;
-  let todayScheduledSubRev = 0;
-  let todayScheduledSubSessions = 0;
-
   allSubs.forEach((sub) => {
-    const st = String(sub.status || "Active").toLowerCase();
-    if (st.includes("cancel")) return;
-    if (typeof window.getSubscriptionDayByDayHistory === "function") {
-      subTotalFromStart +=
-        window.getSubscriptionDayByDayHistory(sub).totalAmount;
-    }
     const paySt = String(sub.payment_status || "Pending").toLowerCase();
     if (paySt !== "paid") subDueTotal += Number(sub.price || 0);
-
-    if (!st.includes("pause") && now.getDay() !== 0) {
-      const rawStart = String(
-        sub.startDate || sub.createdAt || sub.created_at || todayIso,
-      ).slice(0, 10);
-      const opDays =
-        Array.isArray(sub.operatingDays) && sub.operatingDays.length > 0
-          ? sub.operatingDays
-          : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      const pausedDays = Array.isArray(sub.pausedDays) ? sub.pausedDays : [];
-      const pausedDates = Array.isArray(sub.pausedDates) ? sub.pausedDates : [];
-
-      if (
-        rawStart <= todayIso &&
-        opDays.includes(todayDayName) &&
-        !pausedDays.includes(todayDayName) &&
-        !pausedDates.includes(todayIso)
-      ) {
-        const mQty = Number(sub.morningQty ?? sub.morning_cups ?? 0);
-        const eQty = Number(sub.eveningQty ?? sub.evening_cups ?? 0);
-        const rate = Number(sub.unitPrice || sub.ratePerCup || 12);
-        todayScheduledSubRev += (mQty + eQty) * rate;
-        if (mQty > 0) todayScheduledSubSessions++;
-        if (eQty > 0) todayScheduledSubSessions++;
-      }
-    }
   });
 
-  const todaySubLiveOrders = (window.firebaseOrdersCache || []).filter((o) => {
-    const id = String(o.id || "");
-    const isSub =
-      String(o.order_source || "").toUpperCase() === "SUBSCRIPTION" ||
-      id.startsWith("SUB_");
-    if (!isSub) return false;
-    const kSt = String(o.kitchen_status || o.status || "").toUpperCase();
-    if (kSt.includes("CANCEL")) return false;
-    if (typeof window.isOrderToday === "function") {
-      return window.isOrderToday(o);
-    }
-    const iso = String(o.date || o.created_at || "").slice(0, 10);
-    return iso === todayIso;
-  });
-
-  const todaySubLiveRev = todaySubLiveOrders.reduce(
-    (sum, o) => sum + Number(o.total_amount || 0),
-    0,
-  );
-
-  todayRev += Math.max(todayScheduledSubRev, todaySubLiveRev);
-  todayOrdersCount += Math.max(
-    todayScheduledSubSessions,
-    todaySubLiveOrders.length,
-  );
-
-  const effectiveSubCollected = Math.max(
-    subLedgerCredits,
-    Math.max(0, subTotalFromStart - subDueTotal),
-  );
-  const collectedRev = ordersCollectedRev + effectiveSubCollected;
+  const collectedRev = ordersCollectedRev + subLedgerCredits;
   const nonSubCustomerDue = (window.cachedCustomers || []).reduce((sum, c) => {
     const cType = detectCustomerType(c, findMatchingSub(c));
     if (cType === "subscription") return sum;
@@ -2215,11 +2067,9 @@ function renderDashboards() {
 
   const finalReceivables = Math.max(0, nonSubCustomerDue + subDueTotal);
   const finalTotalRev = collectedRev + finalReceivables;
-
-  const activeSubsCount =
-    allSubs.filter(
-      (s) => String(s.status || "Active").toLowerCase() === "active",
-    ).length || (todaySubLiveOrders.length > 0 ? 1 : 0);
+  const activeSubsCount = allSubs.filter(
+    (s) => String(s.status || "Active").toLowerCase() === "active",
+  ).length;
 
   const setTxt = (id, val) => {
     const el = document.getElementById(id);
@@ -2235,21 +2085,13 @@ function renderDashboards() {
 }
 window.renderDashboards = renderDashboards;
 
-// ============================================================================
-// MASTER REVENUE & DUE BREAKUP MODAL (CLICKING TOP METRIC CARDS)
-// ============================================================================
-
 window.openRevenueBreakupModal = function (focusMode = "all") {
   const modal = document.getElementById("detail-modal");
   const titleEl = document.getElementById("modal-title");
   const bodyEl = document.getElementById("modal-body");
   if (!modal || !titleEl || !bodyEl) return;
 
-  const allOrders =
-    typeof window.getUnifiedAllOrders === "function"
-      ? window.getUnifiedAllOrders()
-      : [];
-
+  const allOrders = window.getUnifiedAllOrders();
   let hotTotal = 0,
     hotPaid = 0,
     hotCount = 0;
@@ -2288,14 +2130,10 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
         .includes("cancel"),
   );
 
-  let subTotal = 0;
   let subDue = 0;
   const dueEntries = [];
 
   allSubs.forEach((sub) => {
-    if (typeof window.getSubscriptionDayByDayHistory === "function") {
-      subTotal += window.getSubscriptionDayByDayHistory(sub).totalAmount;
-    }
     const paySt = String(sub.payment_status || "Pending").toLowerCase();
     const dueVal = paySt !== "paid" ? Number(sub.price || 0) : 0;
     if (dueVal > 0) {
@@ -2320,16 +2158,8 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
     if (bal > 0) {
       nonSubDue += bal;
       dueEntries.push({
-        title:
-          c.customer_name ||
-          c.name ||
-          c.building_name ||
-          c.buildingName ||
-          "Customer",
-        meta: [
-          c.building_name || c.buildingName || "",
-          c.phone ? `+91 ${c.phone}` : "",
-        ]
+        title: c.customer_name || c.name || c.building_name || "Customer",
+        meta: [c.building_name || "", c.phone ? `+91 ${c.phone}` : ""]
           .filter(Boolean)
           .join(" • "),
         amount: bal,
@@ -2347,11 +2177,8 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
     .filter((d) => d.channel === "party")
     .reduce((s, d) => s + d.amount, 0);
 
-  const subCollected = Math.max(
-    subLedgerCredits,
-    Math.max(0, subTotal - subDue),
-  );
-  const effectiveSubTotal = Math.max(subTotal, subCollected + subDue);
+  const subCollected = subLedgerCredits;
+  const effectiveSubTotal = subCollected + subDue;
   const effectiveHotTotal = Math.max(hotTotal, hotPaid + hotDue);
   const effectivePartyTotal = Math.max(partyTotal, partyPaid + partyDue);
 
@@ -2388,15 +2215,11 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
     <div id="rev-breakup-print-area" style="display:flex; flex-direction:column; gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span style="font-size:11.5px; color:var(--text-muted);">
-          Complete channel-wise account summary as of <strong>${new Date().toLocaleDateString("en-IN")}</strong>
+          Account summary as of <strong>${new Date().toLocaleDateString("en-IN")}</strong>
         </span>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn" style="background:#38bdf8; color:#060913; padding:6px 12px; font-size:11px; font-weight:900;" onclick="printRevenueBreakupA4()">
-            🖨️ Print A4
-          </button>
-          <button type="button" class="btn" style="background:var(--surface-hover); color:var(--text-main); border:1px solid var(--border); padding:6px 12px; font-size:11px;" onclick="closeDetailModal(); switchTab('ledger');">
-            📜 Open Ledger
-          </button>
+          <button type="button" class="btn" style="background:#38bdf8; color:#060913; padding:6px 12px; font-size:11px; font-weight:900;" onclick="printRevenueBreakupA4()">🖨️ Print A4</button>
+          <button type="button" class="btn" style="background:var(--surface-hover); color:var(--text-main); border:1px solid var(--border); padding:6px 12px; font-size:11px;" onclick="closeDetailModal(); switchTab('ledger');">📜 Open Ledger</button>
         </div>
       </div>
 
@@ -2435,14 +2258,14 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
               <td style="color:#f87171; font-weight:800;">₹${subDue.toLocaleString("en-IN")}</td>
             </tr>
             <tr>
-              <td><strong>⚡ Daily / Hot Menu Orders</strong></td>
+              <td><strong>⚡ Daily Orders</strong></td>
               <td>${hotCount} Orders</td>
               <td><strong>₹${effectiveHotTotal.toLocaleString("en-IN")}</strong></td>
               <td style="color:#34d399; font-weight:800;">₹${hotPaid.toLocaleString("en-IN")}</td>
               <td style="color:#f87171; font-weight:800;">₹${hotDue.toLocaleString("en-IN")}</td>
             </tr>
             <tr>
-              <td><strong>🎉 Party & Bulk Orders</strong></td>
+              <td><strong>🎉 Party &amp; Bulk Orders</strong></td>
               <td>${partyCount} Events</td>
               <td><strong>₹${effectivePartyTotal.toLocaleString("en-IN")}</strong></td>
               <td style="color:#34d399; font-weight:800;">₹${partyPaid.toLocaleString("en-IN")}</td>
@@ -2450,11 +2273,11 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
             </tr>
           </tbody>
         </table>
-        <div id="pending-dues-customer-breakdown" style="margin-top:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:12px; padding:12px;">
+        <div style="margin-top:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:12px; padding:12px;">
           <div style="font-size:11.5px; font-weight:800; color:#f59e0b; text-transform:uppercase; margin-bottom:8px;">
             👤 Customer / Building-Wise Pending Dues
           </div>
-          <div id="pending-dues-customer-list" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">${customerDueRowsHtml}</div>
+          <div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">${customerDueRowsHtml}</div>
         </div>
       </div>
     </div>
@@ -2462,6 +2285,7 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
 
   modal.style.display = "flex";
 };
+
 window.printRevenueBreakupA4 = function () {
   const area = document.getElementById("rev-breakup-print-area");
   if (!area) return;
@@ -2470,7 +2294,7 @@ window.printRevenueBreakupA4 = function () {
   win.document.write(`
     <html>
       <head>
-        <title>Tastea - Total Revenue & Accounts Summary</title>
+        <title>Tastea - Revenue & Accounts Summary</title>
         <style>
           @page { size: A4 portrait; margin: 15mm; }
           body { font-family: Arial, sans-serif; color: #0f172a; font-size: 12px; }
@@ -2495,7 +2319,6 @@ window.printRevenueBreakupA4 = function () {
   }, 350);
 };
 
-// Override top metric card clicks so Total Revenue / Collected / Pending Due open the Breakup Summary
 const _origJumpToLedgerSub = window.jumpToLedgerSub;
 window.jumpToLedgerSub = function (filterType) {
   const ft = String(filterType || "all").toLowerCase();
