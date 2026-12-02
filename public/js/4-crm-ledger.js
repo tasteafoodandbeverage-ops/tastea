@@ -1747,13 +1747,9 @@ window.clearCrmSearchAndRender = function () {
 };
 
 async function loadCustomersCRM() {
-  await Promise.all([
-    window.loadDeletedCustomersRegistry(),
-    loadSubscriptionLedgerHistory(),
-    loadPartyOrdersForLedger(),
-  ]);
   try {
     await Promise.all([
+      window.loadDeletedCustomersRegistry(),
       loadSubscriptionLedgerHistory(),
       loadPartyOrdersForLedger(),
     ]);

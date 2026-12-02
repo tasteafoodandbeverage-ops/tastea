@@ -181,17 +181,6 @@
         width: 100%;
         overflow: hidden;
       }
-      .kitchen-grid {
-        display: grid;
-        grid-template-columns: repeat(1, 1fr);
-        gap: 16px;
-        margin-bottom: 18px;
-      }
-      @media (min-width: 768px) {
-        .kitchen-grid {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
       .filter-tabs,
       .tabs {
         display: flex;
@@ -650,91 +639,7 @@
         </div>
       </header>
 
-      <!-- 1. DASHBOARD -->
-      <section id="panel-dashboard" class="panel">
-        <div class="card">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 14px;
-              flex-wrap: wrap;
-              gap: 10px;
-            "
-          >
-            <h3 style="margin: 0; color: var(--accent); font-size: 16px">
-              📊 Dashboard
-            </h3>
-            <button
-              class="btn"
-              style="
-                background: #38bdf8;
-                color: #060913;
-                padding: 7px 14px;
-                font-size: 11.5px;
-              "
-              onclick="loadDashboardAnalyticsData()"
-            >
-              🔄 Refresh
-            </button>
-          </div>
-
-          <div
-            class="filter-tabs"
-            id="dash-subtabs-bar"
-            style="margin-bottom: 16px"
-          >
-            <button
-              class="filter-btn active"
-              data-dsub="overview"
-              onclick="setDashboardSubTab('overview', this)"
-            >
-              Overview
-            </button>
-            <button
-              class="filter-btn"
-              data-dsub="batches"
-              onclick="setDashboardSubTab('batches', this)"
-            >
-              Batches
-            </button>
-            <button
-              class="filter-btn"
-              data-dsub="buildings"
-              onclick="setDashboardSubTab('buildings', this)"
-            >
-              Buildings
-            </button>
-            <button
-              class="filter-btn"
-              data-dsub="financial"
-              onclick="setDashboardSubTab('financial', this)"
-            >
-              Financial
-            </button>
-          </div>
-
-          <div id="dash-sub-overview" class="dash-subpanel"></div>
-          <div
-            id="dash-sub-batches"
-            class="dash-subpanel"
-            style="display: none"
-          ></div>
-          <div
-            id="dash-sub-buildings"
-            class="dash-subpanel"
-            style="display: none"
-          ></div>
-          <div
-            id="dash-sub-financial"
-            class="dash-subpanel"
-            style="display: none"
-          ></div>
-        </div>
-      </section>
-
-      <!-- 2. ORDERS (WITH TOP SUB-TABS: LIVE ORDERS | KITCHEN) -->
+      <!-- 1. LIVE ORDERS -->
       <section id="panel-live" class="panel active">
         <div
           style="
@@ -758,24 +663,16 @@
               align-items: center;
             "
           >
-            <button
-              type="button"
-              class="filter-btn active"
-              id="orders-sub-btn-live"
-              onclick="switchOrdersSubTab('live', this)"
-              style="padding: 9px 16px; font-size: 12.5px; font-weight: 800"
+            <span
+              style="
+                padding: 8px 14px;
+                font-size: 13px;
+                font-weight: 900;
+                color: var(--accent);
+              "
             >
               ⚡ Live Orders
-            </button>
-            <button
-              type="button"
-              class="filter-btn"
-              id="orders-sub-btn-kitchen"
-              onclick="switchOrdersSubTab('kitchen', this)"
-              style="padding: 9px 16px; font-size: 12.5px; font-weight: 800"
-            >
-              🍳 Kitchen
-            </button>
+            </span>
             <button
               type="button"
               id="main-kitchen-toggle-btn"
@@ -791,7 +688,7 @@
                 cursor: pointer;
               "
             >
-              🟢 Kitchen: OPEN
+              🟢 OPEN
             </button>
           </div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap">
@@ -996,57 +893,9 @@
             </div>
           </div>
         </div>
-
-        <div id="orders-subview-kitchen" style="display: none">
-          <div class="card">
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 14px;
-                flex-wrap: wrap;
-                gap: 8px;
-              "
-            >
-              <h3 style="margin: 0; color: var(--accent); font-size: 15px">
-                🍳 Kitchen
-              </h3>
-              <button
-                class="btn"
-                style="
-                  padding: 6px 12px;
-                  font-size: 11px;
-                  background: #38bdf8;
-                  color: #060913;
-                "
-                onclick="
-                  printAllActiveKitchenOrders(
-                    window.allActiveSubscriptions || [],
-                  )
-                "
-              >
-                🖨️ Print KOT
-              </button>
-            </div>
-            <div class="kitchen-grid">
-              <div
-                class="card"
-                style="
-                  text-align: center;
-                  color: var(--text-muted);
-                  padding: 20px;
-                  grid-column: span 2;
-                "
-              >
-                Loading slots...
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
-      <!-- 3. MASTER (CATALOG | BUILDINGS | CRM) -->
+      <!-- 2. MASTER (CATALOG | BUILDINGS | CRM) -->
       <section id="panel-master" class="panel" style="display: none">
         <div class="card">
           <h3 style="margin: 0 0 14px 0; color: var(--accent); font-size: 16px">
@@ -1869,7 +1718,7 @@
                   "
                 >
                   <h3 style="margin: 0; color: #fbbf24; font-size: 17px">
-                    Kitchen Timing
+                    Store Timing
                   </h3>
                   <button
                     type="button"
@@ -2143,10 +1992,10 @@
         </div>
       </section>
 
-      <!-- 4. LEDGER -->
+      <!-- 3. LEDGER -->
       <section id="panel-ledger" class="panel"></section>
 
-      <!-- 5. SOCIAL -->
+      <!-- 4. SOCIAL -->
       <section id="panel-social" class="panel">
         <div class="card">
           <h4 style="margin: 0 0 14px 0; color: var(--accent); font-size: 13px">
@@ -2360,7 +2209,7 @@
       </div>
     </div>
 
-    <!-- Clean 5 Short Main Tabs Popup -->
+    <!-- Clean 4 Main Tabs Popup -->
     <div id="fab-menu-popup">
       <div
         style="
@@ -2398,13 +2247,6 @@
           ✕
         </button>
       </div>
-      <button
-        type="button"
-        class="fab-sub-btn"
-        onclick="switchTab('dashboard')"
-      >
-        📊 Dashboard
-      </button>
       <button type="button" class="fab-sub-btn" onclick="switchTab('live')">
         ⚡ Orders
       </button>
@@ -2441,13 +2283,12 @@
       "
     ></div>
 
-    <script src="/js/1-core-firebase.js?v=20261202_clean"></script>
-    <script src="/js/2-live-kitchen.js?v=20261202_clean"></script>
-    <script src="/js/3-master-hub.js?v=20261202_clean"></script>
-    <script src="/js/4-crm-ledger.js?v=20261202_clean"></script>
-    <script src="/js/5-subscription.js?v=20261202_clean"></script>
-    <script src="/js/6-social.js?v=20261202_clean"></script>
-    <script src="/js/7-dashboard.js?v=20261202_clean"></script>
+    <script src="/js/1-core-firebase.js?v=20261202_v2"></script>
+    <script src="/js/2-live-kitchen.js?v=20261202_v2"></script>
+    <script src="/js/3-master-hub.js?v=20261202_v2"></script>
+    <script src="/js/4-crm-ledger.js?v=20261202_v2"></script>
+    <script src="/js/5-subscription.js?v=20261202_v2"></script>
+    <script src="/js/6-social.js?v=20261202_v2"></script>
     <script>
       window.getActiveFranchiseId = function () {
         return "ALL";
@@ -2537,25 +2378,10 @@
         window.location.reload();
       };
 
-      window.switchOrdersSubTab = function (subKey, btnEl) {
+      window.switchOrdersSubTab = function () {
         var liveBox = document.getElementById("orders-subview-live");
-        var kitBox = document.getElementById("orders-subview-kitchen");
-        if (liveBox)
-          liveBox.style.display = subKey === "live" ? "block" : "none";
-        if (kitBox)
-          kitBox.style.display = subKey === "kitchen" ? "block" : "none";
-
-        var bLive = document.getElementById("orders-sub-btn-live");
-        var bKit = document.getElementById("orders-sub-btn-kitchen");
-        if (bLive) bLive.classList.toggle("active", subKey === "live");
-        if (bKit) bKit.classList.toggle("active", subKey === "kitchen");
-
-        if (subKey === "kitchen" && typeof renderKitchenHub === "function") {
-          renderKitchenHub();
-        } else if (
-          subKey === "live" &&
-          typeof renderLiveOrdersTable === "function"
-        ) {
+        if (liveBox) liveBox.style.display = "block";
+        if (typeof renderLiveOrdersTable === "function") {
           renderLiveOrdersTable();
         }
       };

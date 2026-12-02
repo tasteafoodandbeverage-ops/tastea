@@ -1,5 +1,5 @@
 // ============================================================================
-// TASTEA ADMIN HUB: 1-CORE-FIREBASE.JS (5 MAIN TABS + DRAGGABLE VEL ICON)
+// TASTEA ADMIN HUB: 1-CORE-FIREBASE.JS (CLEAN CRM, LEDGER & LIVE ORDERS)
 // ============================================================================
 
 const firebaseConfig = {
@@ -176,8 +176,11 @@ window.showToast = function (message, type = "success") {
   }, 3000);
 };
 
-// ================= 5 MAIN TABS SWITCHER & SUB-TAB ROUTER =================
+// ================= MAIN TABS SWITCHER & SUB-TAB ROUTER =================
 window.switchTab = function (tabName) {
+  if (tabName === "dashboard" || tabName === "kitchen") {
+    tabName = "live";
+  }
   if (tabName === "crm") {
     window.switchTab("master");
     window.switchMasterSub("crm");
@@ -202,8 +205,6 @@ window.switchTab = function (tabName) {
 
   document.getElementById("fab-menu-popup")?.classList.remove("open");
 
-  if (tabName === "dashboard" && typeof renderGrowthDashboard === "function")
-    renderGrowthDashboard();
   if (tabName === "live" && typeof renderLiveOrdersTable === "function")
     renderLiveOrdersTable();
 
@@ -223,6 +224,29 @@ window.switchTab = function (tabName) {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
+
+// Auto-hide Kitchen & Dashboard buttons/panels from Admin UI
+window.addEventListener("DOMContentLoaded", () => {
+  const hideIds = [
+    "panel-dashboard",
+    "orders-subview-kitchen",
+    "btn-orders-sub-kitchen",
+    "admin-first-kitchen-tokens-bar",
+  ];
+  hideIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+
+  document
+    .querySelectorAll(
+      '[onclick*="kitchen" i], [onclick*="dashboard" i], [data-tab="dashboard"]',
+    )
+    .forEach((el) => {
+      if (el.id === "main-kitchen-toggle-btn") return;
+      el.style.display = "none";
+    });
+});
 
 window.switchMasterSub = function (subName, btnEl) {
   document.querySelectorAll("#panel-master .master-subpanel").forEach((p) => {
@@ -261,6 +285,11 @@ window.switchMasterSub = function (subName, btnEl) {
 };
 
 window.quickNavSub = function (mainTab, subOption) {
+  if (mainTab === "dashboard" || mainTab === "kitchen") {
+    window.switchTab("live");
+    return;
+  }
+
   if (mainTab === "crm") {
     window.switchTab("master");
     window.switchMasterSub("crm");
@@ -294,15 +323,6 @@ window.quickNavSub = function (mainTab, subOption) {
       `#panel-live .filter-btn[onclick*="'${subOption}'"]`,
     );
     setLiveOrderStageFilter(subOption, btn);
-  } else if (
-    mainTab === "dashboard" &&
-    subOption &&
-    typeof setDashboardSubTab === "function"
-  ) {
-    const btn = document.querySelector(
-      `#dash-subtabs-bar .filter-btn[data-dsub="${subOption}"]`,
-    );
-    setDashboardSubTab(subOption, btn);
   } else if (mainTab === "master") {
     if (subOption === "catalog") {
       window.switchMasterSub("catalog");
@@ -360,7 +380,7 @@ window.jumpToSubFilter = function (statusVal) {
   );
 };
 
-// ================= AUTOMATED WEEKLY SUBSCRIPTION SYNC =================
+// ================= DATE HELPERS & DISABLED AUTO-SUB SYNC =================
 function formatLocalDateKey(dateObj) {
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -396,12 +416,13 @@ function getCurrentWeekDatesUpToToday() {
 }
 
 window.syncActiveSubscriptionsToLiveOrders = async function () {
-  // டெய்லி கிச்சன் ஆட்டோ-ஆர்டர் நிறுத்தப்பட்டது (Manual Job Order & Chef WhatsApp முறை)
+  // Disabled: Manual Job Order & Chef WhatsApp workflow
   return;
 };
 
 window.syncDatabaseSubscriptionsToOrdersRows =
   window.syncActiveSubscriptionsToLiveOrders;
+
 // ================= GLOBAL MASTER SYNC & DRAGGABLE VEL ICON =================
 window.syncData = async function () {
   window.showToast("Syncing all Admin Hub data with Firebase...");
@@ -414,10 +435,6 @@ window.syncData = async function () {
   try {
     if (typeof loadSubscriptionsFromFirebase === "function")
       await loadSubscriptionsFromFirebase();
-  } catch (e) {}
-  try {
-    if (typeof window.syncActiveSubscriptionsToLiveOrders === "function")
-      await window.syncActiveSubscriptionsToLiveOrders();
   } catch (e) {}
   try {
     if (typeof loadOrdersForHistory === "function")
@@ -553,7 +570,7 @@ window.sendWhatsAppTextOnly = function (rawPhone, messageText) {
 };
 
 // ============================================================================
-// SINGLE MAIN KITCHEN OPEN / CLOSED TOGGLE (TRUE BOSS OVERRIDE - ANY TIME)
+// SINGLE MAIN STORE OPEN / CLOSED TOGGLE (BOSS OVERRIDE - ANY TIME)
 // ============================================================================
 window.isMainKitchenClosed = false;
 
@@ -618,12 +635,12 @@ window.toggleMainKitchenOpenClosed = async function () {
     if (typeof showToast === "function") {
       showToast(
         nextClosed
-          ? "🔴 Kitchen set to CLOSED"
-          : "🟢 Kitchen set to OPEN (Live Now!)",
+          ? "🔴 Store set to CLOSED"
+          : "🟢 Store set to OPEN (Live Now!)",
       );
     }
   } catch (e) {
-    console.warn("Kitchen toggle save notice:", e);
+    console.warn("Store toggle save notice:", e);
   }
 };
 
@@ -697,6 +714,7 @@ window.enableSearchableSelect = function (
   wrapper.appendChild(searchInp);
   wrapper.appendChild(sel);
 };
+
 window.verifyStaffLoginCredentials = function () {
   const userEl =
     document.getElementById("staff-login-user") ||
