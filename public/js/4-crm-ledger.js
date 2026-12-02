@@ -1747,6 +1747,11 @@ window.clearCrmSearchAndRender = function () {
 };
 
 async function loadCustomersCRM() {
+  await Promise.all([
+    window.loadDeletedCustomersRegistry(),
+    loadSubscriptionLedgerHistory(),
+    loadPartyOrdersForLedger(),
+  ]);
   try {
     await Promise.all([
       loadSubscriptionLedgerHistory(),
@@ -1755,6 +1760,7 @@ async function loadCustomersCRM() {
 
     const map = new Map();
     const putCust = (obj) => {
+      if (isCustomerMarkedDeleted(obj)) return;
       const ph = cleanPhone10(obj.phone);
       const bldg = normalizeNameKey(obj.building_name);
       const name = normalizeNameKey(obj.customer_name);

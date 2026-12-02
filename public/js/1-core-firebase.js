@@ -434,9 +434,6 @@ window.syncData = async function () {
     if (typeof renderSubRequests === "function") renderSubRequests();
   } catch (e) {}
   try {
-    if (typeof renderKitchenHub === "function") await renderKitchenHub();
-  } catch (e) {}
-  try {
     if (typeof renderDashboards === "function") renderDashboards();
   } catch (e) {}
   try {
