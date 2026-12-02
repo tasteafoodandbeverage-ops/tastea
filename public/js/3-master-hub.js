@@ -1064,64 +1064,21 @@ function computeTodayKitchenItemTokens() {
   return Array.from(tokenMap.values()).sort((a, b) => b.qty - a.qty);
 }
 
-function r3t24NpUrJMNunMMASmhAM953bFGeLXzN7() {
-  const livePanel = document.getElementById("panel-live");
-  if (!livePanel) return;
-
-  const manifestCard = livePanel.querySelector(".card:last-of-type");
-  if (!manifestCard) return;
-
-  let tokenBar = document.getElementById("admin-first-kitchen-tokens-bar");
-  if (!tokenBar) {
-    tokenBar = document.createElement("div");
-    tokenBar.id = "admin-first-kitchen-tokens-bar";
-    tokenBar.className = "card";
-    tokenBar.style.cssText =
-      "padding:14px 16px; margin-bottom:16px; border:1.5px solid rgba(56,189,248,0.45);";
-    manifestCard.parentElement.insertBefore(tokenBar, manifestCard);
-  }
-
-  const tokens = computeTodayKitchenItemTokens();
-  const chipsHtml =
-    tokens.length > 0
-      ? tokens
-          .map(
-            (t) => `
-          <div style="display:inline-flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 12px; border-radius:999px; background:var(--bg-main); border:1.5px solid var(--accent); font-size:12px; font-weight:900; max-width:100%;">
-            <span style="color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name}</span>
-            <span style="background:var(--accent); color:#060913; padding:2px 8px; border-radius:999px; font-size:11px; white-space:nowrap; flex-shrink:0;">× ${t.qty}</span>
-          </div>`,
-          )
-          .join("")
-      : `<span style="font-size:12px; color:var(--text-muted); font-weight:700;">No active prep items right now.</span>`;
-
-  tokenBar.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-      <strong style="color:#38bdf8; font-size:13px; letter-spacing:0.3px;">🎟️ LIVE KITCHEN PREP TOKENS (TODAY)</strong>
-    </div>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">${chipsHtml}</div>
-  `;
-}
-
-const _origRenderLiveOrdersTableStep4 = window.renderLiveOrdersTable;
-if (typeof _origRenderLiveOrdersTableStep4 === "function") {
-  window.renderLiveOrdersTable = function () {
-    _origRenderLiveOrdersTableStep4.apply(this, arguments);
-    r3t24NpUrJMNunMMASmhAM953bFGeLXzN7();
-  };
+function r3nP5oFahNL86vESFrkKjmuupsQa1mPzN7() {
+  const oldBar = document.getElementById("admin-first-kitchen-tokens-bar");
+  if (oldBar) oldBar.remove();
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
     loadSavedMenuCategoriesFromFirestore();
-    r3t24NpUrJMNunMMASmhAM953bFGeLXzN7();
+    r3nP5oFahNL86vESFrkKjmuupsQa1mPzN7();
   }, 500);
 });
 setTimeout(() => {
   loadSavedMenuCategoriesFromFirestore();
-  r3t24NpUrJMNunMMASmhAM953bFGeLXzN7();
+  r3nP5oFahNL86vESFrkKjmuupsQa1mPzN7();
 }, 1200);
-
 function buildProductAddonsConfigWidgetHtml(
   currentDocId,
   selectedAddonIds = [],

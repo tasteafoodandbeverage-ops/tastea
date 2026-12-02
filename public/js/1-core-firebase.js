@@ -188,12 +188,6 @@ window.switchTab = function (tabName) {
     if (typeof setLedgerFilter === "function") setLedgerFilter("subscription");
     return;
   }
-  if (tabName === "kitchen") {
-    window.switchTab("live");
-    if (typeof window.switchOrdersSubTab === "function")
-      window.switchOrdersSubTab("kitchen");
-    return;
-  }
 
   document.querySelectorAll("main .panel").forEach((p) => {
     p.classList.remove("active");
@@ -212,8 +206,7 @@ window.switchTab = function (tabName) {
     renderGrowthDashboard();
   if (tabName === "live" && typeof renderLiveOrdersTable === "function")
     renderLiveOrdersTable();
-  if (tabName === "kitchen" && typeof renderKitchenHub === "function")
-    renderKitchenHub();
+
   if (tabName === "master") {
     if (typeof loadCatalog === "function") loadCatalog();
     if (typeof loadBuildings === "function") loadBuildings();
