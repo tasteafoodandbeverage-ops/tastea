@@ -1917,18 +1917,134 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
   const bodyEl = document.getElementById("modal-body");
   if (!modal || !titleEl || !bodyEl) return;
 
+  const now = new Date();
+  const todayStr = now.toDateString();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const todayDayName = dayNames[now.getDay()];
+
   const allOrders = window.getUnifiedAllOrders();
-  let dailyTotal = 0,
-    dailyPaid = 0,
-    dailyDue = 0;
 
-  allOrders.forEach((o) => {
-    const amt = Number(o.total_amount || 0);
-    dailyTotal += amt;
-    if (o._isPaid) dailyPaid += amt;
-    else dailyDue += amt;
-  });
+  if (focusMode === "today") {
+    titleEl.innerText = `📅 Today's Revenue (${todayIso})`;
 
+    const todaySubItems = [];
+    let todaySubTotal = 0;
+
+    (window.cachedSubscriptions || [])
+      .filter(
+        (s) =>
+          !String(s.status || "")
+            .toLowerCase()
+            .includes("cancel") &&
+          !String(s.status || "")
+            .toLowerCase()
+            .includes("pause"),
+      )
+      .forEach((sub) => {
+        if (now.getDay() === 0) return;
+        const rawStart = String(
+          sub.startDate || sub.createdAt || sub.created_at || todayIso,
+        ).slice(0, 10);
+        const opDays =
+          Array.isArray(sub.operatingDays) && sub.operatingDays.length > 0
+            ? sub.operatingDays
+            : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        if (rawStart > todayIso || !opDays.includes(todayDayName)) return;
+
+        const mQty = Number(sub.morningQty ?? sub.morning_cups ?? 0);
+        const eQty = Number(sub.eveningQty ?? sub.evening_cups ?? 0);
+        const rate = Number(sub.unitPrice || sub.ratePerCup || 12);
+        const label = sub.buildingName || sub.name || "Subscription";
+
+        if (mQty > 0) {
+          const amt = mQty * rate;
+          todaySubTotal += amt;
+          todaySubItems.push({
+            title: `${label} — Morning Batch`,
+            sub: `${mQty} cups × ₹${rate}`,
+            amount: amt,
+          });
+        }
+        if (eQty > 0) {
+          const amt = eQty * rate;
+          todaySubTotal += amt;
+          todaySubItems.push({
+            title: `${label} — Evening Batch`,
+            sub: `${eQty} cups × ₹${rate}`,
+            amount: amt,
+          });
+        }
+      });
+
+    const todayDailyOrders = allOrders.filter((o) =>
+      typeof window.isOrderToday === "function"
+        ? window.isOrderToday(o)
+        : new Date(o.created_at || o.date || Date.now()).toDateString() ===
+          todayStr,
+    );
+    const todayDailyTotal = todayDailyOrders.reduce(
+      (sum, o) => sum + Number(o.total_amount || 0),
+      0,
+    );
+    const grandToday = todaySubTotal + todayDailyTotal;
+
+    const subHtml = todaySubItems.length
+      ? todaySubItems
+          .map(
+            (it) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 11px; border-radius:8px; background:var(--bg-main); border:1px solid var(--border); font-size:12px;">
+              <div>
+                <strong>${it.title}</strong>
+                <div style="font-size:11px; color:var(--text-muted);">${it.sub}</div>
+              </div>
+              <strong style="color:var(--accent); font-size:13px;">₹${it.amount.toLocaleString("en-IN")}</strong>
+            </div>`,
+          )
+          .join("")
+      : `<div style="font-size:12px; color:var(--text-muted);">No scheduled subscription batches for today.</div>`;
+
+    const dailyHtml = todayDailyOrders.length
+      ? todayDailyOrders
+          .map(
+            (o) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 11px; border-radius:8px; background:var(--bg-main); border:1px solid var(--border); font-size:12px;">
+              <div>
+                <strong>${o.customer_name || "Customer"}</strong> <small style="color:var(--text-muted);">(${o.building_name || "Office"})</small>
+                <div style="font-size:11px; color:var(--text-muted);">${getOrderItemsSummaryWithQty(o)}</div>
+              </div>
+              <strong style="color:#34d399; font-size:13px;">₹${Number(o.total_amount || 0).toLocaleString("en-IN")}</strong>
+            </div>`,
+          )
+          .join("")
+      : "";
+
+    bodyEl.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="background:var(--bg-main); padding:12px 14px; border-radius:10px; border:1.5px solid var(--accent); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span style="font-size:11px; color:var(--text-muted); display:block;">TODAY REVENUE (${todayIso})</span>
+            <strong style="color:var(--accent); font-size:18px;">₹${grandToday.toLocaleString("en-IN")}</strong>
+          </div>
+          <div style="text-align:right; font-size:11px; color:var(--text-muted);">
+            <div>Subscriptions: <strong>₹${todaySubTotal.toLocaleString("en-IN")}</strong></div>
+            <div>Daily Orders: <strong>₹${todayDailyTotal.toLocaleString("en-IN")}</strong></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px; max-height:300px; overflow-y:auto;">
+          ${subHtml}
+          ${dailyHtml}
+        </div>
+      </div>
+    `;
+    modal.style.display = "flex";
+    return;
+  }
+
+  const dailyPaid = allOrders.reduce(
+    (sum, o) => sum + (o._isPaid ? Number(o.total_amount || 0) : 0),
+    0,
+  );
   const subCredits = (window.subscriptionLedgerCache || []).filter((r) => {
     const cr =
       r.credit_amount !== undefined
@@ -1936,7 +2052,7 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
         : Number(r.paid_amount || 0);
     return cr > 0;
   });
-  const subCollected = subCredits.reduce(
+  const subPaid = subCredits.reduce(
     (sum, r) =>
       sum +
       Number(
@@ -1944,7 +2060,6 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
       ),
     0,
   );
-
   const allSubs = (window.cachedSubscriptions || []).filter(
     (s) =>
       !String(s.status || "")
@@ -1958,32 +2073,9 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
         : sum,
     0,
   );
-  const subTotal = subCollected + subDue;
+  const subTotal = subPaid + subDue;
 
-  const collectedEntries = [];
-  subCredits.forEach((r) => {
-    const amt = Number(
-      r.credit_amount !== undefined ? r.credit_amount : r.paid_amount || 0,
-    );
-    collectedEntries.push({
-      date: getSafeIsoDate(r.payment_date || r.period_range || r.created_at),
-      name: r.customer_name || r.building_name || "Subscription",
-      note: r.notes || "Subscription Payment",
-      amount: amt,
-    });
-  });
-  allOrders
-    .filter((o) => o._isPaid && Number(o.total_amount || 0) > 0)
-    .forEach((o) => {
-      collectedEntries.push({
-        date: getSafeIsoDate(o.created_at || o.date),
-        name: o.customer_name || "Customer",
-        note: `${o.building_name || "Office"} • ${getOrderItemsSummaryWithQty(o)}`,
-        amount: Number(o.total_amount || 0),
-      });
-    });
-  collectedEntries.sort((a, b) => b.date.localeCompare(a.date));
-
+  let dailyDue = 0;
   const dueEntries = [];
   allSubs.forEach((s) => {
     const dueVal =
@@ -2005,6 +2097,7 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
       Number(computeDayWiseStatement(c).closingBalance ?? c.outstanding ?? 0),
     );
     if (bal > 0) {
+      dailyDue += bal;
       dueEntries.push({
         name: c.customer_name || "Customer",
         detail: c.building_name || "Office",
@@ -2013,31 +2106,13 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
     }
   });
 
-  const grandTotal = dailyTotal + subTotal;
-  const grandCollected = dailyPaid + subCollected;
+  const dailyTotal = dailyPaid + dailyDue;
+  const grandPaid = dailyPaid + subPaid;
   const grandDue = dailyDue + subDue;
+  const grandTotal = grandPaid + grandDue;
 
-  const titleMap = {
-    all: "💰 Total Revenue Summary",
-    collected: "✅ Collected Payments (Date-Wise)",
-    pending: "⏳ Pending Due Summary",
-  };
-  titleEl.innerText = titleMap[focusMode] || titleMap.all;
-
-  const collectedListHtml = collectedEntries.length
-    ? collectedEntries
-        .map(
-          (item) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; background:var(--bg-main); border:1px solid var(--border); font-size:12px;">
-            <div>
-              <strong>${item.date}</strong> — <span>${item.name}</span>
-              <div style="font-size:10.5px; color:var(--text-muted);">${item.note}</div>
-            </div>
-            <strong style="color:#34d399; white-space:nowrap;">₹${item.amount.toLocaleString("en-IN")}</strong>
-          </div>`,
-        )
-        .join("")
-    : `<div style="font-size:12px; color:var(--text-muted);">No collected payments recorded yet.</div>`;
+  titleEl.innerText =
+    focusMode === "pending" ? "⏳ Pending Due Summary" : "💰 Revenue Summary";
 
   const dueListHtml = dueEntries.length
     ? dueEntries
@@ -2061,8 +2136,8 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
           <strong style="color:#38bdf8; font-size:15px;">₹${grandTotal.toLocaleString("en-IN")}</strong>
         </div>
         <div style="background:var(--bg-main); padding:10px; border-radius:10px; border:1.5px solid #34d399;">
-          <span style="font-size:10px; color:var(--text-muted); display:block;">COLLECTED</span>
-          <strong style="color:#34d399; font-size:15px;">₹${grandCollected.toLocaleString("en-IN")}</strong>
+          <span style="font-size:10px; color:var(--text-muted); display:block;">PAID</span>
+          <strong style="color:#34d399; font-size:15px;">₹${grandPaid.toLocaleString("en-IN")}</strong>
         </div>
         <div style="background:var(--bg-main); padding:10px; border-radius:10px; border:1.5px solid #f87171;">
           <span style="font-size:10px; color:var(--text-muted); display:block;">DUE</span>
@@ -2072,7 +2147,7 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
 
       <div style="background:var(--surface-hover); padding:10px 12px; border-radius:10px; border:1px solid var(--border); font-size:12px; display:flex; flex-direction:column; gap:6px;">
         <div style="display:flex; justify-content:space-between;">
-          <span>☕ Subscriptions (Collected ₹${subCollected.toLocaleString("en-IN")} • Due ₹${subDue.toLocaleString("en-IN")})</span>
+          <span>☕ Subscriptions (Paid ₹${subPaid.toLocaleString("en-IN")} • Due ₹${subDue.toLocaleString("en-IN")})</span>
           <strong>₹${subTotal.toLocaleString("en-IN")}</strong>
         </div>
         <div style="display:flex; justify-content:space-between;">
@@ -2081,17 +2156,14 @@ window.openRevenueBreakupModal = function (focusMode = "all") {
         </div>
       </div>
 
-      ${
-        focusMode === "pending"
-          ? `<div><div style="font-size:11px; font-weight:800; color:#f87171; margin-bottom:6px;">Pending Dues</div><div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">${dueListHtml}</div></div>`
-          : `<div><div style="font-size:11px; font-weight:800; color:#34d399; margin-bottom:6px;">Date-Wise Collections</div><div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">${collectedListHtml}</div></div>`
-      }
+      <div>
+        <div style="font-size:11px; font-weight:800; color:#f87171; margin-bottom:6px;">Pending Dues</div>
+        <div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">${dueListHtml}</div>
+      </div>
     </div>
   `;
-
   modal.style.display = "flex";
 };
-
 const _origJumpToLedgerSub = window.jumpToLedgerSub;
 window.jumpToLedgerSub = function (filterType) {
   const ft = String(filterType || "all").toLowerCase();
