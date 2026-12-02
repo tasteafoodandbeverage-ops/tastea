@@ -1933,8 +1933,52 @@ window.printBuildingQrStandee = function (docId) {
     b.building_name ||
     "OFFICE"
   ).toUpperCase();
-  const bId = b.id || docId || "";
+  const bId = String(b.id || docId || "");
   const originUrl = window.location.origin;
+  const localStorageKey = `tastea_saved_qr_tags_${bId || bName}`;
+
+  function loadSavedTags() {
+    const merged = [];
+    const seen = new Set();
+    const addTag = (val) => {
+      const clean = String(val || "").trim();
+      if (!clean) return;
+      const low = clean.toLowerCase();
+      if (!seen.has(low)) {
+        seen.add(low);
+        merged.push(clean);
+      }
+    };
+
+    if (Array.isArray(b.floors)) {
+      b.floors.forEach(addTag);
+    }
+
+    try {
+      const raw = localStorage.getItem(localStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) parsed.forEach(addTag);
+      }
+    } catch (e) {}
+
+    return merged;
+  }
+
+  function persistTagLocally(val) {
+    const clean = String(val || "").trim();
+    if (!clean) return;
+    const list = loadSavedTags();
+    if (!list.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+      list.push(clean);
+    }
+    try {
+      localStorage.setItem(localStorageKey, JSON.stringify(list));
+    } catch (e) {}
+    if (bId) {
+      window.recordBuildingFloorIfNew(bId, clean);
+    }
+  }
 
   const oldModal = document.getElementById("qr-standee-modal-overlay");
   if (oldModal) oldModal.remove();
@@ -1947,16 +1991,22 @@ window.printBuildingQrStandee = function (docId) {
   overlay.innerHTML = `
     <div style="width:100%; max-width:340px; background:#1e293b; border:1.5px solid #f59e0b; border-radius:14px; padding:12px; margin-bottom:14px; box-shadow:0 12px 30px rgba(0,0,0,0.6);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-size:12.5px; font-weight:900; color:#f59e0b;">📱 QR Standee (PNG Only)</span>
+        <span style="font-size:12.5px; font-weight:900; color:#f59e0b;">📱 QR &amp; Link Standee</span>
         <button type="button" onclick="document.getElementById('qr-standee-modal-overlay').remove()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-size:11.5px; font-weight:900; cursor:pointer;">✕ Close</button>
       </div>
-      <input
-        type="text"
-        id="floor-input"
-        autocomplete="off"
-        placeholder="Type Floor / Desk (e.g. 2nd Floor)"
-        style="width:100%; box-sizing:border-box; background:#0f172a; color:#ffffff; border:1.5px solid #475569; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:700; outline:none; margin-bottom:10px;"
-      />
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input
+          type="text"
+          id="floor-input"
+          autocomplete="off"
+          placeholder="Room / Floor / Tag (e.g. Room 01)"
+          style="flex:1; min-width:0; box-sizing:border-box; background:#0f172a; color:#ffffff; border:1.5px solid #475569; border-radius:8px; padding:9px 10px; font-size:12.5px; font-weight:700; outline:none;"
+        />
+        <button type="button" id="save-tag-btn" style="background:#f59e0b; color:#060913; border:none; border-radius:8px; padding:9px 12px; font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap;">
+          💾 Save
+        </button>
+      </div>
+      <div id="saved-qr-tags-box" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button type="button" id="dl-btn" style="background:#10b981; color:#060913; border:none; border-radius:8px; padding:9px 10px; font-size:12px; font-weight:900; cursor:pointer;">
           📥 Download PNG
@@ -1992,6 +2042,8 @@ window.printBuildingQrStandee = function (docId) {
   document.body.appendChild(overlay);
 
   const floorInput = document.getElementById("floor-input");
+  const saveTagBtn = document.getElementById("save-tag-btn");
+  const savedTagsBox = document.getElementById("saved-qr-tags-box");
   const line1El = document.getElementById("bldg-line-1");
   const line2El = document.getElementById("bldg-line-2");
   const qrImgEl = document.getElementById("qr-code-img");
@@ -2014,6 +2066,23 @@ window.printBuildingQrStandee = function (docId) {
     return url;
   }
 
+  function renderSavedTagChips() {
+    if (!savedTagsBox) return;
+    const tags = loadSavedTags();
+    const activeLow = floorInput.value.trim().toLowerCase();
+    if (!tags.length) {
+      savedTagsBox.innerHTML = `<span style="font-size:10.5px; color:#94a3b8;">Type a room/floor &amp; tap Save to reuse anytime.</span>`;
+      return;
+    }
+    savedTagsBox.innerHTML = tags
+      .map((t) => {
+        const isSel = activeLow && activeLow === t.toLowerCase();
+        const safeVal = t.replace(/"/g, "&quot;").replace(/'/g, "\\'");
+        return `<button type="button" onclick="document.getElementById('floor-input').value='${safeVal}'; document.getElementById('floor-input').dispatchEvent(new Event('input'));" style="padding:4px 8px; border-radius:999px; font-size:10.5px; font-weight:800; cursor:pointer; border:1px solid ${isSel ? "#f59e0b" : "#475569"}; background:${isSel ? "rgba(245,158,11,0.25)" : "#0f172a"}; color:${isSel ? "#fde68a" : "#e2e8f0"};">${t}</button>`;
+      })
+      .join("");
+  }
+
   function updateStandeeQrAndText() {
     const floorVal = floorInput.value.trim().toUpperCase();
     line1El.textContent = bName;
@@ -2030,7 +2099,23 @@ window.printBuildingQrStandee = function (docId) {
     qrImgEl.src =
       "https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&ecc=H&data=" +
       encodeURIComponent(targetUrl);
+    renderSavedTagChips();
   }
+
+  saveTagBtn.onclick = function () {
+    const val = floorInput.value.trim();
+    if (!val) {
+      if (typeof showToast === "function") {
+        showToast("Enter a Room / Floor name to save.", "danger");
+      }
+      return;
+    }
+    persistTagLocally(val);
+    renderSavedTagChips();
+    if (typeof showToast === "function") {
+      showToast(`Saved "${val}" for ${bName}`);
+    }
+  };
 
   floorInput.addEventListener("input", updateStandeeQrAndText);
 
@@ -2123,7 +2208,8 @@ window.printBuildingQrStandee = function (docId) {
 
     try {
       if (floorInput && floorInput.value.trim()) {
-        await window.recordBuildingFloorIfNew(bId, floorInput.value.trim());
+        persistTagLocally(floorInput.value.trim());
+        renderSavedTagChips();
       }
       const canvas = await buildStandeeCanvas();
       const dataUrl = canvas.toDataURL("image/png");
@@ -2148,6 +2234,10 @@ window.printBuildingQrStandee = function (docId) {
     waBtn.disabled = true;
 
     const floorVal = floorInput.value.trim().toUpperCase();
+    if (floorVal) {
+      persistTagLocally(floorVal);
+      renderSavedTagChips();
+    }
     const displayText = bName + (floorVal ? " - " + floorVal : "");
     const url = getTargetOrderUrl();
     const msg =
@@ -2200,7 +2290,6 @@ window.printBuildingQrStandee = function (docId) {
 };
 
 window.openBuildingQrModal = window.printBuildingQrStandee;
-
 // ============================================================================
 // FAST IMAGE -> LIVE URL GENERATOR (COMPRESS FIRST -> UPLOAD TINY FILE)
 // ============================================================================
