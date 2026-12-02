@@ -881,3 +881,26 @@ window.verifyStaffLoginCredentials = function () {
   }
   return true;
 };
+// ============================================================================
+// ZERO-READ MIDNIGHT AUTO-DATE WATCHER (AUTO-LOADS NEXT DAY SUBSCRIPTIONS)
+// ============================================================================
+(function initMidnightSubWatcher() {
+  let lastCheckedDateKey = formatLocalDateKey(new Date());
+
+  setInterval(async () => {
+    const currentDateKey = formatLocalDateKey(new Date());
+    if (currentDateKey === lastCheckedDateKey) return; // 0 Firebase reads
+
+    lastCheckedDateKey = currentDateKey;
+    try {
+      if (typeof syncActiveSubscriptionsToLiveOrders === "function") {
+        await syncActiveSubscriptionsToLiveOrders();
+      }
+      if (typeof loadOrdersForHistory === "function") {
+        await loadOrdersForHistory();
+      }
+    } catch (e) {
+      console.warn("Midnight auto-sync notice:", e);
+    }
+  }, 60000);
+})();
