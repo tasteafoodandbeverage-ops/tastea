@@ -401,11 +401,74 @@ function getSelectedSubDaysFromModal() {
   return days;
 }
 
+window.quickTogglePauseResumeSub = async function (subId) {
+  const s = cachedSubscriptions.find((x) => String(x.id) === String(subId));
+  if (!s || typeof db === "undefined" || !db) return;
+
+  const isPaused = String(s.status || "Active")
+    .toLowerCase()
+    .includes("pause");
+  const nextStatus = isPaused ? "Active" : "Paused";
+  const updatedAt = new Date().toISOString();
+
+  s.status = nextStatus;
+  s.updatedAt = updatedAt;
+
+  try {
+    await db
+      .collection("subscriptions_rows")
+      .doc(String(subId))
+      .set({ status: nextStatus, updatedAt }, { merge: true });
+    localStorage.setItem(
+      "dailybasket_subscriptions_v1",
+      JSON.stringify(cachedSubscriptions),
+    );
+    renderSubscriptionHub();
+    if (typeof renderDashboards === "function") renderDashboards();
+    if (typeof showToast === "function") {
+      showToast(
+        nextStatus === "Paused"
+          ? `⏸️ Pass Paused: ${s.buildingName || s.name}`
+          : `▶️ Pass Resumed: ${s.buildingName || s.name}`,
+      );
+    }
+  } catch (e) {
+    console.error("Pause/Resume error:", e);
+    if (typeof showToast === "function") {
+      showToast("Failed to update pass status.", "danger");
+    }
+  }
+};
+
+window.openModifySubscriptionModal = function (subId) {
+  openSubscriptionModal(subId);
+  setTimeout(() => {
+    const scopeSel = document.getElementById("sub-modify-scope");
+    if (scopeSel) {
+      scopeSel.value = "ongoing";
+      window.onSubModifyScopeChange(scopeSel);
+    }
+  }, 40);
+};
+
+window.onSubModifyScopeChange = function (selEl) {
+  const mode = selEl?.value || "ongoing";
+  const ongoingBox = document.getElementById("sub-ongoing-qty-box");
+  const oneDayBox = document.getElementById("sub-oneday-override-box");
+  if (ongoingBox)
+    ongoingBox.style.display = mode === "ongoing" ? "block" : "none";
+  if (oneDayBox)
+    oneDayBox.style.display = mode === "one_day" ? "block" : "none";
+  if (typeof recalcAdminSubModalTotal === "function")
+    recalcAdminSubModalTotal();
+};
+
 window.openSubscriptionModal = function (subId = null) {
   const existing = subId
     ? cachedSubscriptions.find((x) => String(x.id) === String(subId))
     : null;
 
+  const todayIso = new Date().toISOString().split("T")[0];
   const s = existing || {
     id: "",
     name: "",
@@ -414,7 +477,7 @@ window.openSubscriptionModal = function (subId = null) {
     planName: "Morning & Evening Tea + Free Boiled Snacks",
     unitPrice: 12,
     period: "Weekly",
-    startDate: new Date().toISOString().split("T")[0],
+    startDate: todayIso,
     morningQty: 10,
     eveningQty: 10,
     morningDeliveryTime: "10:30 - 11:00 AM",
@@ -442,7 +505,7 @@ window.openSubscriptionModal = function (subId = null) {
 
   if (document.getElementById("modal-title")) {
     document.getElementById("modal-title").innerText = existing
-      ? `⚙️ Edit Subscription Pass: ${s.buildingName || s.name}`
+      ? `✏️ Modify Pass: ${s.buildingName || s.name}`
       : `➕ Create New Corporate Subscription Pass`;
   }
 
@@ -450,6 +513,17 @@ window.openSubscriptionModal = function (subId = null) {
     document.getElementById("modal-body").innerHTML = `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="sub-edit-id" value="${s.id || ""}" />
+
+        <div style="background:var(--bg-main); padding:10px 12px; border-radius:10px; border:1.5px solid #38bdf8;">
+          <label style="font-size:11px; color:#38bdf8; font-weight:900; display:block; margin-bottom:5px;">
+            மாற்ற வகை (Modify Type):
+          </label>
+          <select id="sub-modify-scope" onchange="onSubModifyScopeChange(this)" style="font-weight:800;">
+            <option value="ongoing" selected>🔁 இனிமேல் தொடர்ந்து வரும் மாற்றம் (Regular / Ongoing From Now On)</option>
+            <option value="one_day">📅 குறிப்பிட்ட தேதிக்கு மட்டும் மாற்றம் (One Specific Date Override)</option>
+          </select>
+        </div>
+
         <div class="form-grid-2">
           <div>
             <label style="font-size:11px; color:var(--text-muted);">Building / Company Name *</label>
@@ -468,7 +542,7 @@ window.openSubscriptionModal = function (subId = null) {
           </div>
           <div>
             <label style="font-size:11px; color:var(--text-muted);">Start Date</label>
-            <input type="date" id="sub-edit-start" value="${s.startDate || new Date().toISOString().split("T")[0]}" />
+            <input type="date" id="sub-edit-start" value="${s.startDate || todayIso}" />
           </div>
         </div>
 
@@ -499,18 +573,38 @@ window.openSubscriptionModal = function (subId = null) {
           </div>
         </div>
 
-        <div class="form-grid-2" style="background:var(--bg-main); padding:12px; border-radius:10px; border:1px solid var(--border);">
+        <div id="sub-ongoing-qty-box" class="form-grid-2" style="background:var(--bg-main); padding:12px; border-radius:10px; border:1px solid var(--border);">
           <div>
-            <label style="font-size:11px; color:#fbbf24; font-weight:bold;">☀️ Morning Cups / Day</label>
+            <label style="font-size:11px; color:#fbbf24; font-weight:bold;">☀️ Morning Cups / Day (Ongoing)</label>
             <input type="number" id="sub-edit-morn-qty" value="${s.morningQty ?? 10}" min="0" oninput="recalcAdminSubModalTotal()" style="margin-top:4px;" />
             <label style="font-size:10px; color:var(--text-muted); display:block; margin-top:6px;">Morning Slot:</label>
             <input type="text" id="sub-edit-morn-slot" value="${s.morningDeliveryTime || "10:30 - 11:00 AM"}" />
           </div>
           <div>
-            <label style="font-size:11px; color:#38bdf8; font-weight:bold;">🌇 Evening Cups / Day</label>
+            <label style="font-size:11px; color:#38bdf8; font-weight:bold;">🌇 Evening Cups / Day (Ongoing)</label>
             <input type="number" id="sub-edit-eve-qty" value="${s.eveningQty ?? 10}" min="0" oninput="recalcAdminSubModalTotal()" style="margin-top:4px;" />
             <label style="font-size:10px; color:var(--text-muted); display:block; margin-top:6px;">Evening Slot:</label>
             <input type="text" id="sub-edit-eve-slot" value="${s.eveningDeliveryTime || "04:30 - 05:00 PM"}" />
+          </div>
+        </div>
+
+        <div id="sub-oneday-override-box" style="display:none; background:rgba(56,189,248,0.08); padding:12px; border-radius:10px; border:1.5px solid #38bdf8;">
+          <label style="font-size:11.5px; color:#38bdf8; font-weight:900; display:block; margin-bottom:6px;">
+            📅 குறிப்பிட்ட தேதிக்கு மட்டும் எண்ணிக்கை (One Specific Date Only):
+          </label>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px;">
+            <div>
+              <label style="font-size:10px; color:var(--text-muted);">Date</label>
+              <input type="date" id="sub-oneday-date" value="${todayIso}" />
+            </div>
+            <div>
+              <label style="font-size:10px; color:#fbbf24;">Morning Cups</label>
+              <input type="number" id="sub-oneday-morn" min="0" value="${s.morningQty ?? 10}" />
+            </div>
+            <div>
+              <label style="font-size:10px; color:#38bdf8;">Evening Cups</label>
+              <input type="number" id="sub-oneday-eve" min="0" value="${s.eveningQty ?? 10}" />
+            </div>
           </div>
         </div>
 
@@ -533,7 +627,7 @@ window.openSubscriptionModal = function (subId = null) {
         <div style="background:var(--bg-main); padding:12px; border-radius:10px; border:1px solid var(--border);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
             <label style="font-size:11.5px; color:#38bdf8; font-weight:800; margin:0;">
-              🗓️ Date-Wise Cup Ranges (Optional Override):
+              🗓️ Date-Wise Cup Ranges (Saved Overrides):
             </label>
             <button type="button" class="btn" style="padding:3px 9px; font-size:10.5px; background:#38bdf8; color:#060913; font-weight:800;" onclick="addSubDateOverrideRow()">
               + Add Date Range
@@ -546,8 +640,8 @@ window.openSubscriptionModal = function (subId = null) {
           <div>
             <label style="font-size:11px; color:var(--text-muted);">Pass Status (Resume / Pause)</label>
             <select id="sub-edit-status" onchange="onSubModalStatusChange(this)" style="font-weight:800; border:1.5px solid ${isPaused ? "#f59e0b" : "#10b981"}; color:${isPaused ? "#fbbf24" : "#34d399"};">
-              <option value="Active" ${!isPaused ? "selected" : ""}>🟢 Active (Delivering)</option>
-              <option value="Paused" ${isPaused ? "selected" : ""}>⏸️ Paused (Hold Pass)</option>
+              <option value="Active" ${!isPaused ? "selected" : ""}>▶️ Resume / Active</option>
+              <option value="Paused" ${isPaused ? "selected" : ""}>⏸️ Pause Pass</option>
             </select>
           </div>
           <div>
@@ -564,13 +658,13 @@ window.openSubscriptionModal = function (subId = null) {
           <input type="text" id="sub-edit-notes" value="${s.notes || ""}" placeholder="e.g. 2nd Floor Reception, include ginger tea flask" />
         </div>
 
-        <div style="background:var(--surface-hover); padding:12px 14px; border-radius:10px; border:1.5px solid var(--accent); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="background:var(--surface-hover); padding:12px 14px; border-radius:10px; border:1.5px solid var(--accent); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap:wrap; gap:8px;">
           <span id="sub-edit-live-label" style="font-size:12px; font-weight:bold;">Calculated Cycle Total:</span>
           <strong id="sub-edit-live-total" style="font-size:18px; color:var(--accent);">₹0</strong>
         </div>
 
         <button type="button" class="btn" style="background:#34d399; color:#060913; width:100%; padding:12px; font-weight:900; font-size:13px;" onclick="saveSubscriptionFromAdminModal()">
-          ✅ Save Subscription Pass 🚀
+          ✅ Save Pass Changes 🚀
         </button>
       </div>
     `;
@@ -584,7 +678,6 @@ window.openSubscriptionModal = function (subId = null) {
   }
   document.getElementById("detail-modal").style.display = "flex";
 };
-
 window.recalcAdminSubModalTotal = function () {
   const rate = Number(document.getElementById("sub-edit-rate")?.value || 12);
   const mQty = Number(document.getElementById("sub-edit-morn-qty")?.value || 0);

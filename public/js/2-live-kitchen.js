@@ -743,9 +743,19 @@ window.openLiveOrderDetailModal = function (orderId) {
   const payMode = String(ord.payment_mode || "UPI").toUpperCase();
   const colName = ord._collection || "orders_rows";
 
-  titleEl.innerText = `📋 Order Details (#${String(ord.id).slice(-5).toUpperCase()})`;
+  const chefBtnsHtml = CHEF_WHATSAPP_NUMBERS.map(
+    (ch) =>
+      `<button type="button" class="btn" style="flex:1; background:#10b981; color:#060913; font-weight:900; font-size:11.5px;" onclick="sendOrderToChefWhatsApp('${ord.id}', '${ch.phone}')">👨‍🍳 ${ch.label}</button>`,
+  ).join("");
+
+  titleEl.innerText = `📋 Job Order (#${String(ord.id).slice(-5).toUpperCase()})`;
   bodyEl.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="background:rgba(16,185,129,0.1); border:1.5px solid #10b981; padding:10px; border-radius:12px;">
+        <div style="font-size:10.5px; color:#34d399; font-weight:900; margin-bottom:6px; text-transform:uppercase;">👨‍🍳 Send Job Order to Chef (WhatsApp)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${chefBtnsHtml}</div>
+      </div>
+
       <div style="background:var(--bg-main); padding:12px; border-radius:12px; border:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div><span style="font-size:10px; color:var(--text-muted); display:block;">🏢 BUILDING</span><strong style="color:#fbbf24;">${bldgName}${floorTxt}</strong></div>
         <div><span style="font-size:10px; color:var(--text-muted); display:block;">👤 CUSTOMER</span><strong>${custName}</strong>${cleanPh ? `<div style="font-size:11px; color:#38bdf8;">📞 ${cleanPh}</div>` : ""}</div>
@@ -759,7 +769,7 @@ window.openLiveOrderDetailModal = function (orderId) {
         phone
           ? `<div style="display:flex; gap:8px;">
               <a href="tel:${phone}" class="btn" style="flex:1; text-align:center; text-decoration:none; background:#38bdf8; color:#060913;">📞 Call ${phone}</a>
-              <a href="https://wa.me/91${String(phone).replace(/\D/g, "").slice(-10)}" target="_blank" class="btn" style="flex:1; text-align:center; text-decoration:none; background:#10b981; color:#060913;">💬 WhatsApp</a>
+              <a href="https://wa.me/91${String(phone).replace(/\D/g, "").slice(-10)}" target="_blank" class="btn" style="flex:1; text-align:center; text-decoration:none; background:#22c55e; color:#060913;">💬 Customer WA</a>
             </div>`
           : ""
       }
@@ -780,7 +790,6 @@ window.openLiveOrderDetailModal = function (orderId) {
 
   modal.style.display = "flex";
 };
-
 window.renderLiveOrdersTable = function () {
   const todaysOrders = getCombinedTodaysOrders();
   updateTopLiveMetrics(todaysOrders);
@@ -1192,4 +1201,61 @@ window.markOrderPaidFromLiveTable = async function (orderId) {
       showToast("Failed to mark order paid.", "danger");
     }
   }
+};
+const CHEF_WHATSAPP_NUMBERS = [
+  { label: "Chef 1 (9629511751)", phone: "9629511751" },
+  { label: "Chef 2 (8754991879)", phone: "8754991879" },
+];
+
+window.sendOrderToChefWhatsApp = function (orderId, chefPhone) {
+  const ord = (window.firebaseOrdersCache || []).find(
+    (o) => String(o.id) === String(orderId),
+  );
+  if (!ord) return;
+
+  const cleanChef = String(chefPhone || "")
+    .replace(/\D/g, "")
+    .slice(-10);
+  if (cleanChef.length !== 10) return;
+
+  const bldgName = ord.buildingName || ord.building_name || "Office";
+  const floorTxt = ord.floorBlock ? ` (${ord.floorBlock})` : "";
+  const slotStr =
+    ord.deliveryTime ||
+    ord.delivery_time_interval ||
+    ord.slotTime ||
+    "Standard";
+  const custName = ord.guestName || ord.customer_name || "Customer";
+  const custPhone = String(ord.phone || ord.customer_phone || "")
+    .replace(/\D/g, "")
+    .slice(-10);
+
+  const itemsArr = Array.isArray(ord.items_json)
+    ? ord.items_json
+    : Array.isArray(ord.items)
+      ? ord.items
+      : [];
+  const itemsText =
+    itemsArr
+      .map(
+        (i) =>
+          `• *${i.name || i.title || "Item"}* × ${i.qty || i.quantity || 1}`,
+      )
+      .join("\n") || "• Standard Order";
+
+  const msg =
+    `*🔥 TASTEA KITCHEN JOB ORDER*\n` +
+    `--------------------------------\n` +
+    `⏰ *Delivery Slot:* ${slotStr}\n` +
+    `🏢 *Building:* ${bldgName}${floorTxt}\n` +
+    `👤 *Customer:* ${custName}${custPhone ? ` (${custPhone})` : ""}\n` +
+    `--------------------------------\n` +
+    `*🍲 ITEMS TO PREPARE:*\n${itemsText}\n` +
+    `--------------------------------\n` +
+    `ID: #${String(ord.id).slice(-5).toUpperCase()}`;
+
+  window.open(
+    `https://api.whatsapp.com/send?phone=91${cleanChef}&text=${encodeURIComponent(msg)}`,
+    "_blank",
+  );
 };
