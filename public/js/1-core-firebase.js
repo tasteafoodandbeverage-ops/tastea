@@ -416,10 +416,130 @@ function getCurrentWeekDatesUpToToday() {
 }
 
 window.syncActiveSubscriptionsToLiveOrders = async function () {
-  // Disabled: Manual Job Order & Chef WhatsApp workflow
-  return;
-};
+  if (isSyncingDailySubs || typeof db === "undefined" || !db) return;
+  const subs = Array.isArray(window.cachedSubscriptions)
+    ? window.cachedSubscriptions
+    : [];
+  if (subs.length === 0) return;
 
+  isSyncingDailySubs = true;
+  try {
+    const now = new Date();
+    const todayKey = formatLocalDateKey(now);
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const todayDayName = dayNames[now.getDay()];
+
+    for (const sub of subs) {
+      const st = String(sub.status || "Active").toLowerCase();
+      if (st.includes("pause") || st.includes("cancel")) continue;
+
+      const rawStart = String(
+        sub.startDate || sub.createdAt || sub.created_at || todayKey,
+      ).slice(0, 10);
+      if (rawStart > todayKey) continue;
+
+      const opDays =
+        Array.isArray(sub.operatingDays) && sub.operatingDays.length > 0
+          ? sub.operatingDays
+          : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      if (!opDays.includes(todayDayName)) continue;
+
+      const resolved =
+        typeof window.getSubscriptionCupsForDate === "function"
+          ? window.getSubscriptionCupsForDate(sub, todayKey)
+          : {
+              morningQty: Number(sub.morningQty ?? sub.morning_cups ?? 0),
+              eveningQty: Number(sub.eveningQty ?? sub.evening_cups ?? 0),
+            };
+
+      const mQty = Number(resolved.morningQty || 0);
+      const eQty = Number(resolved.eveningQty || 0);
+      const rate = Number(sub.unitPrice || sub.ratePerCup || 12);
+      const qualifiesSnacks =
+        (mQty >= 7 && eQty >= 7) ||
+        String(sub.complimentaryStatus || "").includes("Included");
+
+      const bldgName = sub.buildingName || sub.name || "Office";
+      const custName = sub.name || bldgName;
+      const phone = String(sub.phone || "")
+        .replace(/\D/g, "")
+        .slice(-10);
+
+      const batchesToSync = [];
+      if (mQty > 0) {
+        batchesToSync.push({
+          docId: `SUB_${sub.id}_${todayKey}_MOR`,
+          batchName: "Morning Batch",
+          slot: sub.morningDeliveryTime || "10:30 - 11:00 AM",
+          qty: mQty,
+          amount: mQty * rate,
+          items: [
+            { name: "Morning Tea (Subscription)", qty: mQty, price: rate },
+          ],
+          createdAt: `${todayKey}T06:00:00.000Z`,
+        });
+      }
+      if (eQty > 0) {
+        const eveItems = [
+          { name: "Evening Tea (Subscription)", qty: eQty, price: rate },
+        ];
+        if (qualifiesSnacks) {
+          eveItems.push({
+            name: "Complimentary Boiled Pulses (Free)",
+            qty: eQty,
+            price: 0,
+          });
+        }
+        batchesToSync.push({
+          docId: `SUB_${sub.id}_${todayKey}_EVE`,
+          batchName: "Evening Batch",
+          slot: sub.eveningDeliveryTime || "04:30 - 05:00 PM",
+          qty: eQty,
+          amount: eQty * rate,
+          items: eveItems,
+          createdAt: `${todayKey}T06:05:00.000Z`,
+        });
+      }
+
+      for (const b of batchesToSync) {
+        const docRef = db.collection("orders_rows").doc(b.docId);
+        const existingDoc = await docRef.get();
+        if (existingDoc.exists) continue;
+
+        await docRef.set({
+          id: b.docId,
+          subId: String(sub.id),
+          order_source: "SUBSCRIPTION",
+          batch_name: b.batchName,
+          date: todayKey,
+          delivery_date: todayKey,
+          deliveryTime: b.slot,
+          delivery_time_interval: b.slot,
+          buildingName: bldgName,
+          building_name: bldgName,
+          customer_name: custName,
+          guestName: custName,
+          phone,
+          items_json: b.items,
+          total_amount: b.amount,
+          unitPrice: rate,
+          payment_status:
+            String(sub.payment_status || "").toLowerCase() === "paid"
+              ? "Paid"
+              : "Pending",
+          kitchen_status: "PREPARATION",
+          kitchen_prepared: false,
+          created_at: b.createdAt,
+          updated_at: new Date().toISOString(),
+        });
+      }
+    }
+  } catch (e) {
+    console.error("Subscription live sync error:", e);
+  } finally {
+    isSyncingDailySubs = false;
+  }
+};
 window.syncDatabaseSubscriptionsToOrdersRows =
   window.syncActiveSubscriptionsToLiveOrders;
 
@@ -435,6 +555,10 @@ window.syncData = async function () {
   try {
     if (typeof loadSubscriptionsFromFirebase === "function")
       await loadSubscriptionsFromFirebase();
+  } catch (e) {}
+  try {
+    if (typeof syncActiveSubscriptionsToLiveOrders === "function")
+      await syncActiveSubscriptionsToLiveOrders();
   } catch (e) {}
   try {
     if (typeof loadOrdersForHistory === "function")
@@ -458,7 +582,6 @@ window.syncData = async function () {
   } catch (e) {}
   window.showToast("All Admin Hub data synced! ✅");
 };
-
 function initDraggableVelFab() {
   const fab = document.getElementById("divine-fab");
   const popup = document.getElementById("fab-menu-popup");
