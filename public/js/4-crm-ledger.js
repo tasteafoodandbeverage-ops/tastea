@@ -104,15 +104,28 @@ window.getUnifiedAllOrders = function () {
 
   (window.firebaseOrdersCache || []).forEach((o) => {
     const id = String(o.id || "");
+    const src = String(o.order_source || "").toUpperCase();
+    if (src === "SUBSCRIPTION" || src === "PARTY" || id.startsWith("SUB_")) {
+      return;
+    }
+
+    const paySt = String(o.payment_status || "")
+      .trim()
+      .toLowerCase();
+    const ordSt = String(o.status || o.kitchen_status || "")
+      .trim()
+      .toLowerCase();
     if (
-      String(o.order_source || "").toUpperCase() === "SUBSCRIPTION" ||
-      String(o.order_source || "").toUpperCase() === "PARTY" ||
-      id.startsWith("SUB_")
+      paySt === "initiated" ||
+      paySt === "failed" ||
+      paySt.includes("cancel") ||
+      ordSt.includes("cancel")
     ) {
       return;
     }
+
     if (id) seen.add(id);
-    const st = String(o.payment_status || o.status || "Pending").toLowerCase();
+    const st = paySt || ordSt || "pending";
     const isPaid = st === "paid" || st === "completed" || st === "settled";
     out.push({
       ...o,
@@ -133,7 +146,6 @@ window.getUnifiedAllOrders = function () {
 
   return out;
 };
-
 function getCustomerOrders(c) {
   const cPh = cleanPhone10(c?.phone);
   const cBldg = normalizeNameKey(c?.building_name);
@@ -248,6 +260,7 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
 
     events.push({
       id: row.id || "",
+      sourceCol: "subscription_ledger_rows",
       editable: Boolean(row.id),
       entryKind: isDebitRow ? "DEBIT" : "CREDIT",
       statusTag: isDebitRow ? "DUE" : "PAID",
@@ -297,6 +310,8 @@ function computeDayWiseStatement(c, fromStr = "", toStr = "") {
     const itemsText = getOrderItemsSummaryWithQty(ord);
 
     events.push({
+      id: ord.id || "",
+      sourceCol: "orders_rows",
       date: isoDate,
       paidDate: ord._isPaid ? isoDate : "",
       statusTag: ord._isPaid ? "PAID" : "DUE",
@@ -592,6 +607,46 @@ window.deleteCustomerRecord = async function (customerId) {
     (x) => String(x.id) === String(customerId),
   );
   if (!c) return;
+
+  const stmt = computeDayWiseStatement(c);
+  const dueBal = Math.max(0, Number(stmt.closingBalance || 0));
+  const custOrders = getCustomerOrders(c);
+
+  const cPh = cleanPhone10(c.phone);
+  const cBldg = normalizeNameKey(c.building_name || c.buildingName);
+  const cName = normalizeNameKey(c.customer_name || c.name);
+  const isSubAcct =
+    detectCustomerType(c, findMatchingSub(c)) === "subscription";
+
+  const custLedgerRows = (window.subscriptionLedgerCache || []).filter(
+    (row) => {
+      const rPh = cleanPhone10(row.phone);
+      const rBldg = normalizeNameKey(row.building_name || row.buildingName);
+      const rName = normalizeNameKey(row.customer_name || row.name);
+      return isSubAcct
+        ? (cBldg && cBldg !== "OFFICE" && rBldg === cBldg) ||
+            (cPh && rPh && cPh === rPh) ||
+            (cName && rName && cName === rName)
+        : (cPh && rPh && cPh === rPh) ||
+            (!rPh && cName && rName && cName === rName);
+    },
+  );
+
+  if (dueBal > 0 || custOrders.length > 0 || custLedgerRows.length > 0) {
+    const reasons = [];
+    if (dueBal > 0) reasons.push(`₹${dueBal.toLocaleString("en-IN")} Due`);
+    if (custOrders.length > 0) reasons.push(`${custOrders.length} Order(s)`);
+    if (custLedgerRows.length > 0)
+      reasons.push(`${custLedgerRows.length} Ledger Entry(ies)`);
+
+    alert(
+      `Cannot delete "${c.customer_name || "Customer"}" yet.\n\nFound: ${reasons.join(", ")}.\n\nOpening their Ledger now — delete those entries first, then delete the customer.`,
+    );
+    closeDetailModal();
+    window.openCustomerExactLedger(customerId);
+    return;
+  }
+
   if (!confirm(`Delete customer "${c.customer_name || "Customer"}" from CRM?`))
     return;
 
@@ -661,6 +716,61 @@ window.deleteCustomerRecord = async function (customerId) {
     console.error("Delete customer error:", e);
     if (typeof showToast === "function") {
       showToast("Failed to delete customer.", "danger");
+    }
+  }
+};
+
+window.deleteLedgerOrOrderEntry = async function (
+  sourceCol,
+  docId,
+  customerId,
+) {
+  if (!sourceCol || !docId) return;
+  if (!confirm("Delete this entry permanently from Firestore?")) return;
+
+  try {
+    if (typeof db !== "undefined" && db) {
+      await db.collection(sourceCol).doc(String(docId)).delete();
+    }
+
+    if (sourceCol === "orders_rows") {
+      window.firebaseOrdersCache = (window.firebaseOrdersCache || []).filter(
+        (o) => String(o.id) !== String(docId),
+      );
+    } else if (sourceCol === "subscription_ledger_rows") {
+      window.subscriptionLedgerCache = (
+        window.subscriptionLedgerCache || []
+      ).filter((r) => String(r.id) !== String(docId));
+    }
+
+    const c = (window.cachedCustomers || []).find(
+      (x) => String(x.id) === String(customerId),
+    );
+    if (c) {
+      const nextBal = Math.max(
+        0,
+        Number(computeDayWiseStatement(c).closingBalance || 0),
+      );
+      c.outstanding = nextBal;
+      c.db_outstanding = nextBal;
+      const ph = cleanPhone10(c.phone);
+      if (ph.length === 10 && typeof db !== "undefined" && db) {
+        await db
+          .collection("customers_rows")
+          .doc(ph)
+          .set({ outstanding: nextBal }, { merge: true })
+          .catch(() => {});
+      }
+    }
+
+    if (typeof showToast === "function") showToast("Entry deleted.");
+    renderCrmTable();
+    renderMasterLedger();
+    if (typeof renderDashboards === "function") renderDashboards();
+  } catch (e) {
+    console.error("Delete ledger/order entry error:", e);
+    if (typeof showToast === "function") {
+      showToast("Failed to delete entry.", "danger");
     }
   }
 };
@@ -1143,6 +1253,10 @@ function renderMasterLedger() {
             const badgeHtml = isPaidRow
               ? `<span class="pill active" style="font-size:9.5px;">PAID</span>`
               : `<span class="pill cancelled" style="font-size:9.5px;">DUE</span>`;
+            const delBtn =
+              r.id && r.sourceCol
+                ? `<button type="button" class="btn btn-danger" style="padding:3px 7px; font-size:10px;" title="Delete entry" onclick="deleteLedgerOrOrderEntry('${r.sourceCol}', '${r.id}', '${activeAcc.customer.id}')">🗑️</button>`
+                : "";
             return `
          <tr>
            <td><strong>${r.date}</strong>${r.paidDate ? `<br><small style="color:#34d399;">Paid: ${r.paidDate}</small>` : ""}</td>
@@ -1151,11 +1265,12 @@ function renderMasterLedger() {
            <td style="font-weight:800; color:var(--accent);">₹${Number(r.debit || 0).toLocaleString("en-IN")}</td>
            <td style="font-weight:800; color:#34d399;">₹${Number(r.credit || 0).toLocaleString("en-IN")}</td>
            <td style="font-weight:900; color:${r.balance > 0 ? "#f87171" : "#34d399"};">₹${Number(r.balance || 0).toLocaleString("en-IN")}</td>
+           <td>${delBtn}</td>
          </tr>
        `;
           })
           .join("")
-      : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">No entries found.</td></tr>`;
+      : `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">No entries found.</td></tr>`;
 
   const showSettleBtn =
     activeAcc && (activeAcc.cType === "subscription" || activeBal > 0);
@@ -1239,7 +1354,7 @@ function renderMasterLedger() {
                 <div class="table-box" style="max-height:46vh; overflow-y:auto;">
                   <table>
                     <thead>
-                      <tr><th>Date</th><th>Particulars</th><th>Status</th><th>Billed</th><th>Paid</th><th>Balance</th></tr>
+                      <tr><th>Date</th><th>Particulars</th><th>Status</th><th>Billed</th><th>Paid</th><th>Balance</th><th>Del</th></tr>
                     </thead>
                     <tbody>${statementRowsHtml}</tbody>
                   </table>
@@ -1263,7 +1378,6 @@ function renderMasterLedger() {
   }
 }
 window.renderMasterLedger = renderMasterLedger;
-
 // ============================================================================
 // CRM WHATSAPP, ADD CUSTOMER & TABLE
 // ============================================================================
