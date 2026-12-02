@@ -178,7 +178,7 @@ window.showToast = function (message, type = "success") {
 
 // ================= MAIN TABS SWITCHER & SUB-TAB ROUTER =================
 window.switchTab = function (tabName) {
-  if (tabName === "dashboard" || tabName === "kitchen") {
+  if (tabName === "kitchen") {
     tabName = "live";
   }
   if (tabName === "crm") {
@@ -225,10 +225,9 @@ window.switchTab = function (tabName) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-// Auto-hide Kitchen & Dashboard buttons/panels from Admin UI
+// Auto-hide Kitchen buttons/panels from Admin UI
 window.addEventListener("DOMContentLoaded", () => {
   const hideIds = [
-    "panel-dashboard",
     "orders-subview-kitchen",
     "btn-orders-sub-kitchen",
     "admin-first-kitchen-tokens-bar",
@@ -238,16 +237,11 @@ window.addEventListener("DOMContentLoaded", () => {
     if (el) el.style.display = "none";
   });
 
-  document
-    .querySelectorAll(
-      '[onclick*="kitchen" i], [onclick*="dashboard" i], [data-tab="dashboard"]',
-    )
-    .forEach((el) => {
-      if (el.id === "main-kitchen-toggle-btn") return;
-      el.style.display = "none";
-    });
+  document.querySelectorAll('[onclick*="kitchen" i]').forEach((el) => {
+    if (el.id === "main-kitchen-toggle-btn") return;
+    el.style.display = "none";
+  });
 });
-
 window.switchMasterSub = function (subName, btnEl) {
   document.querySelectorAll("#panel-master .master-subpanel").forEach((p) => {
     p.classList.remove("active");
@@ -285,7 +279,7 @@ window.switchMasterSub = function (subName, btnEl) {
 };
 
 window.quickNavSub = function (mainTab, subOption) {
-  if (mainTab === "dashboard" || mainTab === "kitchen") {
+  if (mainTab === "kitchen") {
     window.switchTab("live");
     return;
   }
