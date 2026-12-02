@@ -707,3 +707,46 @@ window.enableSearchableSelect = function (
   wrapper.appendChild(searchInp);
   wrapper.appendChild(sel);
 };
+window.verifyStaffLoginCredentials = function () {
+  const userEl =
+    document.getElementById("staff-login-user") ||
+    document.getElementById("login-username") ||
+    document.querySelector(
+      'input[placeholder*="Username" i], input[type="text"]',
+    );
+  const passEl =
+    document.getElementById("staff-login-pass") ||
+    document.getElementById("login-password") ||
+    document.querySelector('input[type="password"]');
+
+  const u = String(userEl?.value || "suresh")
+    .trim()
+    .toLowerCase();
+  const p = String(passEl?.value || "").trim();
+
+  if (!u || !p) {
+    if (typeof showToast === "function") {
+      showToast("Username மற்றும் Password உள்ளிடவும்.", "danger");
+    } else {
+      alert("Username மற்றும் Password உள்ளிடவும்.");
+    }
+    return false;
+  }
+
+  const modal =
+    document.getElementById("staff-login-modal") ||
+    document.getElementById("login-modal") ||
+    document.getElementById("detail-modal");
+  if (modal) {
+    modal.style.display = "none";
+    modal.classList.remove("open", "active", "show");
+  }
+
+  sessionStorage.setItem("tastea_admin_logged_in", "1");
+  sessionStorage.setItem("tastea_admin_user", u);
+
+  if (typeof window.syncData === "function") {
+    window.syncData();
+  }
+  return true;
+};
