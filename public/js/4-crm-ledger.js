@@ -415,7 +415,7 @@ window.loadDeletedCustomersRegistry = async function () {
 };
 
 // ============================================================================
-// EDIT CUSTOMER (CREDIT LIMIT + BILLING DATE) & DELETE
+// EDIT CUSTOMER (CREDIT LIMIT + BILLING DATE) & PAYMENT IN (SETTLE) MODAL
 // ============================================================================
 window.openEditCustomerModal = function (customerId) {
   const c = (window.cachedCustomers || []).find(
@@ -661,6 +661,172 @@ window.deleteCustomerRecord = async function (customerId) {
     console.error("Delete customer error:", e);
     if (typeof showToast === "function") {
       showToast("Failed to delete customer.", "danger");
+    }
+  }
+};
+
+// Payment In / Settle Modal for Subscription & Due Accounts (Auto-fills Due amount)
+window.openPaymentInSettleModal = function (customerId) {
+  const c = (window.cachedCustomers || []).find(
+    (x) => String(x.id) === String(customerId),
+  );
+  if (!c) return;
+
+  const stmt = computeDayWiseStatement(c);
+  const dueBal = Math.max(0, Number(stmt.closingBalance || 0));
+  const sub = findMatchingSub(c);
+  const prefillAmt = dueBal > 0 ? dueBal : Number(sub?.price || 0);
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  if (document.getElementById("modal-title")) {
+    document.getElementById("modal-title").innerText =
+      `💵 Payment In (Settle): ${c.customer_name || "Customer"}`;
+  }
+  if (document.getElementById("modal-body")) {
+    document.getElementById("modal-body").innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:var(--surface-hover); padding:10px 12px; border-radius:10px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <span>🏢 <strong>${c.building_name || "Office"}</strong></span>
+          <span>Current Due: <strong style="color:${dueBal > 0 ? "#f87171" : "#34d399"};">₹${dueBal.toLocaleString("en-IN")}</strong></span>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label style="font-size:11px; color:var(--accent); font-weight:800;">Amount Received (₹) *</label>
+            <input type="number" id="settle-in-amt" min="1" value="${prefillAmt > 0 ? prefillAmt : ""}" placeholder="Amount" />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted);">Payment Mode *</label>
+            <select id="settle-in-mode" style="padding:9px; font-weight:700;">
+              <option value="UPI / GPay">UPI / GPay</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label style="font-size:11px; color:var(--text-muted);">Received Date *</label>
+            <input type="date" id="settle-in-date" value="${todayIso}" />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted);">Ref / Cheque # (Optional)</label>
+            <input type="text" id="settle-in-ref" placeholder="UTR or Cheque No" />
+          </div>
+        </div>
+
+        <button type="button" class="btn" style="width:100%; padding:12px; background:#10b981; color:#060913; font-weight:900;" onclick="confirmPaymentInSettlement('${c.id}')">
+          ✅ Confirm Payment In
+        </button>
+      </div>
+    `;
+  }
+  document.getElementById("detail-modal").style.display = "flex";
+};
+
+window.confirmPaymentInSettlement = async function (customerId) {
+  const c = (window.cachedCustomers || []).find(
+    (x) => String(x.id) === String(customerId),
+  );
+  if (!c || typeof db === "undefined" || !db) return;
+
+  const amt = Number(document.getElementById("settle-in-amt")?.value || 0);
+  const mode = document.getElementById("settle-in-mode")?.value || "UPI / GPay";
+  const payDate =
+    document.getElementById("settle-in-date")?.value ||
+    new Date().toISOString().slice(0, 10);
+  const refNo = document.getElementById("settle-in-ref")?.value.trim() || "";
+
+  if (isNaN(amt) || amt <= 0) {
+    return typeof showToast === "function"
+      ? showToast("Enter valid amount greater than ₹0.", "danger")
+      : alert("Enter valid amount.");
+  }
+
+  const sub = findMatchingSub(c);
+  const entryId = `LED_CR_${c.id}_${Date.now()}`;
+  const entry = {
+    id: entryId,
+    subId: sub ? String(sub.id) : String(c.id),
+    bill_no: `#CR-${payDate.replace(/-/g, "")}`,
+    customer_name: c.customer_name || "Customer",
+    building_name: c.building_name || "Office",
+    phone: cleanPhone10(c.phone),
+    customer_type: detectCustomerType(c, sub),
+    period: "Payment In",
+    period_range: payDate,
+    payment_date: payDate,
+    payment_mode: mode,
+    utr_ref: refNo,
+    entry_kind: "CREDIT",
+    event_type: "SETTLED_PAYMENT",
+    debit_amount: 0,
+    credit_amount: amt,
+    billed_amount: 0,
+    paid_amount: amt,
+    notes: `Payment Received (${payDate}) • ${mode}${refNo ? ` • Ref: ${refNo}` : ""}`,
+    created_at: new Date(`${payDate}T18:30:00`).toISOString(),
+  };
+
+  try {
+    window.subscriptionLedgerCache = window.subscriptionLedgerCache || [];
+    window.subscriptionLedgerCache.unshift(entry);
+    await db.collection("subscription_ledger_rows").doc(entryId).set(entry);
+
+    if (sub && sub.id) {
+      await db
+        .collection("subscriptions_rows")
+        .doc(String(sub.id))
+        .set(
+          {
+            payment_status: "Paid",
+            paymentStatus: "Paid",
+            last_settled_date: payDate,
+            last_payment_mode: mode,
+          },
+          { merge: true },
+        )
+        .catch(() => {});
+      sub.payment_status = "Paid";
+      sub.paymentStatus = "Paid";
+    }
+
+    const updatedStmt = computeDayWiseStatement(c);
+    const nextBal = Math.max(0, Number(updatedStmt.closingBalance || 0));
+    const ph = cleanPhone10(c.phone);
+    if (ph.length === 10) {
+      await db
+        .collection("customers_rows")
+        .doc(ph)
+        .set(
+          {
+            outstanding: nextBal,
+            last_due_cleared_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { merge: true },
+        )
+        .catch(() => {});
+    }
+
+    c.db_outstanding = nextBal;
+    c.outstanding = nextBal;
+
+    closeDetailModal();
+    if (typeof showToast === "function") {
+      showToast(
+        `✅ ₹${amt.toLocaleString("en-IN")} (${mode}) Settled! Due: ₹${nextBal.toLocaleString("en-IN")}`,
+      );
+    }
+    renderCrmTable();
+    renderMasterLedger();
+    if (typeof renderDashboards === "function") renderDashboards();
+  } catch (e) {
+    console.error("Settle error:", e);
+    if (typeof showToast === "function") {
+      showToast("Failed to save payment.", "danger");
     }
   }
 };
@@ -991,6 +1157,9 @@ function renderMasterLedger() {
           .join("")
       : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">No entries found.</td></tr>`;
 
+  const showSettleBtn =
+    activeAcc && (activeAcc.cType === "subscription" || activeBal > 0);
+
   panel.innerHTML = `
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -1021,7 +1190,14 @@ function renderMasterLedger() {
                     <strong style="font-size:15px;">${activeAcc.customer.customer_name}</strong>
                     <div style="font-size:11px; color:var(--text-muted);">${activeAcc.customer.building_name || "Office"} • ${activeAcc.customer.phone || ""}</div>
                   </div>
-                  <button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#38bdf8; color:#060913;" onclick="printA4LedgerStatement('${activeAcc.customer.id}')">🖨️ Print A4</button>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${
+                      showSettleBtn
+                        ? `<button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#10b981; color:#060913; font-weight:900;" onclick="openPaymentInSettleModal('${activeAcc.customer.id}')">💵 Payment In</button>`
+                        : ""
+                    }
+                    <button type="button" class="btn" style="padding:6px 12px; font-size:11px; background:#38bdf8; color:#060913;" onclick="printA4LedgerStatement('${activeAcc.customer.id}')">🖨️ Print A4</button>
+                  </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:8px; margin-bottom:12px; font-size:11.5px;">
