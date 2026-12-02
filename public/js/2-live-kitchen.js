@@ -1,5 +1,5 @@
 // ============================================================================
-// TASTEA ADMIN HUB: 2-LIVE-KITCHEN.JS (CLEAN LIVE ORDERS & CHEF WHATSAPP)
+// TASTEA ADMIN HUB: 2-LIVE-KITCHEN.JS (CLEAN LIVE ORDERS + TOKENS)
 // ============================================================================
 window.activeLiveOrderStageFilter = window.activeLiveOrderStageFilter || "ALL";
 var activeLiveOrderStageFilter = window.activeLiveOrderStageFilter;
@@ -32,19 +32,17 @@ function isOrderToday(ord) {
 }
 window.isOrderToday = isOrderToday;
 
-// Disabled Kitchen Hub stub (keeps legacy references error-free)
 async function renderKitchenHub() {
   return;
 }
 window.renderKitchenHub = renderKitchenHub;
 
 // ============================================================================
-// 1. LOAD ORDERS & FIRESTORE ACTIONS
+// 1. LOAD ORDERS & TOKEN NUMBERING (LATEST ORDER ALWAYS ON TOP)
 // ============================================================================
 async function loadOrdersForHistory() {
   try {
     const snap = await db.collection("orders_rows").get();
-
     firebaseOrdersCache = [];
     snap.forEach((doc) =>
       firebaseOrdersCache.push({
@@ -70,6 +68,13 @@ async function loadOrdersForHistory() {
 }
 window.loadOrdersForHistory = loadOrdersForHistory;
 
+function isSubOrderItem(o) {
+  return (
+    String(o?.order_source || "").toUpperCase() === "SUBSCRIPTION" ||
+    String(o?.id || "").startsWith("SUB_")
+  );
+}
+
 function getCombinedTodaysOrders() {
   const seenIds = new Set();
   const list = [];
@@ -82,14 +87,10 @@ function getCombinedTodaysOrders() {
     list.push({ ...o, _collection: o._collection || "orders_rows" });
   });
 
-  const isSub = (o) =>
-    String(o.order_source || "").toUpperCase() === "SUBSCRIPTION" ||
-    String(o.id || "").startsWith("SUB_");
-
-  // Assign stable daily token numbers: subscriptions first (#1, #2), then regular orders chronologically (#3, #4...)
+  // Assign stable daily tokens: Subscriptions first (#1, #2), then Daily orders chronologically (#3, #4...)
   list.sort((a, b) => {
-    const subA = isSub(a) ? 0 : 1;
-    const subB = isSub(b) ? 0 : 1;
+    const subA = isSubOrderItem(a) ? 0 : 1;
+    const subB = isSubOrderItem(b) ? 0 : 1;
     if (subA !== subB) return subA - subB;
     return new Date(a.created_at || 0) - new Date(b.created_at || 0);
   });
@@ -98,9 +99,10 @@ function getCombinedTodaysOrders() {
     ord._tokenNo = idx + 1;
   });
 
-  // Return latest token on top (#4, #3, #2, #1)
+  // Latest token always on top (#4, #3, #2, #1)
   return list.reverse();
 }
+
 async function pushOrderToFirestore(ord) {
   if (!ord || !ord.id) return;
   const colName = ord._collection || "orders_rows";
@@ -163,7 +165,7 @@ window.cycleOrderKitchenStatus = async function (orderId, nextStage) {
 };
 
 // ============================================================================
-// 2. LIVE ORDERS MANIFEST TABLE & CHEF WHATSAPP JOB ORDER
+// 2. LIVE ORDERS TABLE & CHEF WHATSAPP JOB ORDER
 // ============================================================================
 window.setLiveOrderStageFilter = function (stage, btn) {
   activeLiveOrderStageFilter = stage;
@@ -283,6 +285,7 @@ window.openLiveOrderDetailModal = function (orderId) {
   const bodyEl = document.getElementById("modal-body");
   if (!modal || !titleEl || !bodyEl) return;
 
+  const isSub = isSubOrderItem(ord);
   const cleanPh = String(
     ord.phone || ord.customer_phone || ord.mobile || ord.userPhone || "",
   )
@@ -338,8 +341,9 @@ window.openLiveOrderDetailModal = function (orderId) {
 
   const amt = Number(ord.total_amount || 0);
   const delFee = Number(ord.delivery_charges || ord.delivery_charge || 0);
-  const payStatus = String(ord.payment_status || "Pending").toUpperCase();
-  const payMode = String(ord.payment_mode || "UPI").toUpperCase();
+  const payStatus = isSub
+    ? "WEEKLY SUBSCRIPTION"
+    : String(ord.payment_status || "Pending").toUpperCase();
   const colName = ord._collection || "orders_rows";
 
   const chefBtnsHtml = CHEF_WHATSAPP_NUMBERS.map(
@@ -360,7 +364,7 @@ window.openLiveOrderDetailModal = function (orderId) {
         <div><span style="font-size:10px; color:var(--text-muted); display:block;">👤 CUSTOMER</span><strong>${custName}</strong>${cleanPh ? `<div style="font-size:11px; color:#38bdf8;">📞 ${cleanPh}</div>` : ""}</div>
         <div><span style="font-size:10px; color:var(--text-muted); display:block;">⏰ DELIVERY SLOT</span><strong>${deliveryDate} • ${slotStr}</strong></div>
         <div><span style="font-size:10px; color:var(--text-muted); display:block;">🕒 BOOKED AT</span><strong>${bookedStr}</strong></div>
-        <div><span style="font-size:10px; color:var(--text-muted); display:block;">💳 PAYMENT</span><strong style="color:#34d399;">${payStatus} (${payMode})</strong></div>
+        <div><span style="font-size:10px; color:var(--text-muted); display:block;">💳 PAYMENT</span><strong style="color:#34d399;">${payStatus}</strong></div>
         <div><span style="font-size:10px; color:var(--text-muted); display:block;">💰 TOTAL</span><strong style="color:#fbbf24; font-size:15px;">₹${amt.toLocaleString("en-IN")}</strong> <span style="font-size:10px; color:var(--text-muted);">(Del: ₹${delFee})</span></div>
       </div>
 
@@ -381,7 +385,6 @@ window.openLiveOrderDetailModal = function (orderId) {
       </div>
 
       <div style="display:flex; gap:8px; padding-top:6px;">
-        <button type="button" class="btn" style="flex:1; background:#38bdf8; color:#060913;" onclick="closeDetailModal(); openUniversalThermalBillModal('${ord.id}')">🖨️ Print Bill</button>
         <button type="button" class="btn btn-danger" style="flex:1;" onclick="closeDetailModal(); deleteOrderFromDatabase('${ord.id}', '${colName}')">🗑️ Delete Order</button>
       </div>
     </div>
@@ -405,6 +408,7 @@ window.renderLiveOrdersTable = function () {
 
   let html = "";
   filteredOrders.forEach((ord) => {
+    const isSub = isSubOrderItem(ord);
     const bldgName = ord.buildingName || ord.building_name || "Office";
     const floorTxt = ord.floorBlock ? ` (${ord.floorBlock})` : "";
     const cleanPh = String(
@@ -445,13 +449,15 @@ window.renderLiveOrdersTable = function () {
       payStatusRaw === "paid" ||
       payStatusRaw === "settled" ||
       payStatusRaw === "completed";
-    const payModeTxt = String(ord.payment_mode || "UPI");
-    const payBadgeHtml = isOrderPaid
-      ? `<div style="margin-top:4px;"><span style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid #10b981; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">✅ PAID (${payModeTxt})</span></div>`
-      : `<div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-           <span style="background:rgba(248,113,113,0.2); color:#f87171; border:1px solid #ef4444; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">⏳ ${payModeTxt.toUpperCase()} (DUE)</span>
-           <button type="button" onclick="markOrderPaidFromLiveTable('${ord.id}')" style="background:#10b981; color:#060913; border:none; padding:3px 8px; border-radius:6px; font-size:10px; font-weight:900; cursor:pointer;">✅ Mark Paid</button>
-         </div>`;
+
+    let payBadgeHtml = "";
+    if (isSub) {
+      payBadgeHtml = `<div style="margin-top:4px;"><span style="background:rgba(168,85,247,0.18); color:#c084fc; border:1px solid #a855f7; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">🔄 WEEKLY BILLING</span></div>`;
+    } else if (isOrderPaid) {
+      payBadgeHtml = `<div style="margin-top:4px;"><span style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid #10b981; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">✅ PAID</span></div>`;
+    } else {
+      payBadgeHtml = `<div style="margin-top:4px;"><span style="background:rgba(248,113,113,0.2); color:#f87171; border:1px solid #ef4444; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:900;">⏳ DUE</span></div>`;
+    }
 
     const itemsArr = Array.isArray(ord.items_json)
       ? ord.items_json
@@ -466,11 +472,9 @@ window.renderLiveOrdersTable = function () {
         )
         .join("") || `<span style="color:#94a3b8;">Items</span>`;
 
-    const src = String(ord.order_source || "SCHEDULED").toUpperCase();
-    const sourceBadge =
-      src === "SUBSCRIPTION" || String(ord.id || "").startsWith("SUB_")
-        ? `<span class="pill" style="background:#a855f720; color:#c084fc; font-size:9.5px; padding:2px 6px;">🔄 SUB</span>`
-        : `<span class="pill" style="background:#f59e0b20; color:#fbbf24; font-size:9.5px; padding:2px 6px;">📅 TODAY</span>`;
+    const sourceBadge = isSub
+      ? `<span class="pill" style="background:#a855f720; color:#c084fc; font-size:9.5px; padding:2px 6px;">🔄 SUB</span>`
+      : `<span class="pill" style="background:#f59e0b20; color:#fbbf24; font-size:9.5px; padding:2px 6px;">📅 DAILY</span>`;
 
     const kStage = String(ord.kitchen_status || "PREPARATION").toUpperCase();
     let stageBadge = "";
@@ -484,11 +488,14 @@ window.renderLiveOrdersTable = function () {
       stageBadge = `<span style="background:rgba(34, 197, 94, 0.15); color:#4ade80; border:1px solid rgba(34, 197, 94, 0.3); font-size:11px; padding:7px 12px; border-radius:9px; font-weight:900; display:inline-block;">📦 DELIVERED ✓</span>`;
     }
 
+    const tokenBadge = `<span style="background:#f59e0b; color:#060913; padding:3px 9px; border-radius:8px; font-size:12px; font-weight:900; margin-right:6px;">#${ord._tokenNo || 1}</span>`;
+    const isPendingStage = kStage !== "DELIVERED";
+
     html += `
-      <tr>
+      <tr style="${isPendingStage ? "border-left:4px solid #f59e0b;" : "opacity:0.75;"}">
         <td>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <strong style="color:var(--accent); font-size:13px;">⏰ ${deliveryTimeStr}</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div>${tokenBadge}<strong style="color:var(--accent); font-size:13px;">⏰ ${deliveryTimeStr}</strong></div>
             <div>${sourceBadge}</div>
           </div>
         </td>
@@ -507,7 +514,6 @@ window.renderLiveOrdersTable = function () {
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             ${stageBadge}
             <button type="button" onclick="openLiveOrderDetailModal('${ord.id}')" class="btn" style="background:var(--surface-hover); color:#f8fafc; border:1px solid var(--border); padding:7px 11px; font-size:11px; font-weight:800;">👁️ View</button>
-            <button type="button" onclick="openUniversalThermalBillModal('${ord.id}')" class="btn" style="background:#38bdf8; color:#060913; padding:7px 11px; font-size:11px; font-weight:900;">🖨️ Bill</button>
           </div>
         </td>
       </tr>
@@ -591,7 +597,6 @@ function playKitchenAlertChime() {
       const audio = new Audio(window.tasteaOrderRingtoneUrl);
       audio.play().catch(() => {});
     }
-
     const ctx = ensureAudioContextReady();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -667,21 +672,29 @@ if (typeof db !== "undefined" && db.collection) {
     snapshot.docChanges().forEach((change) => {
       if (change.type === "added") {
         const d = change.doc.data() || {};
-        const isAutoSub =
-          String(change.doc.id || "").startsWith("SUB_") ||
-          String(d.order_source || "").toUpperCase() === "SUBSCRIPTION";
-        if (!isAutoSub) newestOrder = { id: change.doc.id, ...d };
+        if (!isSubOrderItem({ id: change.doc.id, ...d })) {
+          newestOrder = { id: change.doc.id, ...d };
+        }
       }
     });
 
     if (!isInitialOrdersSnapshot && newestOrder) {
       playKitchenAlertChime();
       const userNameOnly = resolveNtfyUserName(newestOrder);
+      const bldg =
+        newestOrder.buildingName || newestOrder.building_name || "Office";
+      const amt = Number(newestOrder.total_amount || 0);
+      const nextToken = getCombinedTodaysOrders().length + 1;
+
       if (typeof window.sendTasteaOrderNtfy === "function") {
-        window.sendTasteaOrderNtfy(userNameOnly, userNameOnly, "high");
+        window.sendTasteaOrderNtfy(
+          `New Order #${nextToken} - ${userNameOnly}`,
+          `${bldg} • ₹${amt}`,
+          "high",
+        );
       }
       if (typeof showToast === "function") {
-        showToast("🔔 புது ஆர்டர் வந்துள்ளது! (New Order Received)");
+        showToast(`🔔 #${nextToken} New Order: ${userNameOnly} (${bldg})`);
       }
     }
     isInitialOrdersSnapshot = false;
@@ -691,105 +704,3 @@ if (typeof db !== "undefined" && db.collection) {
     }
   });
 }
-
-if (typeof firebase !== "undefined" && firebase.messaging) {
-  const fcmMessaging = firebase.messaging();
-  fcmMessaging.onMessage((payload) => {
-    const title =
-      payload.notification?.title ||
-      payload.data?.title ||
-      "🔔 Tastea: புது ஆர்டர் வந்துள்ளது!";
-    const body =
-      payload.notification?.body ||
-      payload.data?.body ||
-      "புது ஆர்டர் வந்துள்ளது. Live Orders-ஐ செக் செய்யவும்!";
-
-    if (typeof playKitchenAlertChime === "function") {
-      playKitchenAlertChime();
-    }
-    if (typeof showToast === "function") {
-      showToast(`${title} - ${body}`);
-    }
-    if (
-      "Notification" in window &&
-      Notification.permission === "granted" &&
-      navigator.serviceWorker
-    ) {
-      navigator.serviceWorker.ready.then((reg) => {
-        reg.showNotification(title, {
-          body,
-          icon: "/images/logo.png",
-          badge: "/images/logo.png",
-          tag: "tastea-new-order",
-          renotify: true,
-        });
-      });
-    }
-  });
-}
-
-// ============================================================================
-// 4. MARK PAID FROM LIVE ORDERS TABLE
-// ============================================================================
-window.markOrderPaidFromLiveTable = async function (orderId) {
-  const ord = (window.firebaseOrdersCache || []).find(
-    (o) => String(o.id) === String(orderId),
-  );
-  if (!ord) return;
-
-  const amt = Number(ord.total_amount || 0);
-  const bldg = ord.buildingName || ord.building_name || "Office";
-  if (!confirm(`Confirm Razorpay payment received for ${bldg} (₹${amt})?`)) {
-    return;
-  }
-
-  try {
-    const colName = ord._collection || "orders_rows";
-    const nowIso = new Date().toISOString();
-
-    await db
-      .collection(colName)
-      .doc(String(ord.id))
-      .set(
-        {
-          payment_status: "paid",
-          payment_mode: ord.payment_mode || "Online (Razorpay)",
-          payment_settled: true,
-          settled_at: nowIso,
-        },
-        { merge: true },
-      );
-
-    ord.payment_status = "paid";
-
-    const cleanPh = String(ord.phone || ord.customer_phone || "")
-      .replace(/\D/g, "")
-      .slice(-10);
-    if (cleanPh.length === 10) {
-      const custRef = db.collection("customers_rows").doc(cleanPh);
-      const custSnap = await custRef.get();
-      if (custSnap.exists) {
-        const curDue = Number(custSnap.data()?.outstanding || 0);
-        const nextDue = Math.max(0, curDue - amt);
-        await custRef.set(
-          {
-            outstanding: nextDue,
-            last_due_cleared_at: nowIso,
-            updated_at: nowIso,
-          },
-          { merge: true },
-        );
-      }
-    }
-
-    if (typeof showToast === "function") {
-      showToast(`✅ ${bldg} (₹${amt}) Paid என அப்டேட் ஆனது!`);
-    }
-    await window.loadOrdersForHistory();
-  } catch (e) {
-    console.error("Mark paid error:", e);
-    if (typeof showToast === "function") {
-      showToast("Failed to mark order paid.", "danger");
-    }
-  }
-};
