@@ -173,7 +173,7 @@
         </div>
       </div>
 
-      <!-- PAGE 2: DEDICATED ACCOUNT & LEDGER VIEW -->
+    <!-- PAGE 2: DEDICATED ACCOUNT & LEDGER VIEW -->
       <div id="view-account" class="space-y-5 hidden pb-20">
         <div
           id="account-guest-auth-card"
@@ -244,6 +244,40 @@
           <div id="otp-input-section" class="hidden"></div>
         </div>
 
+        <!-- Always-Visible Quick Helpline inside Account View -->
+        <div
+          id="account-quick-helpline-box"
+          style="
+            background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+            border: 1.5px solid rgba(16, 185, 129, 0.35);
+          "
+          class="p-3.5 rounded-2xl flex justify-between items-center gap-2 shadow-sm"
+        >
+          <div>
+            <p class="text-[11px] font-black" style="color: #065f46">
+              📞 Quick Helpline
+            </p>
+            <p class="text-[10px] text-slate-600">
+              ஆர்டர் உதவி அல்லது ஆபீஸ் பல்க் ஆர்டருக்கு உடனே தொடர்பு கொள்ளுங்கள்
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <a
+              href="tel:+918754991879"
+              class="px-2.5 py-2 rounded-xl text-[10px] font-black uppercase bg-blue-600 text-white flex items-center gap-1"
+            >
+              <i class="fa-solid fa-phone text-[10px]"></i> Call
+            </a>
+            <button
+              type="button"
+              onclick="if (typeof openQuickHelplineWhatsApp === 'function') { openQuickHelplineWhatsApp(); } else { window.open('https://api.whatsapp.com/send?phone=918754991879&text=' + encodeURIComponent('வணக்கம் Tastea! எனக்கு ஒரு உதவி தேவை.'), '_blank'); }"
+              class="px-2.5 py-2 rounded-xl text-[10px] font-black uppercase bg-emerald-600 text-white flex items-center gap-1 cursor-pointer"
+            >
+              <i class="fa-brands fa-whatsapp text-xs"></i> Chat
+            </button>
+          </div>
+        </div>
+      </div>
         <!-- Logged-In Customer Profile & Pro Ledger Card -->
         <div
           id="account-verified-profile-card"
@@ -380,9 +414,9 @@
               class="berry-plum-tint w-full py-3 px-4 rounded-2xl flex items-center justify-between text-xs font-black uppercase cursor-pointer transition shadow-sm"
             >
               <span>📊 Orders & Ledger</span>
-              <span id="acc-ledger-toggle-icon" class="text-sm">▼</span>
+              <span id="acc-ledger-toggle-icon" class="text-sm">▲</span>
             </button>
-            <div id="acc-ledger-collapsible-box" class="hidden space-y-2 pt-1">
+            <div id="acc-ledger-collapsible-box" class="space-y-2 pt-1">
               <div
                 id="acc-ledger-items"
                 class="space-y-2 max-h-80 overflow-y-auto text-xs text-slate-400 pr-1"
@@ -391,7 +425,33 @@
               </div>
             </div>
           </div>
-
+          <!-- Refer a Friend's Office Box -->
+          <div
+            id="account-refer-office-box"
+            style="
+              background: linear-gradient(135deg, #faf5ff 0%, #fdf2f8 100%);
+              border: 1.5px solid rgba(88, 28, 135, 0.25);
+            "
+            class="p-3.5 rounded-2xl flex justify-between items-center gap-2"
+          >
+            <div>
+              <p class="text-[11px] font-black" style="color: #581c87">
+                🎁 Refer a Friend's Office
+              </p>
+              <p class="text-[10px] text-slate-600">
+                பிரண்ட் ஆபீஸை ரெஃபர் பண்ணி ₹50 கிரெடிட் / ஃப்ரீ ஸ்நாக்ஸ்
+                பெறுங்கள்!
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="shareOfficeReferralOnWhatsApp()"
+              class="berry-primary-btn px-3 py-2 rounded-xl text-[10px] font-black uppercase flex items-center gap-1.5 flex-shrink-0 cursor-pointer"
+            >
+              <i class="fa-brands fa-whatsapp text-sm"></i> Refer
+            </button>
+          </div>
+          
           <!-- Direct Admin WhatsApp QR Request Box -->
           <div
             id="account-register-building-box"
@@ -992,7 +1052,7 @@
 
     <script src="/js/sf-core.js?v=19"></script>
     <script src="/js/sf-catalog.js?v=19"></script>
-    <script src="/js/sf-checkout.js?v=19"></script>
+    <script src="/js/sf-checkout.js?v=26"></script>
     <script src="/js/sf-app-init.js?v=19"></script>
   </body>
 </html>

@@ -205,6 +205,9 @@ window.switchTab = function (tabName) {
 
   document.getElementById("fab-menu-popup")?.classList.remove("open");
 
+  if (tabName === "dashboard" && typeof renderTasteaDashboard === "function")
+    renderTasteaDashboard();
+
   if (tabName === "live" && typeof renderLiveOrdersTable === "function")
     renderLiveOrdersTable();
 
@@ -242,6 +245,7 @@ window.addEventListener("DOMContentLoaded", () => {
     el.style.display = "none";
   });
 });
+
 window.switchMasterSub = function (subName, btnEl) {
   document.querySelectorAll("#panel-master .master-subpanel").forEach((p) => {
     p.classList.remove("active");
@@ -423,6 +427,31 @@ window.syncActiveSubscriptionsToLiveOrders = async function () {
     const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const todayDayName = dayNames[now.getDay()];
 
+    // Today's existing subscription batches in orders_rows (prevents duplicate MOR/EVE per building)
+    const existingBatchKeys = new Set();
+    try {
+      const todayOrdersSnap = await db
+        .collection("orders_rows")
+        .where("date", "==", todayKey)
+        .get();
+      todayOrdersSnap.forEach((doc) => {
+        const d = doc.data() || {};
+        const isSub =
+          String(doc.id).startsWith("SUB_") ||
+          String(d.order_source || "").toUpperCase() === "SUBSCRIPTION";
+        if (!isSub) return;
+        const bKey = String(d.buildingName || d.building_name || "")
+          .trim()
+          .toUpperCase();
+        const bName = String(d.batch_name || "").toLowerCase();
+        const batchTag =
+          bName.includes("eve") || String(doc.id).endsWith("_EVE")
+            ? "EVE"
+            : "MOR";
+        if (bKey) existingBatchKeys.add(`${todayKey}__${bKey}__${batchTag}`);
+      });
+    } catch (e) {}
+
     for (const sub of subs) {
       const st = String(sub.status || "Active").toLowerCase();
       if (st.includes("pause") || st.includes("cancel")) continue;
@@ -454,6 +483,7 @@ window.syncActiveSubscriptionsToLiveOrders = async function () {
         String(sub.complimentaryStatus || "").includes("Included");
 
       const bldgName = sub.buildingName || sub.name || "Office";
+      const bldgUpper = String(bldgName).trim().toUpperCase();
       const custName = sub.name || bldgName;
       const phone = String(sub.phone || "")
         .replace(/\D/g, "")
@@ -463,6 +493,7 @@ window.syncActiveSubscriptionsToLiveOrders = async function () {
       if (mQty > 0) {
         batchesToSync.push({
           docId: `SUB_${sub.id}_${todayKey}_MOR`,
+          batchTag: "MOR",
           batchName: "Morning Batch",
           slot: sub.morningDeliveryTime || "10:30 - 11:00 AM",
           qty: mQty,
@@ -486,6 +517,7 @@ window.syncActiveSubscriptionsToLiveOrders = async function () {
         }
         batchesToSync.push({
           docId: `SUB_${sub.id}_${todayKey}_EVE`,
+          batchTag: "EVE",
           batchName: "Evening Batch",
           slot: sub.eveningDeliveryTime || "04:30 - 05:00 PM",
           qty: eQty,
@@ -496,9 +528,15 @@ window.syncActiveSubscriptionsToLiveOrders = async function () {
       }
 
       for (const b of batchesToSync) {
+        const dedupKey = `${todayKey}__${bldgUpper}__${b.batchTag}`;
+        if (existingBatchKeys.has(dedupKey)) continue;
+
         const docRef = db.collection("orders_rows").doc(b.docId);
         const existingDoc = await docRef.get();
-        if (existingDoc.exists) continue;
+        if (existingDoc.exists) {
+          existingBatchKeys.add(dedupKey);
+          continue;
+        }
 
         await docRef.set({
           id: b.docId,
@@ -526,6 +564,7 @@ window.syncActiveSubscriptionsToLiveOrders = async function () {
           created_at: b.createdAt,
           updated_at: new Date().toISOString(),
         });
+        existingBatchKeys.add(dedupKey);
       }
     }
   } catch (e) {
@@ -576,6 +615,7 @@ window.syncData = async function () {
   } catch (e) {}
   window.showToast("All Admin Hub data synced! ✅");
 };
+
 function initDraggableVelFab() {
   const fab = document.getElementById("divine-fab");
   const popup = document.getElementById("fab-menu-popup");
@@ -875,6 +915,7 @@ window.verifyStaffLoginCredentials = function () {
   }
   return true;
 };
+
 // ============================================================================
 // ZERO-READ MIDNIGHT AUTO-DATE WATCHER (AUTO-LOADS NEXT DAY SUBSCRIPTIONS)
 // ============================================================================

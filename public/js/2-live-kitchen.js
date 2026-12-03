@@ -128,20 +128,35 @@ window.deleteOrderFromDatabase = async function (
   orderId,
   colName = "orders_rows",
 ) {
-  if (!confirm("Delete this order permanently?")) return;
+  if (
+    !confirm("Delete this order from Live Orders? (Ledger will not be changed)")
+  ) {
+    return;
+  }
   try {
-    await db.collection(colName).doc(String(orderId)).delete();
-    firebaseOrdersCache = (firebaseOrdersCache || []).filter(
-      (o) => String(o.id) !== String(orderId),
+    const idStr = String(orderId || "");
+    await db.collection(colName).doc(idStr).delete();
+
+    if (Array.isArray(firebaseOrdersCache)) {
+      firebaseOrdersCache = firebaseOrdersCache.filter(
+        (o) => String(o.id) !== idStr,
+      );
+    }
+    window.firebaseOrdersCache = (window.firebaseOrdersCache || []).filter(
+      (o) => String(o.id) !== idStr,
     );
-    window.firebaseOrdersCache = firebaseOrdersCache;
-    window.renderLiveOrdersTable();
-    showToast("Order deleted!");
+
+    if (typeof window.renderLiveOrdersTable === "function") {
+      window.renderLiveOrdersTable();
+    }
+    if (typeof window.renderTasteaDashboard === "function") {
+      window.renderTasteaDashboard();
+    }
+    showToast("Order deleted from Live Orders!");
   } catch (e) {
     showToast("Failed to delete order.", "danger");
   }
 };
-
 window.cycleOrderKitchenStatus = async function (orderId, nextStage) {
   const ord = (window.firebaseOrdersCache || []).find(
     (o) => String(o.id) === String(orderId),
@@ -160,10 +175,100 @@ window.cycleOrderKitchenStatus = async function (orderId, nextStage) {
   ord.kitchen_status = nextStage;
   ord.kitchen_prepared = nextStage !== "PREPARATION";
   await pushOrderToFirestore(ord);
+
+  if (nextStage === "DELIVERED" && typeof db !== "undefined" && db) {
+    try {
+      const bldgKey = String(ord.buildingName || ord.building_name || "")
+        .trim()
+        .toUpperCase();
+      const matchedBldg = (window.masterBuildingsList || []).find(
+        (b) =>
+          String(b.name || b.buildingName || b.building_name || "")
+            .trim()
+            .toUpperCase() === bldgKey,
+      );
+
+      const minFirstOrder = Math.max(
+        0,
+        Number(matchedBldg?.referralMinOrder || 0),
+      );
+
+      if (
+        matchedBldg &&
+        matchedBldg.referredByPhone &&
+        Number(matchedBldg.referralBonus || 0) > 0 &&
+        matchedBldg.referralPaid !== true &&
+        Number(ord.total_amount || 0) >= minFirstOrder
+      ) {
+        const refPh = String(matchedBldg.referredByPhone)
+          .replace(/\D/g, "")
+          .slice(-10);
+        const bonusAmt = Number(matchedBldg.referralBonus);
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const refCust = (window.cachedCustomers || []).find(
+          (c) =>
+            String(c.phone || "")
+              .replace(/\D/g, "")
+              .slice(-10) === refPh,
+        );
+
+        const entryId = `REF_CR_${refPh}_${Date.now()}`;
+        const entry = {
+          id: entryId,
+          subId: refPh,
+          bill_no: `#REF-${todayIso.replace(/-/g, "")}`,
+          customer_name: refCust?.customer_name || "Customer",
+          building_name: refCust?.building_name || "Office",
+          phone: refPh,
+          customer_type: refCust?.customer_type || "hot",
+          period: "Referral Bonus",
+          period_range: todayIso,
+          payment_date: todayIso,
+          payment_mode: "Referral Credit",
+          entry_kind: "CREDIT",
+          event_type: "SETTLED_PAYMENT",
+          debit_amount: 0,
+          credit_amount: bonusAmt,
+          billed_amount: 0,
+          paid_amount: bonusAmt,
+          notes: `Referral Bonus (${bldgKey})`,
+          created_at: new Date().toISOString(),
+        };
+
+        await db.collection("subscription_ledger_rows").doc(entryId).set(entry);
+        window.subscriptionLedgerCache = window.subscriptionLedgerCache || [];
+        window.subscriptionLedgerCache.unshift(entry);
+
+        const curDue = Math.max(0, Number(refCust?.outstanding || 0));
+        await db
+          .collection("customers_rows")
+          .doc(refPh)
+          .set(
+            {
+              outstanding: Math.max(0, curDue - bonusAmt),
+              updated_at: new Date().toISOString(),
+            },
+            { merge: true },
+          );
+
+        await db
+          .collection("buildings_rows")
+          .doc(matchedBldg.id)
+          .set({ referralPaid: true }, { merge: true });
+        matchedBldg.referralPaid = true;
+
+        showToast(
+          `🎁 Referral Bonus ₹${bonusAmt} auto-credited to ${refCust?.customer_name || refPh}!`,
+        );
+      }
+    } catch (e) {
+      console.warn("Referral auto-credit notice:", e);
+    }
+  }
+
   showToast(`Order #${String(orderId).slice(-5)} moved to ${nextStage}!`);
   await renderUnifiedAdminSystem();
 };
-
 // ============================================================================
 // 2. LIVE ORDERS TABLE & CHEF WHATSAPP JOB ORDER
 // ============================================================================

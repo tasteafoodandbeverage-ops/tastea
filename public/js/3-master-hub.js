@@ -1511,6 +1511,9 @@ window.clearBuildingForm = function () {
     "bldg-pincode",
     "bldg-map-link",
     "bldg-delivery-charge",
+    "bldg-referred-by",
+    "bldg-referral-bonus",
+    "bldg-referral-min-order",
   ].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = "";
@@ -1526,7 +1529,6 @@ window.clearBuildingForm = function () {
   const form = document.getElementById("building-form");
   if (form) form.classList.remove("open");
 };
-
 let masterBuildingsList = [];
 window.masterBuildingsList = masterBuildingsList;
 
@@ -3610,8 +3612,10 @@ window.saveAdminNtfyTopicSetting = async function (sendTestAfter = false) {
 };
 
 function renderAdminOrdersNtfyBar() {
-  const liveOrdersView = document.getElementById("orders-subview-live");
-  if (!liveOrdersView) return;
+  const timingSettingsView = document.getElementById(
+    "bldg-internal-view-batch-setup",
+  );
+  if (!timingSettingsView) return;
 
   const isUnlocked = Boolean(window.tasteaNtfyUnlocked);
   const currentTopic = window.tasteaNtfyTopic || "tastea-orders-suresh99";
@@ -3621,10 +3625,9 @@ function renderAdminOrdersNtfyBar() {
     bar = document.createElement("div");
     bar.id = "admin-ntfy-order-alert-bar";
     bar.style.cssText =
-      "background:var(--surface); border:1.5px solid rgba(56,189,248,0.45); border-radius:12px; padding:10px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;";
-    liveOrdersView.insertBefore(bar, liveOrdersView.firstChild);
+      "background:#1e293b; border:1.5px solid rgba(56,189,248,0.45); border-radius:14px; padding:14px 16px; margin-top:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;";
+    timingSettingsView.appendChild(bar);
   }
-
   bar.innerHTML = `
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:220px;">
       <strong style="color:#38bdf8; font-size:12px; white-space:nowrap;">New Order Alert (ntfy):</strong>
@@ -3715,7 +3718,6 @@ document.addEventListener("input", (e) => {
     }
   }
 });
-
 const _origEditBldgControl = window.editBuildingRecord;
 window.editBuildingRecord = function (docId) {
   if (typeof _origEditBldgControl === "function") _origEditBldgControl(docId);
@@ -3731,9 +3733,20 @@ window.editBuildingRecord = function (docId) {
     document.getElementById("bldg-lat").value = b.lat || "";
   if (document.getElementById("bldg-lng"))
     document.getElementById("bldg-lng").value = b.lng || "";
+  if (document.getElementById("bldg-referred-by"))
+    document.getElementById("bldg-referred-by").value = b.referredByPhone || "";
+  if (document.getElementById("bldg-referral-bonus"))
+    document.getElementById("bldg-referral-bonus").value =
+      b.referralBonus !== undefined && b.referralBonus !== null
+        ? b.referralBonus
+        : "";
+  if (document.getElementById("bldg-referral-min-order"))
+    document.getElementById("bldg-referral-min-order").value =
+      b.referralMinOrder !== undefined && b.referralMinOrder !== null
+        ? b.referralMinOrder
+        : "";
   toggleBuildingAccessModeUI();
 };
-
 const _origSaveBldgControl = window.saveBuildingRecord;
 window.saveBuildingRecord = async function (openQrImmediately = false) {
   const accessMode =
@@ -3760,6 +3773,20 @@ window.saveBuildingRecord = async function (openQrImmediately = false) {
     return;
   }
 
+  const referredByPhone = String(
+    document.getElementById("bldg-referred-by")?.value || "",
+  )
+    .replace(/\D/g, "")
+    .slice(-10);
+  const referralBonus = Math.max(
+    0,
+    Number(document.getElementById("bldg-referral-bonus")?.value || 0),
+  );
+  const referralMinOrder = Math.max(
+    0,
+    Number(document.getElementById("bldg-referral-min-order")?.value || 0),
+  );
+
   await _origSaveBldgControl(openQrImmediately);
 
   if (typeof db !== "undefined" && db) {
@@ -3780,6 +3807,9 @@ window.saveBuildingRecord = async function (openQrImmediately = false) {
             lng: lng || null,
             geoRadiusMeters: 200,
             paymentModes: ["PREPAID", "POSTPAID"],
+            referredByPhone,
+            referralBonus,
+            referralMinOrder,
           },
           { merge: true },
         );
@@ -3787,7 +3817,6 @@ window.saveBuildingRecord = async function (openQrImmediately = false) {
     if (typeof loadBuildings === "function") await loadBuildings();
   }
 };
-
 // ============================================================================
 // INTERACTIVE MAP PICKER MODAL (SEARCH & TAP PIN — ZERO TYPING ERRORS)
 // ============================================================================

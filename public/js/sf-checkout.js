@@ -274,6 +274,10 @@ async function loadCustomerAccountAndLedger() {
   if (!phone || normalizePhone(phone).length !== 10) {
     if (guestCard) guestCard.classList.remove("hidden");
     if (profileCard) profileCard.classList.add("hidden");
+    const ledgerBox = document.getElementById("acc-ledger-collapsible-box");
+    const ledgerIcon = document.getElementById("acc-ledger-toggle-icon");
+    if (ledgerBox) ledgerBox.classList.add("hidden");
+    if (ledgerIcon) ledgerIcon.innerText = "▼";
     return;
   }
 
@@ -1920,3 +1924,103 @@ function ensureCheckoutFloorDeskField() {
     inp.value = savedFloor;
   }
 }
+window.shareOfficeReferralOnWhatsApp = function () {
+  const userName = (
+    currentUserRecord?.customer_name ||
+    localStorage.getItem("tastea_user_name") ||
+    "Friend"
+  ).trim();
+  const userBldg = isRealBuildingName(currentBuilding)
+    ? currentBuilding
+    : "Office";
+
+  const firstName = userName.split(/\s+/)[0];
+  const cleanBldg = userBldg.replace(/\s+/g, "+");
+  const onboardLink = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=Hi+Tastea+(Via+${encodeURIComponent(firstName)}+-+${cleanBldg})`;
+
+  const forwardMsg =
+    `வணக்கம்! ☕\n` +
+    `${userBldg}-ல நாங்க *Tastea* சூடான டீ & ஸ்நாக்ஸ் ஆர்டர் பண்ணி சாப்பிடுறோம், டேஸ்ட் சூப்பரா இருக்கு!\n\n` +
+    `உங்க ஆபீஸுக்கும் டெய்லி டீ / ஸ்நாக்ஸ் வேணும்னா கீழ இருக்குற லிங்கை கிளிக் பண்ணுங்க (என் பேரைச் சொன்னா முதல் டெலிவரி ஃப்ரீ / ஸ்பெஷல் ஆஃபர் கிடைக்கும்):\n` +
+    `👉 ${onboardLink}\n\n` +
+    `🌐 மெனு பார்க்க: https://www.tasteasnacks.in`;
+
+  window.open(
+    `https://api.whatsapp.com/send?text=${encodeURIComponent(forwardMsg)}`,
+    "_blank",
+  );
+};
+window.openQuickHelplineWhatsApp = function () {
+  const userName = (
+    currentUserRecord?.customer_name ||
+    localStorage.getItem("tastea_user_name") ||
+    "Customer"
+  ).trim();
+  const userBldg = isRealBuildingName(currentBuilding)
+    ? currentBuilding
+    : "Office";
+
+  const msg =
+    `வணக்கம் Tastea! ☕\n` +
+    `பெயர்: ${userName}\n` +
+    `ஆபீஸ் / பில்டிங்: ${userBldg}\n` +
+    `எனக்கு ஒரு உதவி / ஆர்டர் விவரம் தேவை.`;
+
+  const targetNum =
+    typeof ADMIN_WHATSAPP_NUMBER !== "undefined" && ADMIN_WHATSAPP_NUMBER
+      ? String(ADMIN_WHATSAPP_NUMBER).replace(/\D/g, "")
+      : "918754991879";
+
+  window.open(
+    `https://api.whatsapp.com/send?phone=${targetNum}&text=${encodeURIComponent(msg)}`,
+    "_blank",
+  );
+};
+
+function ensureAccountQuickHelplineCard() {
+  const existing = document.getElementById("account-quick-helpline-box");
+  if (existing) existing.remove();
+
+  const viewAccount = document.getElementById("view-account");
+  if (!viewAccount) return;
+
+  const card = document.createElement("div");
+  card.id = "account-quick-helpline-box";
+  card.style.cssText =
+    "background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%); border: 1.5px solid rgba(16, 185, 129, 0.35); margin-top: 12px;";
+  card.className =
+    "p-3.5 rounded-2xl flex justify-between items-center gap-2 shadow-sm";
+  card.innerHTML = `
+    <div>
+      <p class="text-[11px] font-black" style="color: #065f46">
+        📞 Quick Helpline
+      </p>
+      <p class="text-[10px] text-slate-600">
+        ஆர்டர் உதவி அல்லது ஆபீஸ் பல்க் ஆர்டருக்கு உடனே தொடர்பு கொள்ளுங்கள்
+      </p>
+    </div>
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <a
+        href="tel:+918754991879"
+        class="px-2.5 py-2 rounded-xl text-[10px] font-black uppercase bg-blue-600 text-white flex items-center gap-1"
+      >
+        <i class="fa-solid fa-phone text-[10px]"></i> Call
+      </a>
+      <button
+        type="button"
+        onclick="openQuickHelplineWhatsApp()"
+        class="px-2.5 py-2 rounded-xl text-[10px] font-black uppercase bg-emerald-600 text-white flex items-center gap-1 cursor-pointer"
+      >
+        <i class="fa-brands fa-whatsapp text-xs"></i> Chat
+      </button>
+    </div>
+  `;
+
+  viewAccount.appendChild(card);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  ensureAccountQuickHelplineCard();
+  setTimeout(ensureAccountQuickHelplineCard, 600);
+});
+setTimeout(ensureAccountQuickHelplineCard, 1200);

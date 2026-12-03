@@ -397,6 +397,26 @@
         }
       }
       @media (max-width: 768px) {
+        header.admin-top-header {
+          padding: 10px 10px !important;
+          gap: 6px !important;
+          flex-wrap: nowrap !important;
+        }
+        header.admin-top-header h1 {
+          font-size: 15px !important;
+        }
+        header.admin-top-header #running-date-clock {
+          font-size: 9.5px !important;
+        }
+        header.admin-top-header #current-logged-staff-badge {
+          display: none !important;
+        }
+        header.admin-top-header .btn,
+        header.admin-top-header #main-kitchen-toggle-btn {
+          padding: 6px 8px !important;
+          font-size: 10.5px !important;
+          white-space: nowrap !important;
+        }
         .container {
           padding: 12px 10px 95px 10px !important;
         }
@@ -578,151 +598,109 @@
 
     <main class="container">
       <header
+        class="admin-top-header"
         style="
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 24px;
-          padding: 14px 20px;
+          flex-wrap: nowrap;
+          gap: 8px;
+          margin-bottom: 16px;
+          padding: 12px 16px;
           background: var(--surface);
           border: 1.5px solid var(--border);
           border-radius: 14px;
           width: 100%;
         "
       >
-        <div style="display: flex; align-items: center; gap: 14px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+          "
+        >
           <img
             src="images/logo.png"
             alt="Tastea Logo"
             style="
-              width: 45px;
-              height: 45px;
+              width: 38px;
+              height: 38px;
               object-fit: cover;
               border-radius: 50%;
               border: 1.5px solid var(--accent);
+              flex-shrink: 0;
             "
             onerror="this.style.display = 'none'"
           />
-          <div>
+          <div style="min-width: 0">
             <h1
               style="
                 margin: 0;
-                font-size: 20px;
+                font-size: 18px;
                 color: var(--accent);
                 letter-spacing: 0.5px;
+                white-space: nowrap;
               "
             >
               TASTEA
             </h1>
             <p
               id="running-date-clock"
-              style="margin: 3px 0 0; font-size: 12px; color: var(--text-muted)"
+              style="
+                margin: 2px 0 0;
+                font-size: 11px;
+                color: var(--text-muted);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
             >
               Loading date & time...
             </p>
           </div>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center">
+
+        <div
+          style="display: flex; gap: 6px; align-items: center; flex-shrink: 0"
+        >
+          <button
+            type="button"
+            id="main-kitchen-toggle-btn"
+            onclick="toggleMainKitchenOpenClosed()"
+            style="
+              padding: 7px 11px;
+              font-size: 11px;
+              font-weight: 900;
+              border-radius: 999px;
+              border: 1.5px solid #10b981;
+              background: rgba(16, 185, 129, 0.18);
+              color: #34d399;
+              cursor: pointer;
+              white-space: nowrap;
+            "
+          >
+            🟢 OPEN
+          </button>
           <span
             id="current-logged-staff-badge"
             class="pill active"
-            style="font-size: 11.5px; padding: 6px 12px"
+            style="font-size: 11px; padding: 6px 10px"
             >👑 Suresh</span
           >
           <button
             class="btn"
             onclick="syncData()"
-            style="padding: 8px 16px; font-size: 12px"
+            style="padding: 7px 12px; font-size: 11.5px; white-space: nowrap"
           >
             🔄 Sync
           </button>
         </div>
       </header>
-
       <!-- 1. LIVE ORDERS -->
       <section id="panel-live" class="panel active">
-        <div
-          style="
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-            background: var(--surface);
-            padding: 10px 12px;
-            border-radius: 14px;
-            border: 1.5px solid var(--border);
-            align-items: center;
-            justify-content: space-between;
-          "
-        >
-          <div
-            style="
-              display: flex;
-              gap: 8px;
-              flex-wrap: wrap;
-              align-items: center;
-            "
-          >
-            <span
-              style="
-                padding: 8px 14px;
-                font-size: 13px;
-                font-weight: 900;
-                color: var(--accent);
-              "
-            >
-              ⚡ Live Orders
-            </span>
-            <button
-              type="button"
-              id="main-kitchen-toggle-btn"
-              onclick="toggleMainKitchenOpenClosed()"
-              style="
-                padding: 9px 14px;
-                font-size: 12px;
-                font-weight: 900;
-                border-radius: 999px;
-                border: 1.5px solid #10b981;
-                background: rgba(16, 185, 129, 0.18);
-                color: #34d399;
-                cursor: pointer;
-              "
-            >
-              🟢 OPEN
-            </button>
-          </div>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap">
-            <button
-              type="button"
-              class="btn"
-              onclick="quickNavSub('master', 'catalog')"
-              style="
-                background: rgba(245, 158, 11, 0.18);
-                color: #fbbf24;
-                border: 1px solid #f59e0b;
-                padding: 7px 11px;
-                font-size: 11px;
-              "
-            >
-              🍲 Stock
-            </button>
-            <button
-              type="button"
-              class="btn"
-              onclick="quickNavSub('master', 'batch-setup')"
-              style="
-                background: rgba(16, 185, 129, 0.18);
-                color: #34d399;
-                border: 1px solid #10b981;
-                padding: 7px 11px;
-                font-size: 11px;
-              "
-            >
-              ⏰ Timing
-            </button>
-          </div>
-        </div>
-
         <div id="orders-subview-live">
           <div class="card">
             <div
@@ -735,9 +713,47 @@
                 gap: 8px;
               "
             >
-              <h3 style="margin: 0; color: var(--accent); font-size: 14px">
-                ⚡ Live Orders
-              </h3>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                "
+              >
+                <h3 style="margin: 0; color: var(--accent); font-size: 15px">
+                  ⚡ Live Orders
+                </h3>
+                <button
+                  type="button"
+                  class="btn"
+                  onclick="quickNavSub('master', 'catalog')"
+                  style="
+                    background: rgba(245, 158, 11, 0.18);
+                    color: #fbbf24;
+                    border: 1px solid #f59e0b;
+                    padding: 5px 10px;
+                    font-size: 10.5px;
+                  "
+                >
+                  🍲 Stock
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  onclick="quickNavSub('master', 'batch-setup')"
+                  style="
+                    background: rgba(16, 185, 129, 0.18);
+                    color: #34d399;
+                    border: 1px solid #10b981;
+                    padding: 5px 10px;
+                    font-size: 10.5px;
+                  "
+                >
+                  ⏰ Timing
+                </button>
+              </div>
+
               <div
                 style="
                   display: flex;
@@ -813,7 +829,6 @@
           </div>
         </div>
       </section>
-
       <!-- 2. MASTER (CATALOG | BUILDINGS | CRM) -->
       <section id="panel-master" class="panel" style="display: none">
         <div class="card">
@@ -1495,6 +1510,83 @@
                         step="1"
                         required
                       />
+                    </div>
+                    <div
+                      style="
+                        background: var(--bg-main);
+                        padding: 12px;
+                        border-radius: 12px;
+                        border: 1.5px solid rgba(168, 85, 247, 0.45);
+                        margin-bottom: 14px;
+                      "
+                    >
+                      <div
+                        style="
+                          display: grid;
+                          grid-template-columns: repeat(
+                            auto-fit,
+                            minmax(150px, 1fr)
+                          );
+                          gap: 10px;
+                        "
+                      >
+                        <div>
+                          <label
+                            style="
+                              font-size: 11px;
+                              color: #c084fc;
+                              font-weight: 800;
+                              display: block;
+                              margin-bottom: 4px;
+                            "
+                            >Referred By (10-Digit Phone)</label
+                          >
+                          <input
+                            type="text"
+                            id="bldg-referred-by"
+                            maxlength="10"
+                            placeholder="e.g. 9786991879"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            style="
+                              font-size: 11px;
+                              color: #34d399;
+                              font-weight: 800;
+                              display: block;
+                              margin-bottom: 4px;
+                            "
+                            >Referral Bonus (₹)</label
+                          >
+                          <input
+                            type="number"
+                            id="bldg-referral-bonus"
+                            min="0"
+                            step="10"
+                            placeholder="e.g. 50"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            style="
+                              font-size: 11px;
+                              color: #38bdf8;
+                              font-weight: 800;
+                              display: block;
+                              margin-bottom: 4px;
+                            "
+                            >Min First Order (₹)</label
+                          >
+                          <input
+                            type="number"
+                            id="bldg-referral-min-order"
+                            min="0"
+                            step="10"
+                            placeholder="e.g. 150 (0 = No Limit)"
+                          />
+                        </div>
+                      </div>
                     </div>
                     <div>
                       <label
@@ -2289,7 +2381,7 @@
 
     <script src="/js/1-core-firebase.js?v=20261203_v3"></script>
     <script src="/js/2-live-kitchen.js?v=20261202_v2"></script>
-    <script src="/js/3-master-hub.js?v=20261202_v2"></script>
+    <script src="/js/3-master-hub.js?v=20261202_v3"></script>
     <script src="/js/4-crm-ledger.js?v=20261202_v2"></script>
     <script src="/js/5-subscription.js?v=20261202_v2"></script>
     <script src="/js/6-social.js?v=20261202_v2"></script>
